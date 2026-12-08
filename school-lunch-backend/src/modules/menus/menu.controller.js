@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 import Menu, { INGREDIENT_MODEL, FOOD_ITEM_MODEL } from './menu.model.js';
+import { calculateIngredientNeed, getUnitCategory } from '../../utils/units.js';
+import { checkAvailability } from '../inventory/inventory.service.js';
 
 const httpError = (status, message) => {
   const err = new Error(message);
@@ -185,6 +187,119 @@ export const completeMenu = async (req, res, next) => {
     if (!menu) throw httpError(409, 'Only Published menus can be completed');
 
     res.json({ success: true, message: 'Menu completed successfully', data: menu });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const round4 = (n) => Number(Number(n).toFixed(4));
+
+export const getMenuRequirements = async (req, res, next) => {
+  try {
+    const menu = await Menu.findById(req.params.id).lean();
+    if (!menu) throw httpError(404, 'Menu not found');
+
+    const lines = (menu.items ?? []).flatMap((item) => item.ingredients ?? []);
+    if (lines.length === 0) {
+      return res.json({
+        success: true,
+        message: 'Menu ingredient requirements retrieved successfully',
+        data: {
+          menuId: menu._id,
+          expectedServings: menu.expectedServings,
+          requirements: [],
+          summary: {
+            totalIngredients: 0,
+            insufficientCount: 0,
+            allSufficient: true,
+          },
+        },
+      });
+    }
+
+    const ingredientIds = [...new Set(lines.map((l) => String(l.ingredient)))];
+    const ingredientDocs = await mongoose
+      .model(INGREDIENT_MODEL)
+      .find({ _id: { $in: ingredientIds } })
+      .select('_id name unit')
+      .lean();
+    const ingredientMap = new Map(ingredientDocs.map((doc) => [String(doc._id), doc]));
+
+    const totalsByIngredient = new Map();
+
+    for (const line of lines) {
+      const id = String(line.ingredient);
+      const ing = ingredientMap.get(id);
+      let convertedQty;
+
+      if (ing) {
+        if (getUnitCategory(ing.unit) === 'count' && line.unit !== ing.unit) {
+          throw httpError(
+            409,
+            `Incompatible units for ingredient "${ing.name}": cannot convert "${line.unit}" to "${ing.unit}"`
+          );
+        }
+        try {
+          const need = calculateIngredientNeed(
+            line.quantityPerServing,
+            menu.expectedServings,
+            line.unit,
+            ing.unit
+          );
+          convertedQty = need.totalQuantity;
+        } catch {
+          throw httpError(
+            409,
+            `Incompatible units for ingredient "${ing.name}": cannot convert "${line.unit}" to "${ing.unit}"`
+          );
+        }
+      } else {
+        convertedQty = round4(line.quantityPerServing * menu.expectedServings);
+      }
+
+      totalsByIngredient.set(id, round4((totalsByIngredient.get(id) ?? 0) + convertedQty));
+    }
+
+    const availabilityInput = [...totalsByIngredient.entries()].map(
+      ([ingredientId, requiredQuantity]) => ({
+        ingredientId,
+        requiredQuantity,
+      })
+    );
+
+    const availability = await checkAvailability(availabilityInput);
+
+    const requirements = availability.results.map((r) => {
+      const required = round4(r.required);
+      const available = round4(r.available);
+      const missing = round4(Math.max(required - available, 0));
+      return {
+        ingredientId: r.ingredientId,
+        name: r.name,
+        unit: r.unit ?? null,
+        required,
+        available,
+        missing,
+        sufficient: available >= required,
+      };
+    });
+
+    const insufficientCount = requirements.filter((r) => !r.sufficient).length;
+
+    return res.json({
+      success: true,
+      message: 'Menu ingredient requirements retrieved successfully',
+      data: {
+        menuId: menu._id,
+        expectedServings: menu.expectedServings,
+        requirements,
+        summary: {
+          totalIngredients: requirements.length,
+          insufficientCount,
+          allSufficient: insufficientCount === 0,
+        },
+      },
+    });
   } catch (err) {
     next(err);
   }

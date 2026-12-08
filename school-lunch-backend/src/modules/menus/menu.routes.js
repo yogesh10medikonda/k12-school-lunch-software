@@ -13,12 +13,14 @@ import {
   duplicateMenu,
   publishMenu,
   completeMenu,
+  getMenuRequirements,
 } from './menu.controller.js';
 
 const router = Router();
 
 router.post('/', validate(createMenuSchema), createMenu);
 router.get('/', validate(listMenuQuerySchema), listMenus);
+router.get('/:id/requirements', validate(idParamSchema), getMenuRequirements);
 router.get('/:id', validate(idParamSchema), getMenu);
 router.put('/:id', validate(updateMenuSchema), updateMenu);
 router.delete('/:id', validate(idParamSchema), deleteMenu);
