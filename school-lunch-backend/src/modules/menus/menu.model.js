@@ -29,6 +29,8 @@ const menuSchema = new mongoose.Schema(
     mealType: { type: String, required: true, enum: MEAL_TYPES },
     expectedServings: { type: Number, required: true, min: 1 },
     status: { type: String, enum: MENU_STATUSES, default: 'Draft' },
+    publishedAt: { type: Date, default: null },
+    completedAt: { type: Date, default: null },
     items: { type: [menuItemSchema], default: [] },
   },
   { timestamps: true }

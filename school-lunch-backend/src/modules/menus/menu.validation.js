@@ -30,7 +30,11 @@ export const updateMenuSchema = {
   params: z.object({ id: objectId }),
   body: base
     .partial()
-    .refine((v) => Object.keys(v).length > 0, 'Provide at least one field to update'),
+    .extend({ confirmPublishedEdit: z.boolean().optional() })
+    .refine((v) => {
+      const { confirmPublishedEdit: _ignored, ...rest } = v;
+      return Object.keys(rest).length > 0;
+    }, 'Provide at least one field to update'),
 };
 
 export const duplicateMenuSchema = {

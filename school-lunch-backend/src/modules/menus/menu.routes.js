@@ -5,7 +5,14 @@ import {
   duplicateMenuSchema, listMenuQuerySchema,
 } from './menu.validation.js';
 import {
-  createMenu, listMenus, getMenu, updateMenu, deleteMenu, duplicateMenu,
+  createMenu,
+  listMenus,
+  getMenu,
+  updateMenu,
+  deleteMenu,
+  duplicateMenu,
+  publishMenu,
+  completeMenu,
 } from './menu.controller.js';
 
 const router = Router();
@@ -16,5 +23,7 @@ router.get('/:id', validate(idParamSchema), getMenu);
 router.put('/:id', validate(updateMenuSchema), updateMenu);
 router.delete('/:id', validate(idParamSchema), deleteMenu);
 router.post('/:id/duplicate', validate(duplicateMenuSchema), duplicateMenu);
+router.post('/:id/publish', validate(idParamSchema), publishMenu);
+router.post('/:id/complete', validate(idParamSchema), completeMenu);
 
 export default router;
