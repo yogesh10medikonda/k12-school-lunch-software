@@ -52,3 +52,19 @@ export const listMenuQuerySchema = {
     status: z.enum(MENU_STATUSES).optional(),
   }),
 };
+export const menuNutritionQuerySchema = {
+  params: z.object({ id: objectId }),
+  query: z.object({
+    guidelineId: objectId.optional(),
+  }),
+};
+
+const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format (YYYY-MM-DD)');
+
+export const dailyMenuQuerySchema = {
+  query: z.object({ date: dateStr }),
+};
+
+export const weeklyMenuQuerySchema = {
+  query: z.object({ start: dateStr }),
+};

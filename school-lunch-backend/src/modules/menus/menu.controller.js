@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import Menu, { INGREDIENT_MODEL, FOOD_ITEM_MODEL } from './menu.model.js';
 import { calculateIngredientNeed, getUnitCategory } from '../../utils/units.js';
-import { checkAvailability } from '../inventory/inventory.service.js';
+import * as menuService from './menu.service.js';
 
 const httpError = (status, message) => {
   const err = new Error(message);
@@ -165,6 +165,33 @@ export const publishMenu = async (req, res, next) => {
     if (!menu) throw httpError(409, 'Only Draft menus can be published');
 
     res.json({ success: true, message: 'Menu published successfully', data: menu });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getMenuNutrition = async (req, res, next) => {
+  try {
+    const data = await menuService.getMenuNutrition(req.params.id, req.query.guidelineId);
+    res.json({ success: true, message: 'Menu nutrition retrieved successfully', data });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getDailyMenus = async (req, res, next) => {
+  try {
+    const data = await menuService.getDailyMenus(req.validatedQuery?.date ?? req.query.date);
+    res.json({ success: true, message: 'Daily menus retrieved successfully', data });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getWeeklyMenus = async (req, res, next) => {
+  try {
+    const data = await menuService.getWeeklyMenus(req.validatedQuery?.start ?? req.query.start);
+    res.json({ success: true, message: 'Weekly menus retrieved successfully', data });
   } catch (err) {
     next(err);
   }
