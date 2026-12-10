@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -13,8 +13,9 @@ import { useToast } from '@/components/ui/toast';
 import { MarketingShell } from '@/components/marketing/marketing-shell';
 import { onboardingSchema, type OnboardingFormValues } from '@/features/onboarding/schemas';
 import { submitOnboarding, AppApiError } from '@/features/onboarding/api';
+import { useRole } from '@/lib/auth/roles';
 
-const STEPS = ['School', 'Program', 'Contact'];
+const STEPS = ['School', 'Program', 'Administrator'];
 const STEP_FIELDS: (keyof OnboardingFormValues)[][] = [
   ['schoolName', 'country', 'schoolType'],
   ['gradeRange', 'approxStudents', 'mealsPerDay', 'goals'],
@@ -59,6 +60,7 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 
 export default function OnboardingPage() {
   const toast = useToast();
+  const { registerSchoolAdmin } = useRole();
   const [step, setStep] = React.useState(0);
   const {
     register, handleSubmit, trigger, setError, getValues,
@@ -90,6 +92,9 @@ export default function OnboardingPage() {
         phone: v.phone || undefined,
         consent: v.consent,
       });
+
+      // Automatically register the school's Administrator account and sign them in
+      registerSchoolAdmin(v.schoolName, v.contactName, v.email, '1234');
     } catch (error) {
       if (error instanceof AppApiError) {
         if (error.statusCode === 400) {
@@ -116,13 +121,39 @@ export default function OnboardingPage() {
   if (mutation.isSuccess) {
     return (
       <MarketingShell>
-        <main className="mx-auto max-w-xl px-4 py-20 text-center">
+        <main className="mx-auto max-w-xl px-4 py-16 text-center space-y-5">
           <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-700" aria-hidden="true" />
-          <h1 className="mt-4 text-2xl font-bold">Thank you, we received your request</h1>
-          <p className="mt-2 text-slate-600">We will contact you at {getValues('email')}.</p>
-          <Link href="/dashboard" className="mt-6 inline-block rounded-lg bg-emerald-800 px-6 py-3 font-semibold text-white hover:bg-emerald-900">
-            Open dashboard
-          </Link>
+          <h1 className="text-2xl font-bold text-slate-900">
+            {getValues('schoolName')} Registered!
+          </h1>
+          <p className="text-sm text-slate-600">
+            <strong>{getValues('contactName')}</strong> ({getValues('email')}) is now signed in as the school <strong>Administrator</strong> (Default Login PIN: <code className="px-1.5 py-0.5 rounded bg-slate-100 font-semibold">1234</code>).
+          </p>
+
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-left text-xs text-emerald-950 space-y-1.5">
+            <div className="font-bold flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-emerald-700" />
+              Next Step: Register Your School Staff Roles
+            </div>
+            <p className="text-emerald-800">
+              As Administrator, you have full access to all modules and Student ID/Class lookups. You can now set up logins and PINs for your Nutritionist, Inventory Manager, and Kitchen Staff.
+            </p>
+          </div>
+
+          <div className="pt-2 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/settings"
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-800 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-900"
+            >
+              <Users className="w-4 h-4" /> Register Nutritionist & Staff
+            </Link>
+            <Link
+              href="/dashboard"
+              className="rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Open Admin Dashboard
+            </Link>
+          </div>
         </main>
       </MarketingShell>
     );
@@ -133,7 +164,7 @@ export default function OnboardingPage() {
       <main className="mx-auto max-w-xl px-4 py-12">
         <h1 className="text-2xl font-bold">Set up your school</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Step {step + 1} of {STEPS.length}: {STEPS[step]}. Please do not enter any student information.
+          Step {step + 1} of {STEPS.length}: {STEPS[step]}. Register your school and Administrator account first.
         </p>
         <div className="mt-4 flex gap-2" aria-hidden="true">
           {STEPS.map((s, i) => (
@@ -191,11 +222,11 @@ export default function OnboardingPage() {
 
           {step === 2 && (
             <>
-              <Field label="Contact name *" error={errors.contactName?.message}>
-                <Input {...register('contactName')} error={errors.contactName?.message} />
+              <Field label="Administrator Full Name *" error={errors.contactName?.message}>
+                <Input {...register('contactName')} placeholder="e.g. Eleanor Vance" error={errors.contactName?.message} />
               </Field>
-              <Field label="Work email *" error={errors.email?.message}>
-                <Input {...register('email')} type="email" error={errors.email?.message} />
+              <Field label="Administrator Work Email *" error={errors.email?.message}>
+                <Input {...register('email')} type="email" placeholder="admin@school.edu" error={errors.email?.message} />
               </Field>
               <Field label="Phone (optional)" error={errors.phone?.message}>
                 <Input {...register('phone')} type="tel" error={errors.phone?.message} />
@@ -203,7 +234,7 @@ export default function OnboardingPage() {
               <div className="space-y-1.5">
                 <label className="flex items-start gap-2 text-sm">
                   <input type="checkbox" {...register('consent')} className="mt-1 h-4 w-4" />
-                  I agree to be contacted about this request.
+                  I agree to register as the primary Administrator for this school.
                 </label>
                 {errors.consent && <p className="text-xs font-medium text-rose-600">{errors.consent.message}</p>}
               </div>
@@ -217,8 +248,8 @@ export default function OnboardingPage() {
             {step < STEPS.length - 1 ? (
               <Button type="button" onClick={next}>Next</Button>
             ) : (
-              <Button type="submit" isLoading={mutation.isPending} loadingText="Submitting..." disabled={mutation.isPending}>
-                Submit
+              <Button type="submit" isLoading={mutation.isPending} loadingText="Registering..." disabled={mutation.isPending}>
+                Register School & Admin
               </Button>
             )}
           </div>

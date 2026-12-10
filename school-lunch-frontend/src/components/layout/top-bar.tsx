@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -23,7 +24,7 @@ export interface TopBarProps {
 
 export function TopBar({ onOpenMobileMenu }: TopBarProps) {
   const router = useRouter();
-  const { activeRole, setActiveRole, currentUser } = useRole();
+  const { activeRole, setActiveRole, currentUser, logout } = useRole();
 
   const [searchVal, setSearchVal] = React.useState('');
   const [isNotificationsOpen, setIsNotificationsOpen] = React.useState(false);
@@ -36,6 +37,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
       setIsProfileMenuOpen(false);
       setIsRoleMenuOpen(false);
     };
+
     window.addEventListener('click', handleWindowClick);
     return () => window.removeEventListener('click', handleWindowClick);
   }, []);
@@ -49,9 +51,16 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!searchVal.trim()) return;
+
     router.push(`/students?search=${encodeURIComponent(searchVal)}`);
     setSearchVal('');
+  };
+
+  const handleLogout = () => {
+    logout();
+    router.push('/login');
   };
 
   return (
@@ -65,7 +74,10 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           <Menu className="w-5 h-5" />
         </button>
 
-        <form onSubmit={handleSearchSubmit} className="relative w-full max-w-md hidden sm:block">
+        <form
+          onSubmit={handleSearchSubmit}
+          className="relative w-full max-w-md hidden sm:block"
+        >
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
@@ -77,11 +89,15 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
         </form>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="flex items-center gap-2 sm:gap-3"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="hidden md:flex">
           <DemoDataPill />
         </div>
 
+        {/* Role selector */}
         <div className="relative">
           <button
             onClick={() => {
@@ -101,11 +117,14 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           {isRoleMenuOpen && (
             <div className="absolute right-0 mt-2 w-64 rounded-xl border border-slate-200 bg-white py-2 shadow-xl z-50 text-xs">
               <div className="px-3 py-1.5 border-b border-slate-100">
-                <p className="font-semibold text-slate-900">Switch Preview Role</p>
+                <p className="font-semibold text-slate-900">
+                  Switch Preview Role
+                </p>
                 <p className="text-[11px] text-slate-500">
                   Test UI permissions for different school staff roles
                 </p>
               </div>
+
               <div className="py-1">
                 {roles.map((r) => (
                   <button
@@ -116,11 +135,15 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
                     }}
                     className={cn(
                       'w-full flex items-center justify-between px-3 py-2 text-left hover:bg-slate-50 transition-colors',
-                      activeRole === r ? 'font-semibold text-emerald-800 bg-emerald-50/50' : 'text-slate-700'
+                      activeRole === r
+                        ? 'font-semibold text-emerald-800 bg-emerald-50/50'
+                        : 'text-slate-700'
                     )}
                   >
                     <span>{r}</span>
-                    {activeRole === r && <Check className="w-4 h-4 text-emerald-700" />}
+                    {activeRole === r && (
+                      <Check className="w-4 h-4 text-emerald-700" />
+                    )}
                   </button>
                 ))}
               </div>
@@ -128,6 +151,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           )}
         </div>
 
+        {/* Notifications */}
         <div className="relative">
           <button
             onClick={() => {
@@ -145,36 +169,57 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           {isNotificationsOpen && (
             <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-slate-200 bg-white p-3 shadow-xl z-50">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-2">
-                <span className="font-semibold text-xs text-slate-900">Operational Alerts</span>
+                <span className="font-semibold text-xs text-slate-900">
+                  Operational Alerts
+                </span>
                 <span className="text-[10px] text-emerald-800 font-semibold cursor-pointer hover:underline">
                   Mark all as read
                 </span>
               </div>
+
               <div className="space-y-2 max-h-72 overflow-y-auto">
                 <div className="flex items-start gap-2.5 p-2 rounded-lg bg-amber-50 border border-amber-100 text-xs">
                   <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-amber-950">Low Stock: Organic Whole Milk</p>
-                    <p className="text-[11px] text-amber-800">Available: 18 L (Minimum required: 50 L)</p>
-                    <span className="text-[10px] text-amber-600">20 minutes ago</span>
+                    <p className="font-semibold text-amber-950">
+                      Low Stock: Organic Whole Milk
+                    </p>
+                    <p className="text-[11px] text-amber-800">
+                      Available: 18 L (Minimum required: 50 L)
+                    </p>
+                    <span className="text-[10px] text-amber-600">
+                      20 minutes ago
+                    </span>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-2.5 p-2 rounded-lg bg-rose-50 border border-rose-100 text-xs">
                   <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-rose-950">Expiry Warning: Cheddar Cheese Block</p>
-                    <p className="text-[11px] text-rose-800">Batch #CH-994 expires in 48 hours</p>
-                    <span className="text-[10px] text-rose-600">1 hour ago</span>
+                    <p className="font-semibold text-rose-950">
+                      Expiry Warning: Cheddar Cheese Block
+                    </p>
+                    <p className="text-[11px] text-rose-800">
+                      Batch #CH-994 expires in 48 hours
+                    </p>
+                    <span className="text-[10px] text-rose-600">
+                      1 hour ago
+                    </span>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-2.5 p-2 rounded-lg bg-slate-50 border border-slate-100 text-xs">
                   <Info className="w-4 h-4 text-slate-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-slate-900">PO #PO-2026-004 Delivered</p>
-                    <p className="text-[11px] text-slate-600">Valley Fresh Farms delivered 12 items</p>
-                    <span className="text-[10px] text-slate-400">3 hours ago</span>
+                    <p className="font-semibold text-slate-900">
+                      PO #PO-2026-004 Delivered
+                    </p>
+                    <p className="text-[11px] text-slate-600">
+                      Valley Fresh Farms delivered 12 items
+                    </p>
+                    <span className="text-[10px] text-slate-400">
+                      3 hours ago
+                    </span>
                   </div>
                 </div>
               </div>
@@ -182,6 +227,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           )}
         </div>
 
+        {/* Profile dropdown */}
         <div className="relative">
           <button
             onClick={() => {
@@ -198,6 +244,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
                 .slice(0, 2)
                 .join('')}
             </div>
+
             <div className="hidden lg:flex flex-col text-left">
               <span className="text-xs font-semibold text-slate-900 leading-tight">
                 {currentUser.name}
@@ -206,18 +253,24 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
                 {currentUser.role}
               </span>
             </div>
+
             <ChevronDown className="hidden lg:block w-3.5 h-3.5 text-slate-400" />
           </button>
 
           {isProfileMenuOpen && (
             <div className="absolute right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white py-2 shadow-xl z-50 text-xs">
               <div className="px-3 py-2 border-b border-slate-100">
-                <p className="font-semibold text-slate-900">{currentUser.name}</p>
-                <p className="text-[11px] text-slate-500">{currentUser.email}</p>
+                <p className="font-semibold text-slate-900">
+                  {currentUser.name}
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  {currentUser.email}
+                </p>
                 <p className="text-[10px] text-emerald-800 font-medium mt-1">
                   {currentUser.schoolName}
                 </p>
               </div>
+
               <div className="py-1">
                 <button
                   onClick={() => router.push('/settings')}
@@ -225,11 +278,20 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
                 >
                   System Settings
                 </button>
+
                 <button
                   onClick={() => router.push('/reports')}
                   className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 transition-colors"
                 >
                   Generate Reports
+                </button>
+
+                {/* Sign out / switch role login */}
+                <button
+                  onClick={handleLogout}
+                  className="w-full px-3 py-2 text-left text-rose-600 font-medium hover:bg-rose-50 transition-colors border-t border-slate-100 mt-1"
+                >
+                  Sign Out / Switch Role Login
                 </button>
               </div>
             </div>

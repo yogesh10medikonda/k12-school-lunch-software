@@ -71,7 +71,8 @@ function extractFieldErrors(details: unknown): Record<string, string> {
 }
 
 export default function StudentsPage() {
-  const { hasPermission } = useRole();
+  const { activeRole, hasPermission } = useRole();
+  const isAdmin = activeRole === 'Administrator';
   const toast = useToast();
 
   const [filters, setFilters] = React.useState({
@@ -87,6 +88,11 @@ export default function StudentsPage() {
   const [open, setOpen] = React.useState(false);
   const [editId, setEditId] = React.useState<string | null>(null);
   const [mode, setMode] = React.useState<'create' | 'edit'>('create');
+
+  // Administrator-only quick student lookup
+  const [lookupStudentId, setLookupStudentId] = React.useState('');
+  const [lookupClass, setLookupClass] = React.useState('all');
+  const [inspectedStudent, setInspectedStudent] = React.useState<Student | null>(null);
 
   const {
     register,
@@ -120,6 +126,21 @@ export default function StudentsPage() {
 
   const students: Student[] = listData?.data?.data ?? [];
   const meta = listData?.data?.meta;
+
+  React.useEffect(() => {
+    if (!isAdmin || !lookupStudentId.trim()) {
+      setInspectedStudent(null);
+      return;
+    }
+
+    const match = students.find(
+      (student) =>
+        student.studentId.toLowerCase() === lookupStudentId.trim().toLowerCase() &&
+        (lookupClass === 'all' || student['class'] === lookupClass)
+    );
+
+    setInspectedStudent(match || null);
+  }, [isAdmin, lookupStudentId, lookupClass, students]);
 
   const isEmpty = students.length === 0 && !listLoading;
 
@@ -288,6 +309,127 @@ React.useEffect(() => {
           </Button>
         )}
       </div>
+
+      {isAdmin && (
+        <Card className="border-emerald-200 bg-gradient-to-r from-emerald-50/80 via-white to-teal-50/60">
+          <CardContent className="p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                  Administrator Only • Direct Student Lookup
+                </span>
+                <h2 className="text-sm font-bold text-slate-900">
+                  Search Student by ID &amp; Class
+                </h2>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <Input
+                value={lookupStudentId}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setLookupStudentId(val);
+                  setFiltersAndResetPage({ search: val, class: lookupClass });
+
+                  const match = students.find(
+                    (s) =>
+                      s.studentId.toLowerCase() === val.trim().toLowerCase() &&
+                      (lookupClass === 'all' || s['class'] === lookupClass)
+                  );
+                  setInspectedStudent(match || null);
+                }}
+                placeholder="Enter Student ID (e.g. STU-1001)"
+                className="sm:col-span-2 bg-white"
+              />
+
+              <Select
+                value={lookupClass}
+                onChange={(e) => {
+                  const cls = e.target.value;
+                  setLookupClass(cls);
+                  setFiltersAndResetPage({ search: lookupStudentId, class: cls });
+
+                  const match = students.find(
+                    (s) =>
+                      s.studentId.toLowerCase() === lookupStudentId.trim().toLowerCase() &&
+                      (cls === 'all' || s['class'] === cls)
+                  );
+                  setInspectedStudent(match || null);
+                }}
+              >
+                <option value="all">All Classes</option>
+                {CLASS_OPTIONS.map((c) => (
+                  <option key={c} value={c}>
+                    Class {c}
+                  </option>
+                ))}
+              </Select>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setLookupStudentId('');
+                  setLookupClass('all');
+                  setInspectedStudent(null);
+                  handleResetFilters();
+                }}
+              >
+                Clear Lookup
+              </Button>
+            </div>
+
+            {lookupStudentId.trim() && !inspectedStudent && (
+              <p className="text-xs text-amber-700">
+                No matching student found in the currently loaded results. Try another ID or class.
+              </p>
+            )}
+
+            {inspectedStudent && (
+              <div className="rounded-xl border border-emerald-200 bg-white p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <div className="text-slate-400">Student Name &amp; ID</div>
+                  <div className="font-bold text-slate-900 text-sm">
+                    {inspectedStudent.name} ({inspectedStudent.studentId})
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-slate-400">Grade &amp; Class</div>
+                  <div className="font-semibold text-slate-800">
+                    Grade {inspectedStudent.grade} • Class {inspectedStudent['class']}
+                  </div>
+                  <div className="text-slate-600 mt-1">
+                    Meal eligibility: {inspectedStudent.mealEligibility.replace('_', ' ')}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-slate-400">Allergies &amp; Dietary</div>
+                  <div className="font-semibold text-rose-700">
+                    Allergies: {(inspectedStudent.allergies || []).join(', ') || 'None'}
+                  </div>
+                  <div className="text-slate-600">
+                    Diet: {(inspectedStudent.dietaryRestrictions || []).join(', ') || 'Standard'}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between sm:justify-end gap-2">
+                  <StatusBadge status={inspectedStudent.status} />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => openEdit(inspectedStudent._id)}
+                  >
+                    Edit Record
+                  </Button>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <FilterPanel
         searchQuery={filters.search}
