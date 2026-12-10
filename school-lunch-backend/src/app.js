@@ -12,12 +12,16 @@ import { sanitize } from './middleware/sanitize.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
+// Route imports
 import onboardingRoutes from './modules/onboarding/onboarding.routes.js';
 import studentRoutes from './modules/students/student.routes.js';
 import vendorRoutes from './modules/vendors/vendor.routes.js';
 import inventoryRoutes from './modules/inventory/inventory.routes.js';
 import nutritionRoutes from './modules/nutrition/nutrition.routes.js';
 import menuRoutes from './modules/menus/menu.routes.js';
+import foodWasteRoutes from './modules/food-waste/foodWaste.routes.js';
+import purchaseOrderRoutes from './modules/purchase-orders/purchaseOrder.routes.js';
+import reportRoutes from './modules/reports/report.routes.js';
 
 const app = express();
 
@@ -48,7 +52,7 @@ app.get('/api/health', (_req, res) => {
   return res.json({ success: true, message: 'Server healthy' });
 });
 
-// Public onboarding route (no authentication required)
+// Public onboarding route
 app.use('/api/onboarding', onboardingRoutes);
 
 // Protected application routes
@@ -57,6 +61,9 @@ app.use('/api/vendors', authenticate, vendorRoutes);
 app.use('/api/inventory', authenticate, inventoryRoutes);
 app.use('/api/nutrition', authenticate, nutritionRoutes);
 app.use('/api/menus', authenticate, menuRoutes);
+app.use('/api/food-waste', authenticate, foodWasteRoutes);
+app.use('/api/purchase-orders', authenticate, purchaseOrderRoutes);
+app.use('/api/reports', authenticate, reportRoutes);
 
 // 404 handler
 app.use(notFound);
