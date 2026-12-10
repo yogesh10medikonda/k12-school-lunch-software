@@ -1,0 +1,437 @@
+﻿=== C:\PROJECTS\K12-School-Lunch-Software\school-lunch-backend\src\modules\inventory\ingredient.model.js
+import mongoose from 'mongoose';
+
+/**
+ * Ingredient â€” master inventory item.
+ * One base unit per ingredient: g (mass), ml (volume), or piece (count).
+ * quantity is the current on-hand stock; stockStatus is a computed virtual.
+ */
+const ingredientSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, 'Ingredient name is required'],
+      trim: true,
+      unique: true,
+      index: true,
+    },
+    category: {
+      type: String,
+      trim: true,
+      index: true,
+    },
+    unit: {
+      type: String,
+      required: [true, 'Unit is required'],
+      enum: {
+        values: ['g', 'ml', 'piece'],
+        message: 'Unit must be g, ml, or piece',
+      },
+    },
+    quantity: {
+      type: Number,
+      required: [true, 'Quantity is required'],
+      min: [0, 'Quantity cannot be negative'],
+      default: 0,
+    },
+    minStockLevel: {
+      type: Number,
+      min: [0, 'Minimum stock level cannot be negative'],
+      default: 0,
+    },
+    expiryDate: {
+      type: Date,
+      default: null,
+    },
+    vendor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Vendor',
+      default: null,
+    },
+    status: {
+      type: String,
+      enum: ['Active', 'Inactive'],
+      default: 'Active',
+      index: true,
+    },
+  },
+  { timestamps: true }
+);
+
+ingredientSchema.index({ name: 1 });
+ingredientSchema.index({ category: 1, status: 1 });
+ingredientSchema.index({ status: 1, quantity: 1 });
+
+export const Ingredient = mongoose.model('Ingredient', ingredientSchema);
+export default Ingredient;
+=== C:\PROJECTS\K12-School-Lunch-Software\school-lunch-backend\src\modules\inventory\stockMovement.model.js
+import mongoose from 'mongoose';
+
+/**
+ * StockMovement â€” append-only audit log of every quantity change.
+ * No update or delete routes are exposed for this model.
+ * quantityBefore and quantityAfter provide a full audit trail.
+ */
+const stockMovementSchema = new mongoose.Schema(
+  {
+    ingredient: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Ingredient',
+      required: [true, 'Ingredient is required'],
+      index: true,
+    },
+    type: {
+      type: String,
+      enum: {
+        values: ['IN', 'OUT', 'ADJUSTMENT'],
+        message: 'Type must be IN, OUT, or ADJUSTMENT',
+      },
+      required: [true, 'Movement type is required'],
+    },
+    quantity: {
+      type: Number,
+      required: [true, 'Quantity is required'],
+      min: [0, 'Quantity must be positive'],
+    },
+    quantityBefore: {
+      type: Number,
+      required: true,
+      min: [0, 'quantityBefore cannot be negative'],
+    },
+    quantityAfter: {
+      type: Number,
+      required: true,
+      min: [0, 'quantityAfter cannot be negative'],
+    },
+    reason: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    reference: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+  },
+  {
+    // Movements are time-stamped; use createdAt only (no updatedAt needed).
+    timestamps: { createdAt: true, updatedAt: false },
+  }
+);
+
+stockMovementSchema.index({ ingredient: 1, createdAt: -1 });
+
+export const StockMovement = mongoose.model('StockMovement', stockMovementSchema);
+export default StockMovement;
+=== C:\PROJECTS\K12-School-Lunch-Software\school-lunch-backend\src\modules\menus\menu.model.js
+import mongoose from 'mongoose';
+
+export const INGREDIENT_MODEL = 'Ingredient';
+export const FOOD_ITEM_MODEL = 'FoodItem';
+export const MEAL_TYPES = ['Breakfast', 'Lunch', 'Snack'];
+export const MENU_STATUSES = ['Draft', 'Published', 'Completed'];
+
+const ingredientLineSchema = new mongoose.Schema(
+  {
+    ingredient: { type: mongoose.Schema.Types.ObjectId, ref: INGREDIENT_MODEL, required: true },
+    quantityPerServing: { type: Number, required: true, min: 0.0001 },
+    unit: { type: String, required: true, trim: true, maxlength: 20 },
+  },
+  { _id: false }
+);
+
+const menuItemSchema = new mongoose.Schema(
+  {
+    foodItem: { type: mongoose.Schema.Types.ObjectId, ref: FOOD_ITEM_MODEL, required: true },
+    servingSize: { type: Number, required: true, min: 0.0001 },
+    ingredients: { type: [ingredientLineSchema], default: [] },
+  },
+  { _id: false }
+);
+
+const menuSchema = new mongoose.Schema(
+  {
+    date: { type: Date, required: true },
+    mealType: { type: String, required: true, enum: MEAL_TYPES },
+    expectedServings: { type: Number, required: true, min: 1 },
+    status: { type: String, enum: MENU_STATUSES, default: 'Draft' },
+    publishedAt: { type: Date, default: null },
+    completedAt: { type: Date, default: null },
+    items: { type: [menuItemSchema], default: [] },
+  },
+  { timestamps: true }
+);
+
+menuSchema.index({ date: 1, mealType: 1 });
+
+export default mongoose.model('Menu', menuSchema);
+=== C:\PROJECTS\K12-School-Lunch-Software\school-lunch-backend\src\modules\nutrition\foodItem.model.js
+import mongoose from 'mongoose';
+
+/**
+ * FoodItem â€” master food database for nutrition calculations.
+ * Flexible vitamins/minerals as key-value pairs.
+ */
+const foodItemSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, 'Food item name is required'],
+      trim: true,
+      unique: true,
+      index: true,
+    },
+    servingSize: {
+      type: Number,
+      required: [true, 'Serving size is required'],
+      min: [0.01, 'Serving size must be positive'],
+    },
+    servingUnit: {
+      type: String,
+      required: [true, 'Serving unit is required'],
+      trim: true,
+    },
+    calories: {
+      type: Number,
+      required: [true, 'Calories per serving is required'],
+      min: [0, 'Calories cannot be negative'],
+    },
+    protein: {
+      type: Number,
+      required: [true, 'Protein per serving is required'],
+      min: [0, 'Protein cannot be negative'],
+    },
+    carbohydrates: {
+      type: Number,
+      required: [true, 'Carbohydrates per serving is required'],
+      min: [0, 'Carbohydrates cannot be negative'],
+    },
+    fats: {
+      type: Number,
+      required: [true, 'Fats per serving is required'],
+      min: [0, 'Fats cannot be negative'],
+    },
+    fibre: {
+      type: Number,
+      required: [true, 'Fibre per serving is required'],
+      min: [0, 'Fibre cannot be negative'],
+    },
+    vitamins: {
+      type: Map,
+      of: Number,
+      default: {},
+    },
+    minerals: {
+      type: Map,
+      of: Number,
+      default: {},
+    },
+  },
+  { timestamps: true }
+);
+
+foodItemSchema.index({ name: 1 });
+
+export const FoodItem = mongoose.model('FoodItem', foodItemSchema);
+export default FoodItem;
+=== C:\PROJECTS\K12-School-Lunch-Software\school-lunch-backend\src\modules\nutrition\nutritionGuideline.model.js
+import mongoose from 'mongoose';
+
+/**
+ * NutritionGuideline â€” fully configurable nutrient limits per guideline.
+ * No hardcoded country-specific values; all limits are data-driven.
+ */
+const nutritionGuidelineSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, 'Guideline name is required'],
+      trim: true,
+      unique: true,
+      index: true,
+    },
+    jurisdiction: {
+      type: String,
+      required: [true, 'Jurisdiction is required'],
+      trim: true,
+    },
+    gradeGroup: {
+      type: String,
+      required: [true, 'Grade group is required'],
+      trim: true,
+    },
+    mealType: {
+      type: String,
+      required: [true, 'Meal type is required'],
+      trim: true,
+    },
+    // Min/max limits per nutrient (all optional for flexibility)
+    limits: {
+      calories: { min: Number, max: Number },
+      protein: { min: Number, max: Number },
+      carbohydrates: { min: Number, max: Number },
+      fats: { min: Number, max: Number },
+      fibre: { min: Number, max: Number },
+      // Vitamins and minerals as flexible key-value
+      vitamins: {
+        type: Map,
+        of: { min: Number, max: Number },
+        default: {},
+      },
+      minerals: {
+        type: Map,
+        of: { min: Number, max: Number },
+        default: {},
+      },
+    },
+  },
+  { timestamps: true }
+);
+
+nutritionGuidelineSchema.index({ name: 1 });
+nutritionGuidelineSchema.index({ jurisdiction: 1, gradeGroup: 1, mealType: 1 });
+
+export const NutritionGuideline = mongoose.model('NutritionGuideline', nutritionGuidelineSchema);
+export default NutritionGuideline;
+=== C:\PROJECTS\K12-School-Lunch-Software\school-lunch-backend\src\modules\onboarding\onboarding.model.js
+import mongoose from 'mongoose';
+
+const onboardingRequestSchema = new mongoose.Schema(
+  {
+    schoolName: { type: String, required: true, trim: true, maxlength: 150 },
+    country: { type: String, required: true, trim: true, maxlength: 100 },
+    schoolType: { type: String, required: true, enum: ['Public', 'Private', 'Charter', 'Other'] },
+    gradeRange: { type: String, required: true, enum: ['K-5', '6-8', '9-12', 'K-8', 'K-12'] },
+    approxStudents: { type: Number, required: true, min: 1 },
+    mealsPerDay: {
+      type: String,
+      required: true,
+      enum: ['Lunch only', 'Breakfast and lunch', 'Breakfast, lunch and snacks'],
+    },
+    goals: { type: [String], default: [] },
+    contactName: { type: String, required: true, trim: true, maxlength: 100 },
+    email: { type: String, required: true, trim: true, lowercase: true, maxlength: 200 },
+    phone: { type: String, trim: true, maxlength: 30 },
+    consent: { type: Boolean, required: true },
+    status: { type: String, enum: ['New', 'Contacted', 'Done'], default: 'New' },
+  },
+  { timestamps: true }
+);
+
+onboardingRequestSchema.index({ email: 1, status: 1 });
+
+export default mongoose.model('OnboardingRequest', onboardingRequestSchema);
+=== C:\PROJECTS\K12-School-Lunch-Software\school-lunch-backend\src\modules\students\student.model.js
+import mongoose from 'mongoose';
+
+const studentSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: [true, 'Name is required'], trim: true },
+    studentId: {
+      type: String,
+      required: [true, 'Student ID is required'],
+      unique: true,
+      trim: true,
+      index: true,
+    },
+    grade: { type: String, required: [true, 'Grade is required'], trim: true },
+    class: { type: String, required: [true, 'Class is required'], trim: true },
+    dateOfBirth: { type: Date },
+    mealEligibility: {
+      type: String,
+      enum: ['free', 'reduced', 'paid', 'not_eligible'],
+      default: 'paid',
+    },
+    dietaryRestrictions: [{ type: String, trim: true }],
+    allergies: [{ type: String, trim: true }],
+    status: {
+      type: String,
+      enum: ['Active', 'Inactive'],
+      default: 'Active',
+      index: true,
+    },
+  },
+  { timestamps: true }
+);
+
+// Indexes for list/search/sort performance
+studentSchema.index({ name: 1 });
+studentSchema.index({ studentId: 1, status: 1 });
+studentSchema.index({ grade: 1, status: 1 });
+
+export const Student = mongoose.model('Student', studentSchema);
+export default Student;
+=== C:\PROJECTS\K12-School-Lunch-Software\school-lunch-backend\src\modules\vendors\vendor.model.js
+import mongoose from 'mongoose';
+
+const vendorSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, 'Vendor name is required'],
+      trim: true,
+      unique: true,
+      index: true,
+    },
+    contactPerson: { type: String, trim: true },
+    email: { type: String, trim: true, lowercase: true },
+    phone: { type: String, trim: true },
+    address: { type: String, trim: true },
+    status: {
+      type: String,
+      enum: ['Active', 'Inactive'],
+      default: 'Active',
+      index: true,
+    },
+    rating: { type: Number, min: 1, max: 5 },
+    notes: { type: String, trim: true },
+  },
+  { timestamps: true }
+);
+
+vendorSchema.index({ status: 1, name: 1 });
+
+export const Vendor = mongoose.model('Vendor', vendorSchema);
+export default Vendor;
+=== C:\PROJECTS\K12-School-Lunch-Software\school-lunch-backend\src\modules\vendors\vendorIngredient.model.js
+import mongoose from 'mongoose';
+
+/**
+ * Vendor ingredient price catalog.
+ * Lives in its own collection to avoid circular references between Vendor and Ingredient.
+ * `ingredient` is stored as a name string for now; it can be migrated to a ref to the
+ * Ingredient collection once the Inventory module (module 3) is built.
+ */
+const vendorIngredientSchema = new mongoose.Schema(
+  {
+    vendor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Vendor',
+      required: [true, 'Vendor is required'],
+      index: true,
+    },
+    ingredient: {
+      type: String,
+      required: [true, 'Ingredient is required'],
+      trim: true,
+      index: true,
+    },
+    price: {
+      type: Number,
+      required: [true, 'Price is required'],
+      min: [0, 'Price cannot be negative'],
+    },
+    unit: { type: String, required: [true, 'Unit is required'], trim: true },
+  },
+  { timestamps: true }
+);
+
+// A vendor cannot list the same ingredient twice.
+vendorIngredientSchema.index({ vendor: 1, ingredient: 1 }, { unique: true });
+
+export const VendorIngredient = mongoose.model(
+  'VendorIngredient',
+  vendorIngredientSchema
+);
+export default VendorIngredient;
