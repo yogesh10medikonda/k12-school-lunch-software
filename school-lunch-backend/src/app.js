@@ -34,22 +34,32 @@ app.use(helmet());
 // CORS
 app.use(cors({ origin: env.FRONTEND_ORIGIN }));
 
-// Rate limiting
-app.use(
-  rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 100,
-    skip: () => process.env.NODE_ENV === 'test',
-  })
-);
+// API Rate Limiting
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 2000, // Allow high-frequency dashboard and table requests
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests from this IP, please try again shortly.',
+  },
+  skip: () => process.env.NODE_ENV === 'test',
+});
 
+app.use(apiLimiter);
+
+// Request parsing
 app.use(express.json());
 app.use(sanitize);
 app.use(morgan('dev'));
 
 // Health check
 app.get('/api/health', (_req, res) => {
-  return res.json({ success: true, message: 'Server healthy' });
+  return res.json({
+    success: true,
+    message: 'Server healthy',
+  });
 });
 
 // Public onboarding route
