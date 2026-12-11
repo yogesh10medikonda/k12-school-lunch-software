@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -71,7 +72,12 @@ export default function PurchaseOrdersPage() {
   const [expectedDelivery, setExpectedDelivery] = React.useState('');
   const [notes, setNotes] = React.useState('');
   const [lineItems, setLineItems] = React.useState<
-    Array<{ ingredient: string; quantityOrdered: number; unit: 'g' | 'ml' | 'piece'; unitPrice: number }>
+    Array<{
+      ingredient: string;
+      quantityOrdered: number;
+      unit: 'g' | 'ml' | 'piece';
+      unitPrice: number;
+    }>
   >([]);
   const [submitting, setSubmitting] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
@@ -79,18 +85,25 @@ export default function PurchaseOrdersPage() {
   const loadAll = React.useCallback(async () => {
     setLoading(true);
     setError(null);
+
     try {
       const qs = statusFilter ? `?status=${statusFilter}` : '';
+
       const [poRes, vRes, iRes] = await Promise.all([
         apiClient<PurchaseOrderRecord[]>(`/purchase-orders${qs}`),
         apiClient<VendorOption[]>('/vendors?limit=100'),
-        apiClient<IngredientOption[]>('/inventory?limit=200'),
+        apiClient<IngredientOption[]>('/inventory?limit=100'),
       ]);
+
       setOrders(Array.isArray(poRes.data) ? poRes.data : []);
       setVendors(Array.isArray(vRes.data) ? vRes.data : []);
       setIngredients(Array.isArray(iRes.data) ? iRes.data : []);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to load purchase orders');
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to load purchase orders'
+      );
     } finally {
       setLoading(false);
     }
@@ -115,7 +128,10 @@ export default function PurchaseOrdersPage() {
       setLineItems(
         lowStockIngredients.map((ing) => ({
           ingredient: ing._id,
-          quantityOrdered: Math.max((ing.minStockLevel - ing.quantity) * 2, 100),
+          quantityOrdered: Math.max(
+            (ing.minStockLevel - ing.quantity) * 2,
+            100
+          ),
           unit: ing.unit,
           unitPrice: 1,
         }))
@@ -132,6 +148,7 @@ export default function PurchaseOrdersPage() {
     } else {
       setLineItems([]);
     }
+
     setIsOpen(true);
   };
 
@@ -139,6 +156,7 @@ export default function PurchaseOrdersPage() {
     e.preventDefault();
     setSubmitting(true);
     setFormError(null);
+
     try {
       await apiClient('/purchase-orders', {
         method: 'POST',
@@ -150,25 +168,39 @@ export default function PurchaseOrdersPage() {
           notes,
         }),
       });
+
       setIsOpen(false);
       await loadAll();
     } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : 'Failed to create purchase order');
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to create purchase order'
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleUpdateStatus = async (id: string, status: POStatus) => {
+  const handleUpdateStatus = async (
+    id: string,
+    status: POStatus
+  ) => {
     setBusyId(id);
+
     try {
       await apiClient(`/purchase-orders/${id}/status`, {
         method: 'PATCH',
         body: JSON.stringify({ status }),
       });
+
       await loadAll();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Failed to update status');
+      alert(
+        err instanceof Error
+          ? err.message
+          : 'Failed to update status'
+      );
     } finally {
       setBusyId(null);
     }
@@ -176,12 +208,19 @@ export default function PurchaseOrdersPage() {
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this purchase order?')) return;
+
     setBusyId(id);
+
     try {
-      await apiClient(`/purchase-orders/${id}`, { method: 'DELETE' });
+      await apiClient(`/purchase-orders/${id}`, {
+        method: 'DELETE',
+      });
+
       await loadAll();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Failed to delete');
+      alert(
+        err instanceof Error ? err.message : 'Failed to delete'
+      );
     } finally {
       setBusyId(null);
     }
@@ -201,7 +240,10 @@ export default function PurchaseOrdersPage() {
   };
 
   const modalTotal = lineItems.reduce(
-    (sum, it) => sum + (Number(it.quantityOrdered) || 0) * (Number(it.unitPrice) || 0),
+    (sum, it) =>
+      sum +
+      (Number(it.quantityOrdered) || 0) *
+        (Number(it.unitPrice) || 0),
     0
   );
 
@@ -228,7 +270,11 @@ export default function PurchaseOrdersPage() {
                 Order {lowStockIngredients.length} Low-Stock Items
               </Button>
             )}
-            <Button leftIcon={<Plus className="w-4 h-4" />} onClick={() => openModal(false)}>
+
+            <Button
+              leftIcon={<Plus className="w-4 h-4" />}
+              onClick={() => openModal(false)}
+            >
               Create Purchase Order
             </Button>
           </div>
@@ -237,20 +283,22 @@ export default function PurchaseOrdersPage() {
 
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center gap-2">
-        {(['', 'Pending', 'Ordered', 'Received', 'Cancelled'] as const).map((st) => (
-          <button
-            key={st || 'ALL'}
-            type="button"
-            onClick={() => setStatusFilter(st)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
-              statusFilter === st
-                ? 'bg-emerald-700 text-white border-emerald-700'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-            }`}
-          >
-            {st || 'All Orders'}
-          </button>
-        ))}
+        {(['', 'Pending', 'Ordered', 'Received', 'Cancelled'] as const).map(
+          (st) => (
+            <button
+              key={st || 'ALL'}
+              type="button"
+              onClick={() => setStatusFilter(st)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+                statusFilter === st
+                  ? 'bg-emerald-700 text-white border-emerald-700'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              {st || 'All Orders'}
+            </button>
+          )
+        )}
       </div>
 
       {error && (
@@ -265,11 +313,13 @@ export default function PurchaseOrdersPage() {
         <CardContent className="p-0 overflow-x-auto">
           {loading ? (
             <div className="p-10 flex justify-center text-slate-500">
-              <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading purchase orders...
+              <Loader2 className="w-5 h-5 animate-spin mr-2" />
+              Loading purchase orders...
             </div>
           ) : orders.length === 0 ? (
             <div className="p-12 text-center text-sm text-slate-500">
-              No purchase orders found. Click <strong>Create Purchase Order</strong> to order ingredients.
+              No purchase orders found. Click{' '}
+              <strong>Create Purchase Order</strong> to order ingredients.
             </div>
           ) : (
             <table className="w-full text-left border-collapse text-sm">
@@ -284,20 +334,33 @@ export default function PurchaseOrdersPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
+
               <tbody className="divide-y divide-slate-100">
                 {orders.map((po) => (
-                  <tr key={po._id} className="hover:bg-slate-50/60">
-                    <td className="py-3 px-4 font-bold text-slate-900">{po.poNumber}</td>
-                    <td className="py-3 px-4 text-slate-800">{po.vendor?.name || 'Vendor'}</td>
+                  <tr
+                    key={po._id}
+                    className="hover:bg-slate-50/60"
+                  >
+                    <td className="py-3 px-4 font-bold text-slate-900">
+                      {po.poNumber}
+                    </td>
+
+                    <td className="py-3 px-4 text-slate-800">
+                      {po.vendor?.name || 'Vendor'}
+                    </td>
+
                     <td className="py-3 px-4 text-slate-600">
                       {new Date(po.orderDate).toISOString().slice(0, 10)}
                     </td>
+
                     <td className="py-3 px-4 text-xs text-slate-700 space-y-0.5">
                       {po.items.map((it, idx) => {
                         const ingName =
-                          typeof it.ingredient === 'object' && it.ingredient
+                          typeof it.ingredient === 'object' &&
+                          it.ingredient
                             ? it.ingredient.name
                             : 'Ingredient';
+
                         return (
                           <div key={idx}>
                             • {ingName}: {it.quantityOrdered} {it.unit}
@@ -305,9 +368,11 @@ export default function PurchaseOrdersPage() {
                         );
                       })}
                     </td>
+
                     <td className="py-3 px-4 font-semibold text-slate-900">
                       ₹{po.totalAmount.toLocaleString('en-IN')}
                     </td>
+
                     <td className="py-3 px-4">
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${badgeStyle(
@@ -317,6 +382,7 @@ export default function PurchaseOrdersPage() {
                         {po.status}
                       </span>
                     </td>
+
                     <td className="py-3 px-4 text-right">
                       {canCreate && (
                         <div className="inline-flex items-center gap-1.5">
@@ -324,22 +390,31 @@ export default function PurchaseOrdersPage() {
                             <button
                               type="button"
                               disabled={busyId === po._id}
-                              onClick={() => handleUpdateStatus(po._id, 'Ordered')}
+                              onClick={() =>
+                                handleUpdateStatus(po._id, 'Ordered')
+                              }
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 text-white text-xs hover:bg-blue-700 disabled:opacity-50"
                             >
-                              <Truck className="w-3.5 h-3.5" /> Mark Ordered
+                              <Truck className="w-3.5 h-3.5" />
+                              Mark Ordered
                             </button>
                           )}
-                          {(po.status === 'Pending' || po.status === 'Ordered') && (
+
+                          {(po.status === 'Pending' ||
+                            po.status === 'Ordered') && (
                             <button
                               type="button"
                               disabled={busyId === po._id}
-                              onClick={() => handleUpdateStatus(po._id, 'Received')}
+                              onClick={() =>
+                                handleUpdateStatus(po._id, 'Received')
+                              }
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-700 text-white text-xs hover:bg-emerald-800 disabled:opacity-50"
                             >
-                              <CheckCircle2 className="w-3.5 h-3.5" /> Receive Stock
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              Receive Stock
                             </button>
                           )}
+
                           {po.status !== 'Received' && (
                             <button
                               type="button"
@@ -367,8 +442,15 @@ export default function PurchaseOrdersPage() {
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
           <div className="bg-white rounded-xl max-w-2xl w-full shadow-xl border border-slate-200 overflow-hidden">
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-              <h2 className="font-bold text-slate-900">Create Purchase Order</h2>
-              <button type="button" onClick={() => setIsOpen(false)} className="text-slate-400">
+              <h2 className="font-bold text-slate-900">
+                Create Purchase Order
+              </h2>
+
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="text-slate-400"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -382,7 +464,10 @@ export default function PurchaseOrdersPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Vendor</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Vendor
+                  </label>
+
                   <select
                     required
                     value={vendorId}
@@ -397,14 +482,18 @@ export default function PurchaseOrdersPage() {
                     ))}
                   </select>
                 </div>
+
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
                     Expected Delivery
                   </label>
+
                   <input
                     type="date"
                     value={expectedDelivery}
-                    onChange={(e) => setExpectedDelivery(e.target.value)}
+                    onChange={(e) =>
+                      setExpectedDelivery(e.target.value)
+                    }
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   />
                 </div>
@@ -413,7 +502,10 @@ export default function PurchaseOrdersPage() {
               {/* Line Items */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-medium text-slate-700">Order Items</label>
+                  <label className="text-xs font-medium text-slate-700">
+                    Order Items
+                  </label>
+
                   {ingredients.length > 0 && (
                     <button
                       type="button"
@@ -437,11 +529,17 @@ export default function PurchaseOrdersPage() {
 
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                   {lineItems.map((row, idx) => (
-                    <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                    <div
+                      key={idx}
+                      className="grid grid-cols-12 gap-2 items-center"
+                    >
                       <select
                         value={row.ingredient}
                         onChange={(e) => {
-                          const ing = ingredients.find((i) => i._id === e.target.value);
+                          const ing = ingredients.find(
+                            (i) => i._id === e.target.value
+                          );
+
                           setLineItems((prev) =>
                             prev.map((item, i) =>
                               i === idx
@@ -473,7 +571,10 @@ export default function PurchaseOrdersPage() {
                           setLineItems((prev) =>
                             prev.map((item, i) =>
                               i === idx
-                                ? { ...item, quantityOrdered: Number(e.target.value) }
+                                ? {
+                                    ...item,
+                                    quantityOrdered: Number(e.target.value),
+                                  }
                                 : item
                             )
                           )
@@ -483,6 +584,7 @@ export default function PurchaseOrdersPage() {
 
                       <div className="col-span-3 flex items-center gap-1">
                         <span className="text-xs text-slate-400">₹</span>
+
                         <input
                           type="number"
                           min={0}
@@ -492,7 +594,12 @@ export default function PurchaseOrdersPage() {
                           onChange={(e) =>
                             setLineItems((prev) =>
                               prev.map((item, i) =>
-                                i === idx ? { ...item, unitPrice: Number(e.target.value) } : item
+                                i === idx
+                                  ? {
+                                      ...item,
+                                      unitPrice: Number(e.target.value),
+                                    }
+                                  : item
                               )
                             )
                           }
@@ -502,7 +609,11 @@ export default function PurchaseOrdersPage() {
 
                       <button
                         type="button"
-                        onClick={() => setLineItems((prev) => prev.filter((_, i) => i !== idx))}
+                        onClick={() =>
+                          setLineItems((prev) =>
+                            prev.filter((_, i) => i !== idx)
+                          )
+                        }
                         className="col-span-1 text-slate-400 hover:text-red-600"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -516,11 +627,20 @@ export default function PurchaseOrdersPage() {
                 <div className="text-sm font-bold text-slate-900">
                   Order Total: ₹{modalTotal.toLocaleString('en-IN')}
                 </div>
+
                 <div className="flex gap-2">
-                  <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsOpen(false)}
+                  >
                     Cancel
                   </Button>
-                  <Button type="submit" disabled={submitting || lineItems.length === 0}>
+
+                  <Button
+                    type="submit"
+                    disabled={submitting || lineItems.length === 0}
+                  >
                     {submitting ? 'Creating...' : 'Create Order'}
                   </Button>
                 </div>
