@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -45,8 +44,34 @@ interface ExpiringIngredient {
   _id: string;
   name: string;
   quantity: number;
+  minQuantity?: number;
   unit: string;
   expiryDate?: string | null;
+}
+
+interface StudentItem {
+  _id: string;
+  allergy?: string;
+  allergies?: string[];
+}
+
+interface MenuItem {
+  _id: string;
+  servings?: number;
+  plannedServings?: number;
+}
+
+interface PurchaseOrderItem {
+  _id: string;
+  status?: string;
+  totalAmount?: number;
+  totalCost?: number;
+}
+
+interface FoodWasteItem {
+  _id: string;
+  preparedQuantity?: number;
+  wastedQuantity?: number;
 }
 
 export default function DashboardPage() {
@@ -60,41 +85,45 @@ export default function DashboardPage() {
 
   const [loading, setLoading] = React.useState(true);
 
-  // Independently load dashboard summary and inventory.
   React.useEffect(() => {
     let active = true;
 
     Promise.allSettled([
-      apiClient<{ summary: DashboardSummary }>(
+      apiClient<{ summary?: DashboardSummary } & Partial<DashboardSummary>>(
         '/reports/summary?period=yearly'
       ),
-      apiClient<ExpiringIngredient[]>(
-        '/inventory?limit=100'
-      ),
+      apiClient<ExpiringIngredient[]>('/inventory?limit=100'),
+      apiClient<StudentItem[]>('/students?limit=100'),
+      apiClient<MenuItem[]>('/menus?limit=100'),
+      apiClient<PurchaseOrderItem[]>('/purchase-orders?limit=100'),
+      apiClient<FoodWasteItem[]>('/food-waste?limit=100'),
     ])
-      .then(([repResult, invResult]) => {
-        if (!active) return;
+      .then(
+        ([
+          repResult,
+          invResult,
+          stuResult,
+          menuResult,
+          poResult,
+          wasteResult,
+        ]) => {
+          if (!active) return;
 
-        // Dashboard summary loads even if inventory fails.
-        if (
-          repResult.status === 'fulfilled' &&
-          repResult.value.data?.summary
-        ) {
-          setStats(repResult.value.data.summary);
-        }
-
-        // Inventory expiry alerts load independently.
-        if (
-          invResult.status === 'fulfilled' &&
-          Array.isArray(invResult.value.data)
-        ) {
           const now = new Date();
-
           const twoDaysOut = new Date(
             now.getTime() + 48 * 60 * 60 * 1000
           );
+          const sevenDaysOut = new Date(
+            now.getTime() + 7 * 24 * 60 * 60 * 1000
+          );
 
-          const urgent = invResult.value.data
+          const invList =
+            invResult.status === 'fulfilled' &&
+            Array.isArray(invResult.value.data)
+              ? invResult.value.data
+              : [];
+
+          const urgent = invList
             .filter(
               (item) =>
                 item.expiryDate &&
@@ -107,8 +136,115 @@ export default function DashboardPage() {
             );
 
           setExpiringSoon(urgent);
+
+          const rawSummary =
+            repResult.status === 'fulfilled'
+              ? repResult.value.data?.summary ??
+                (typeof repResult.value.data?.totalStudents === 'number'
+                  ? (repResult.value.data as DashboardSummary)
+                  : null)
+              : null;
+
+          const stuList =
+            stuResult.status === 'fulfilled' &&
+            Array.isArray(stuResult.value.data)
+              ? stuResult.value.data
+              : [];
+          const totalStudentsFromMeta =
+            stuResult.status === 'fulfilled' &&
+            typeof (stuResult.value as { meta?: { total?: number } }).meta
+              ?.total === 'number'
+              ? (stuResult.value as { meta?: { total?: number } }).meta!
+                  .total!
+              : stuList.length;
+
+          const menuList =
+            menuResult.status === 'fulfilled' &&
+            Array.isArray(menuResult.value.data)
+              ? menuResult.value.data
+              : [];
+
+          const poList =
+            poResult.status === 'fulfilled' &&
+            Array.isArray(poResult.value.data)
+              ? poResult.value.data
+              : [];
+
+          const wasteList =
+            wasteResult.status === 'fulfilled' &&
+            Array.isArray(wasteResult.value.data)
+              ? wasteResult.value.data
+              : [];
+
+          const fallbackAllergyCount = stuList.filter(
+            (s) =>
+              (s.allergy && s.allergy.toLowerCase() !== 'none') ||
+              (Array.isArray(s.allergies) && s.allergies.length > 0)
+          ).length;
+
+          const fallbackLowStock = invList.filter(
+            (i) =>
+              typeof i.minQuantity === 'number' &&
+              i.quantity <= i.minQuantity
+          ).length;
+
+          const fallbackExpiring7d = invList.filter(
+            (i) =>
+              i.expiryDate && new Date(i.expiryDate) <= sevenDaysOut
+          ).length;
+
+          const fallbackServings = menuList.reduce(
+            (acc, m) => acc + (m.servings ?? m.plannedServings ?? 0),
+            0
+          );
+
+          const fallbackPendingPO = poList.filter((po) =>
+            ['pending', 'ordered', 'in transit', 'in-transit'].includes(
+              (po.status ?? '').toLowerCase()
+            )
+          ).length;
+
+          const fallbackPOSpend = poList.reduce(
+            (acc, po) => acc + (po.totalAmount ?? po.totalCost ?? 0),
+            0
+          );
+
+          const totalPrepared = wasteList.reduce(
+            (acc, w) => acc + (w.preparedQuantity ?? 0),
+            0
+          );
+          const fallbackWasted = wasteList.reduce(
+            (acc, w) => acc + (w.wastedQuantity ?? 0),
+            0
+          );
+          const fallbackWasteRate =
+            totalPrepared > 0
+              ? Math.round((fallbackWasted / totalPrepared) * 1000) / 10
+              : 0;
+
+          setStats({
+            totalStudents:
+              rawSummary?.totalStudents || totalStudentsFromMeta,
+            allergyStudents:
+              rawSummary?.allergyStudents || fallbackAllergyCount,
+            totalIngredients:
+              rawSummary?.totalIngredients || invList.length,
+            lowStockCount:
+              rawSummary?.lowStockCount ?? fallbackLowStock,
+            expiringCount:
+              rawSummary?.expiringCount ?? fallbackExpiring7d,
+            totalMenus: rawSummary?.totalMenus || menuList.length,
+            totalServingsPlanned:
+              rawSummary?.totalServingsPlanned || fallbackServings,
+            totalWasted: rawSummary?.totalWasted ?? fallbackWasted,
+            overallWasteRate:
+              rawSummary?.overallWasteRate ?? fallbackWasteRate,
+            pendingPOCount:
+              rawSummary?.pendingPOCount ?? fallbackPendingPO,
+            totalPOSpend: rawSummary?.totalPOSpend || fallbackPOSpend,
+          });
         }
-      })
+      )
       .finally(() => {
         if (active) {
           setLoading(false);
@@ -120,7 +256,6 @@ export default function DashboardPage() {
     };
   }, []);
 
-  // Dashboard KPI cards.
   const cards = [
     {
       label: 'REGISTERED STUDENTS',
@@ -164,7 +299,7 @@ export default function DashboardPage() {
     },
     {
       label: 'EXPIRING IN 7 DAYS',
-      emoji: '🍎',
+      emoji: '⏰',
       value: stats?.expiringCount ?? 0,
       sub: 'Prioritize in menus',
       icon: Clock,
@@ -176,7 +311,7 @@ export default function DashboardPage() {
     },
     {
       label: 'PLANNED MENUS',
-      emoji: '🍃',
+      emoji: '🍱',
       value: stats?.totalMenus ?? 0,
       sub: `${(
         stats?.totalServingsPlanned ?? 0
@@ -246,7 +381,6 @@ export default function DashboardPage() {
       {/* Emerald Botanical Hero Banner */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#062c22] via-[#0a3f30] to-[#0f5240] text-white p-6 sm:p-8 shadow-lg border border-emerald-700/40 flex flex-col md:flex-row md:items-center justify-between gap-5">
 
-        {/* Decorative botanical illustrations */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-8 -top-10 text-emerald-300/10 rotate-12"
@@ -320,7 +454,7 @@ export default function DashboardPage() {
 
               <div>
                 <h2 className="font-bold text-sm sm:text-base text-amber-950">
-                  🍎 Use Today or Tomorrow — {expiringSoon.length} Fresh Ingredient
+                  ⏰ Use Today or Tomorrow — {expiringSoon.length} Fresh Ingredient
                   {expiringSoon.length === 1 ? '' : 's'} Expiring Within 48 Hours
                 </h2>
 
@@ -354,7 +488,7 @@ export default function DashboardPage() {
                 >
                   <div>
                     <div className="font-bold text-slate-900">
-                      🍃 {item.name}
+                      🥬 {item.name}
                     </div>
 
                     <div className="text-[11px] text-slate-500">
