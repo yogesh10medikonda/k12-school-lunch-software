@@ -1,9 +1,18 @@
+
 'use client';
 
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plus, Users, Trash2, Edit, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Plus,
+  Users,
+  Trash2,
+  Edit,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -15,6 +24,7 @@ import { TableSkeleton } from '@/components/shared/loading-skeleton';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { useToast } from '@/components/ui/toast';
 import { useRole } from '@/lib/auth/roles';
+
 import {
   useStudents,
   useStudent,
@@ -22,22 +32,35 @@ import {
   useUpdateStudent,
   useDeleteStudent,
 } from '@/features/students/hooks';
-import type { Student, StudentInput, StudentStatus } from '@/features/students/types';
+
+import type {
+  Student,
+  StudentInput,
+  StudentStatus,
+} from '@/features/students/types';
+
 import {
   studentSchema,
   splitList,
   type StudentFormValues,
 } from '@/features/students/schemas';
+
 import { AppApiError } from '@/features/students/api';
 
-const GRADE_OPTIONS = ['K','1','2','3','4','5','6','7','8','9','10','11','12'];
-const CLASS_OPTIONS = ['A','B','C','D'];
+const GRADE_OPTIONS = [
+  'K', '1', '2', '3', '4', '5', '6',
+  '7', '8', '9', '10', '11', '12',
+];
+
+const CLASS_OPTIONS = ['A', 'B', 'C', 'D'];
+
 const MEAL_ELIGIBILITY_OPTIONS = [
   { label: 'Free', value: 'free' },
   { label: 'Reduced', value: 'reduced' },
   { label: 'Paid', value: 'paid' },
   { label: 'Not eligible', value: 'not_eligible' },
 ];
+
 const STATUS_OPTIONS = [
   { label: 'Active', value: 'Active' },
   { label: 'Inactive', value: 'Inactive' },
@@ -57,16 +80,29 @@ const DEFAULT_VALUES: StudentFormValues = {
 
 function extractFieldErrors(details: unknown): Record<string, string> {
   const out: Record<string, string> = {};
+
   if (Array.isArray(details)) {
-    for (const d of details as { path?: string; field?: string; message: string }[]) {
+    for (const d of details as {
+      path?: string;
+      field?: string;
+      message: string;
+    }[]) {
       const key = (d.path ?? d.field ?? '').split('.').pop();
-      if (key && !out[key]) out[key] = d.message;
+
+      if (key && !out[key]) {
+        out[key] = d.message;
+      }
     }
   } else if (details && typeof details === 'object') {
-    for (const [k, v] of Object.entries(details as Record<string, unknown>)) {
-      out[k] = Array.isArray(v) ? String(v[0]) : String(v);
+    for (const [key, value] of Object.entries(
+      details as Record<string, unknown>
+    )) {
+      out[key] = Array.isArray(value)
+        ? String(value[0])
+        : String(value);
     }
   }
+
   return out;
 }
 
@@ -82,6 +118,7 @@ export default function StudentsPage() {
     status: 'all',
     dietary: 'all',
   });
+
   const [page, setPage] = React.useState(1);
   const [limit] = React.useState(10);
 
@@ -89,10 +126,11 @@ export default function StudentsPage() {
   const [editId, setEditId] = React.useState<string | null>(null);
   const [mode, setMode] = React.useState<'create' | 'edit'>('create');
 
-  // Administrator-only quick student lookup
+  // Administrator-only quick student lookup.
   const [lookupStudentId, setLookupStudentId] = React.useState('');
   const [lookupClass, setLookupClass] = React.useState('all');
-  const [inspectedStudent, setInspectedStudent] = React.useState<Student | null>(null);
+  const [inspectedStudent, setInspectedStudent] =
+    React.useState<Student | null>(null);
 
   const {
     register,
@@ -115,7 +153,10 @@ export default function StudentsPage() {
     search: filters.search || undefined,
     grade: filters.grade === 'all' ? undefined : filters.grade,
     class: filters.class === 'all' ? undefined : filters.class,
-    status: filters.status === 'all' ? undefined : (filters.status as StudentStatus),
+    status:
+      filters.status === 'all'
+        ? undefined
+        : (filters.status as StudentStatus),
     dietary: filters.dietary === 'all' ? undefined : filters.dietary,
   });
 
@@ -127,36 +168,39 @@ export default function StudentsPage() {
   const students: Student[] = listData?.data?.data ?? [];
   const meta = listData?.data?.meta;
 
+  // Automatically synchronize the inspected student when API data changes.
   React.useEffect(() => {
-    if (!isAdmin || !lookupStudentId.trim()) {
+    const queryId = lookupStudentId.trim().toLowerCase();
+
+    if (!isAdmin || !queryId) {
       setInspectedStudent(null);
       return;
     }
 
     const match = students.find(
       (student) =>
-        student.studentId.toLowerCase() === lookupStudentId.trim().toLowerCase() &&
+        student.studentId.toLowerCase() === queryId &&
         (lookupClass === 'all' || student['class'] === lookupClass)
     );
 
     setInspectedStudent(match || null);
-  }, [isAdmin, lookupStudentId, lookupClass, students]);
+  }, [isAdmin, students, lookupStudentId, lookupClass]);
 
   const isEmpty = students.length === 0 && !listLoading;
 
   const toastRef = React.useRef(toast);
-toastRef.current = toast;
+  toastRef.current = toast;
 
-React.useEffect(() => {
-  if (listError) {
-    toastRef.current.error(
-      'Failed to load students',
-      listError instanceof AppApiError
-        ? listError.message
-        : 'Unable to communicate with the lunch management server.'
-    );
-  }
-}, [listError]);
+  React.useEffect(() => {
+    if (listError) {
+      toastRef.current.error(
+        'Failed to load students',
+        listError instanceof AppApiError
+          ? listError.message
+          : 'Unable to communicate with the lunch management server.'
+      );
+    }
+  }, [listError]);
 
   const setFiltersAndResetPage = React.useCallback(
     (next: Partial<typeof filters>) => {
@@ -202,17 +246,20 @@ React.useEffect(() => {
 
   React.useEffect(() => {
     if (editId && mode === 'edit' && studentQuery.data?.data) {
-      const s = studentQuery.data.data;
+      const student = studentQuery.data.data;
+
       reset({
-        name: s.name,
-        studentId: s.studentId,
-        grade: s.grade,
-        class: s['class'],
-        dateOfBirth: s.dateOfBirth ? s.dateOfBirth.slice(0, 10) : '',
-        mealEligibility: s.mealEligibility,
-        dietaryRestrictions: (s.dietaryRestrictions || []).join(', '),
-        allergies: (s.allergies || []).join(', '),
-        status: s.status,
+        name: student.name,
+        studentId: student.studentId,
+        grade: student.grade,
+        class: student['class'],
+        dateOfBirth: student.dateOfBirth
+          ? student.dateOfBirth.slice(0, 10)
+          : '',
+        mealEligibility: student.mealEligibility,
+        dietaryRestrictions: (student.dietaryRestrictions || []).join(', '),
+        allergies: (student.allergies || []).join(', '),
+        status: student.status,
       });
     }
   }, [editId, mode, studentQuery.data?.data, reset]);
@@ -223,32 +270,46 @@ React.useEffect(() => {
         if (error.statusCode === 400) {
           const fields = extractFieldErrors(error.details);
           const keys = Object.keys(fields);
+
           if (keys.length === 0) {
             toast.error('Invalid data', error.message);
             return;
           }
+
           keys.forEach((field) =>
             setError(field as keyof StudentFormValues, {
               type: 'server',
               message: fields[field],
             })
           );
+
           return;
         }
+
         if (error.statusCode === 409) {
           setError('studentId', {
             type: 'server',
-            message: error.message || 'A student with this ID already exists.',
+            message:
+              error.message || 'A student with this ID already exists.',
           });
           return;
         }
+
         if (error.statusCode === 404) {
-          toast.error('Not found', 'The requested student could not be found.');
+          toast.error(
+            'Not found',
+            'The requested student could not be found.'
+          );
           return;
         }
-        toast.error('Server error', error.message || 'Something went wrong.');
+
+        toast.error(
+          'Server error',
+          error.message || 'Something went wrong.'
+        );
         return;
       }
+
       toast.error(
         'Network error',
         'Unable to communicate with the lunch management server.'
@@ -274,8 +335,12 @@ React.useEffect(() => {
       if (mode === 'create') {
         await createMutation.mutateAsync(payload);
       } else if (editId) {
-        await updateMutation.mutateAsync({ id: editId, payload });
+        await updateMutation.mutateAsync({
+          id: editId,
+          payload,
+        });
       }
+
       closeModal();
     } catch (error) {
       handleSubmitError(error);
@@ -284,15 +349,17 @@ React.useEffect(() => {
 
   const handleDelete = async (id: string, name: string) => {
     if (!window.confirm(`Delete student "${name}"?`)) return;
+
     try {
       await deleteMutation.mutateAsync(id);
     } catch {
-      // useDeleteStudent already shows the toast (404 / network).
+      // useDeleteStudent already shows the toast.
     }
   };
 
   return (
     <div className="space-y-6">
+      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
@@ -304,40 +371,39 @@ React.useEffect(() => {
         </div>
 
         {hasPermission('manage_students') && (
-          <Button leftIcon={<Plus className="w-4 h-4" />} onClick={openCreate}>
+          <Button
+            leftIcon={<Plus className="w-4 h-4" />}
+            onClick={openCreate}
+          >
             Register Student
           </Button>
         )}
       </div>
 
+      {/* Administrator Quick Lookup */}
       {isAdmin && (
         <Card className="border-emerald-200 bg-gradient-to-r from-emerald-50/80 via-white to-teal-50/60">
           <CardContent className="p-4 sm:p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                  Administrator Only • Direct Student Lookup
-                </span>
-                <h2 className="text-sm font-bold text-slate-900">
-                  Search Student by ID &amp; Class
-                </h2>
-              </div>
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                Administrator Only • Direct Student Lookup
+              </span>
+              <h2 className="text-sm font-bold text-slate-900">
+                Search Student by ID & Class
+              </h2>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <Input
                 value={lookupStudentId}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setLookupStudentId(val);
-                  setFiltersAndResetPage({ search: val, class: lookupClass });
+                onChange={(event) => {
+                  const value = event.target.value;
 
-                  const match = students.find(
-                    (s) =>
-                      s.studentId.toLowerCase() === val.trim().toLowerCase() &&
-                      (lookupClass === 'all' || s['class'] === lookupClass)
-                  );
-                  setInspectedStudent(match || null);
+                  setLookupStudentId(value);
+                  setFiltersAndResetPage({
+                    search: value,
+                    class: lookupClass,
+                  });
                 }}
                 placeholder="Enter Student ID (e.g. STU-1001)"
                 className="sm:col-span-2 bg-white"
@@ -345,23 +411,20 @@ React.useEffect(() => {
 
               <Select
                 value={lookupClass}
-                onChange={(e) => {
-                  const cls = e.target.value;
-                  setLookupClass(cls);
-                  setFiltersAndResetPage({ search: lookupStudentId, class: cls });
+                onChange={(event) => {
+                  const classValue = event.target.value;
 
-                  const match = students.find(
-                    (s) =>
-                      s.studentId.toLowerCase() === lookupStudentId.trim().toLowerCase() &&
-                      (cls === 'all' || s['class'] === cls)
-                  );
-                  setInspectedStudent(match || null);
+                  setLookupClass(classValue);
+                  setFiltersAndResetPage({
+                    search: lookupStudentId,
+                    class: classValue,
+                  });
                 }}
               >
                 <option value="all">All Classes</option>
-                {CLASS_OPTIONS.map((c) => (
-                  <option key={c} value={c}>
-                    Class {c}
+                {CLASS_OPTIONS.map((classValue) => (
+                  <option key={classValue} value={classValue}>
+                    Class {classValue}
                   </option>
                 ))}
               </Select>
@@ -382,36 +445,42 @@ React.useEffect(() => {
 
             {lookupStudentId.trim() && !inspectedStudent && (
               <p className="text-xs text-amber-700">
-                No matching student found in the currently loaded results. Try another ID or class.
+                No matching student found in the currently loaded results.
+                Try another ID or class.
               </p>
             )}
 
             {inspectedStudent && (
               <div className="rounded-xl border border-emerald-200 bg-white p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
                 <div>
-                  <div className="text-slate-400">Student Name &amp; ID</div>
+                  <div className="text-slate-400">Student Name & ID</div>
                   <div className="font-bold text-slate-900 text-sm">
                     {inspectedStudent.name} ({inspectedStudent.studentId})
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-slate-400">Grade &amp; Class</div>
+                  <div className="text-slate-400">Grade & Class</div>
                   <div className="font-semibold text-slate-800">
-                    Grade {inspectedStudent.grade} • Class {inspectedStudent['class']}
+                    Grade {inspectedStudent.grade} • Class{' '}
+                    {inspectedStudent['class']}
                   </div>
                   <div className="text-slate-600 mt-1">
-                    Meal eligibility: {inspectedStudent.mealEligibility.replace('_', ' ')}
+                    Meal eligibility:{' '}
+                    {inspectedStudent.mealEligibility.replace('_', ' ')}
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-slate-400">Allergies &amp; Dietary</div>
+                  <div className="text-slate-400">Allergies & Dietary</div>
                   <div className="font-semibold text-rose-700">
-                    Allergies: {(inspectedStudent.allergies || []).join(', ') || 'None'}
+                    Allergies:{' '}
+                    {(inspectedStudent.allergies || []).join(', ') || 'None'}
                   </div>
                   <div className="text-slate-600">
-                    Diet: {(inspectedStudent.dietaryRestrictions || []).join(', ') || 'Standard'}
+                    Diet:{' '}
+                    {(inspectedStudent.dietaryRestrictions || []).join(', ') ||
+                      'Standard'}
                   </div>
                 </div>
 
@@ -431,9 +500,12 @@ React.useEffect(() => {
         </Card>
       )}
 
+      {/* Filters */}
       <FilterPanel
         searchQuery={filters.search}
-        onSearchChange={(val) => setFiltersAndResetPage({ search: val })}
+        onSearchChange={(value) =>
+          setFiltersAndResetPage({ search: value })
+        }
         searchPlaceholder="Search by student name or ID..."
         filters={[
           {
@@ -455,9 +527,9 @@ React.useEffect(() => {
           {
             key: 'status',
             label: 'Status',
-            options: STATUS_OPTIONS.map((opt) => ({
-              label: opt.label,
-              value: opt.value,
+            options: STATUS_OPTIONS.map((option) => ({
+              label: option.label,
+              value: option.value,
             })),
           },
           {
@@ -476,6 +548,7 @@ React.useEffect(() => {
         onResetFilters={handleResetFilters}
       />
 
+      {/* Students Table */}
       <Card>
         <CardContent className="p-0">
           {listLoading ? (
@@ -495,29 +568,25 @@ React.useEffect(() => {
               <table className="w-full text-sm divide-y divide-slate-100">
                 <thead className="bg-slate-50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Name
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Student ID
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Grade
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Class
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Meal Eligibility
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Status
-                    </th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
-                      Actions
-                    </th>
+                    {[
+                      'Name',
+                      'Student ID',
+                      'Grade',
+                      'Class',
+                      'Meal Eligibility',
+                      'Status',
+                      'Actions',
+                    ].map((heading) => (
+                      <th
+                        key={heading}
+                        className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase"
+                      >
+                        {heading}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
+
                 <tbody className="divide-y divide-slate-100 text-slate-800">
                   {students.map((student) => (
                     <tr
@@ -548,11 +617,14 @@ React.useEffect(() => {
                               <Edit className="w-3.5 h-3.5" />
                             </Button>
                           )}
+
                           {hasPermission('manage_students') && (
                             <Button
                               variant="destructive"
                               size="sm"
-                              onClick={() => handleDelete(student._id, student.name)}
+                              onClick={() =>
+                                handleDelete(student._id, student.name)
+                              }
                               aria-label={`Delete ${student.name}`}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -566,7 +638,7 @@ React.useEffect(() => {
               </table>
 
               {meta && (
-                <div className="border-t border-slate-100 px-4 py-3 bg-slate-50/50 flex items-center justify-between text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div className="border-t border-slate-100 px-4 py-3 bg-slate-50/50 flex items-center justify-between text-xs text-slate-600 gap-2">
                   <div>
                     Showing{' '}
                     <span className="font-semibold text-slate-900">
@@ -576,26 +648,37 @@ React.useEffect(() => {
                     <span className="font-semibold text-slate-900">
                       {Math.min(page * limit, meta.total)}
                     </span>{' '}
-                    of <span className="font-semibold text-slate-900">{meta.total}</span> students
+                    of{' '}
+                    <span className="font-semibold text-slate-900">
+                      {meta.total}
+                    </span>{' '}
+                    students
                   </div>
+
                   <div className="flex items-center gap-1">
                     <Button
                       variant="outline"
                       size="icon-sm"
-                      onClick={() => setPage((p) => Math.max(p - 1, 1))}
+                      onClick={() =>
+                        setPage((current) => Math.max(current - 1, 1))
+                      }
                       disabled={page === 1}
                       aria-label="Previous page"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </Button>
+
                     <span className="px-2 font-medium">
                       Page {page} of {meta.totalPages}
                     </span>
+
                     <Button
                       variant="outline"
                       size="icon-sm"
                       onClick={() =>
-                        setPage((p) => Math.min(p + 1, meta.totalPages))
+                        setPage((current) =>
+                          Math.min(current + 1, meta.totalPages)
+                        )
                       }
                       disabled={page >= meta.totalPages}
                       aria-label="Next page"
@@ -610,6 +693,7 @@ React.useEffect(() => {
         </CardContent>
       </Card>
 
+      {/* Create / Edit Student Modal */}
       <Modal
         isOpen={open}
         onClose={closeModal}
@@ -625,7 +709,7 @@ React.useEffect(() => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Full name <span className="text-rose-500 ml-0.5">*</span>
+                Full name <span className="text-rose-500">*</span>
               </label>
               <Input
                 {...register('name')}
@@ -641,7 +725,7 @@ React.useEffect(() => {
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Student ID <span className="text-rose-500 ml-0.5">*</span>
+                Student ID <span className="text-rose-500">*</span>
               </label>
               <Input
                 {...register('studentId')}
@@ -657,15 +741,15 @@ React.useEffect(() => {
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Grade <span className="text-rose-500 ml-0.5">*</span>
+                Grade <span className="text-rose-500">*</span>
               </label>
               <Select {...register('grade')} error={errors.grade?.message}>
                 <option value="" disabled>
                   Select grade
                 </option>
-                {GRADE_OPTIONS.map((g) => (
-                  <option key={g} value={g}>
-                    Grade {g}
+                {GRADE_OPTIONS.map((grade) => (
+                  <option key={grade} value={grade}>
+                    Grade {grade}
                   </option>
                 ))}
               </Select>
@@ -678,15 +762,15 @@ React.useEffect(() => {
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Class <span className="text-rose-500 ml-0.5">*</span>
+                Class <span className="text-rose-500">*</span>
               </label>
               <Select {...register('class')} error={errors.class?.message}>
                 <option value="" disabled>
                   Select class
                 </option>
-                {CLASS_OPTIONS.map((c) => (
-                  <option key={c} value={c}>
-                    Class {c}
+                {CLASS_OPTIONS.map((classValue) => (
+                  <option key={classValue} value={classValue}>
+                    Class {classValue}
                   </option>
                 ))}
               </Select>
@@ -716,14 +800,15 @@ React.useEffect(() => {
                 {...register('mealEligibility')}
                 error={errors.mealEligibility?.message}
               >
-                {MEAL_ELIGIBILITY_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
+                {MEAL_ELIGIBILITY_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
                   </option>
                 ))}
               </Select>
             </div>
           </div>
+
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-slate-700">
               Dietary restrictions
@@ -767,9 +852,9 @@ React.useEffect(() => {
               Status
             </label>
             <Select {...register('status')} error={errors.status?.message}>
-              {STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
+              {STATUS_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </Select>
@@ -779,12 +864,11 @@ React.useEffect(() => {
             <Button type="button" variant="outline" onClick={closeModal}>
               Cancel
             </Button>
+
             <Button
               type="submit"
               isLoading={isSubmitting}
-              loadingText={
-                mode === 'create' ? 'Registering…' : 'Saving…'
-              }
+              loadingText={mode === 'create' ? 'Registering…' : 'Saving…'}
               disabled={isSubmitting}
             >
               {mode === 'create' ? 'Register Student' : 'Save Changes'}
