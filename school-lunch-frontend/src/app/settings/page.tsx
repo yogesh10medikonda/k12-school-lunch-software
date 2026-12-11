@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -244,23 +243,43 @@ export default function SettingsPage() {
       const requests = [
         {
           resource: 'Students',
-          run: () => apiClient.post('/students', students[0]),
+          run: () =>
+            apiClient('/students', {
+              method: 'POST',
+              body: JSON.stringify(students[0]),
+            }),
         },
         ...students.slice(1).map((student) => ({
           resource: `Student ${student.studentId}`,
-          run: () => apiClient.post('/students', student),
+          run: () =>
+            apiClient('/students', {
+              method: 'POST',
+              body: JSON.stringify(student),
+            }),
         })),
         {
           resource: 'Vendors',
-          run: () => apiClient.post('/vendors', vendors[0]),
+          run: () =>
+            apiClient('/vendors', {
+              method: 'POST',
+              body: JSON.stringify(vendors[0]),
+            }),
         },
         ...inventory.map((item) => ({
           resource: `Inventory: ${item.name}`,
-          run: () => apiClient.post('/inventory', item),
+          run: () =>
+            apiClient('/inventory', {
+              method: 'POST',
+              body: JSON.stringify(item),
+            }),
         })),
         {
           resource: 'Food Waste',
-          run: () => apiClient.post('/food-waste', foodWaste[0]),
+          run: () =>
+            apiClient('/food-waste', {
+              method: 'POST',
+              body: JSON.stringify(foodWaste[0]),
+            }),
         },
       ];
 
