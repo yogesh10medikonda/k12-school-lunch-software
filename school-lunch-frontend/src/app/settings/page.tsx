@@ -114,7 +114,7 @@ export default function SettingsPage() {
     if (seeding) return;
 
     const confirmed = window.confirm(
-      'Load sample students, vendor, inventory ingredients and food-waste records? Existing records will not be deleted.'
+      'Load complete sample dataset (allergy students, inventory, menus, purchase orders & food-waste logs) into cloud database?'
     );
 
     if (!confirmed) return;
@@ -128,65 +128,47 @@ export default function SettingsPage() {
       const { apiClient } = await import('@/lib/api/client');
 
       const today = new Date();
-      const tomorrow = new Date(
-        today.getTime() + 24 * 60 * 60 * 1000
-      );
-      const nextMonth = new Date(
-        today.getTime() + 30 * 24 * 60 * 60 * 1000
-      );
+      const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
+      const inFourDays = new Date(today.getTime() + 4 * 24 * 60 * 60 * 1000);
+      const nextMonth = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
 
-      const formatDate = (date: Date) =>
-        date.toISOString().slice(0, 10);
+      const formatDate = (date: Date) => date.toISOString().slice(0, 10);
 
-      const students = [
+      const allergyStudents = [
         {
-          name: 'Aarav Sharma',
-          studentId: 'STU-1001',
-          grade: '5',
+          name: 'Kavya Menon',
+          studentId: 'STU-1031',
+          grade: '6',
           class: 'A',
+          mealEligibility: 'free',
           mealPlan: 'Free',
           allergy: 'Peanuts',
+          allergies: ['Peanuts'],
           dietaryRestrictions: 'Vegetarian',
           status: 'Active',
         },
         {
-          name: 'Diya Reddy',
-          studentId: 'STU-1002',
-          grade: '5',
-          class: 'A',
-          mealPlan: 'Paid',
-          allergy: 'None',
-          dietaryRestrictions: 'None',
-          status: 'Active',
-        },
-        {
-          name: 'Rohan Verma',
-          studentId: 'STU-1003',
+          name: 'Arjun Patel',
+          studentId: 'STU-1032',
           grade: '7',
           class: 'B',
+          mealEligibility: 'reduced',
           mealPlan: 'Reduced',
           allergy: 'Lactose',
+          allergies: ['Lactose'],
           dietaryRestrictions: 'Dairy-free',
           status: 'Active',
         },
         {
-          name: 'Ananya Nair',
-          studentId: 'STU-1004',
+          name: 'Meera Krishnan',
+          studentId: 'STU-1033',
           grade: '8',
-          class: 'C',
+          class: 'A',
+          mealEligibility: 'paid',
           mealPlan: 'Paid',
           allergy: 'Tree nuts',
+          allergies: ['Tree nuts'],
           dietaryRestrictions: 'Vegetarian',
-          status: 'Active',
-        },
-      ];
-
-      const vendors = [
-        {
-          name: 'FreshHarvest Agro Foods',
-          contactPerson: 'Rajesh Kumar',
-          email: 'orders@freshharvest.in',
-          phone: '+91 98480 11223',
           status: 'Active',
         },
       ];
@@ -198,15 +180,9 @@ export default function SettingsPage() {
           unit: 'g',
           quantity: 2500,
           minQuantity: 1000,
+          reorderLevel: 1000,
+          unitCost: 0.38,
           expiryDate: formatDate(tomorrow),
-        },
-        {
-          name: 'Whole Wheat Atta',
-          category: 'Grains',
-          unit: 'g',
-          quantity: 15000,
-          minQuantity: 5000,
-          expiryDate: formatDate(nextMonth),
         },
         {
           name: 'Toned Milk',
@@ -214,57 +190,200 @@ export default function SettingsPage() {
           unit: 'ml',
           quantity: 1500,
           minQuantity: 5000,
+          reorderLevel: 5000,
+          unitCost: 0.06,
           expiryDate: formatDate(tomorrow),
+        },
+        {
+          name: 'Organic Spinach',
+          category: 'Vegetables',
+          unit: 'g',
+          quantity: 1200,
+          minQuantity: 2500,
+          reorderLevel: 2500,
+          unitCost: 0.09,
+          expiryDate: formatDate(inFourDays),
         },
         {
           name: 'Toor Dal',
           category: 'Pulses',
           unit: 'g',
-          quantity: 800,
+          quantity: 900,
           minQuantity: 3000,
+          reorderLevel: 3000,
+          unitCost: 0.16,
+          expiryDate: formatDate(nextMonth),
+        },
+        {
+          name: 'Whole Wheat Atta',
+          category: 'Grains',
+          unit: 'g',
+          quantity: 18000,
+          minQuantity: 5000,
+          reorderLevel: 5000,
+          unitCost: 0.05,
+          expiryDate: formatDate(nextMonth),
+        },
+        {
+          name: 'Basmati Rice',
+          category: 'Grains',
+          unit: 'g',
+          quantity: 22000,
+          minQuantity: 6000,
+          reorderLevel: 6000,
+          unitCost: 0.11,
           expiryDate: formatDate(nextMonth),
         },
       ];
 
-      const foodWaste = [
+      const menus = [
+        {
+          date: formatDate(today),
+          mealType: 'Lunch',
+          name: 'Paneer Pulao & Dal Tadka',
+          title: 'Paneer Pulao & Dal Tadka',
+          items: ['Paneer Pulao', 'Yellow Dal Tadka', 'Cucumber Raita'],
+          servings: 240,
+          plannedServings: 240,
+          calories: 620,
+          protein: 24,
+          carbs: 78,
+          fat: 18,
+          status: 'Published',
+        },
+        {
+          date: formatDate(tomorrow),
+          mealType: 'Lunch',
+          name: 'Whole Wheat Roti & Palak Dal',
+          title: 'Whole Wheat Roti & Palak Dal',
+          items: ['Whole Wheat Roti', 'Spinach Dal', 'Steamed Rice'],
+          servings: 250,
+          plannedServings: 250,
+          calories: 590,
+          protein: 22,
+          carbs: 82,
+          fat: 15,
+          status: 'Published',
+        },
+      ];
+
+      const foodWasteLogs = [
         {
           date: formatDate(today),
           mealType: 'Lunch',
           foodName: 'Vegetable Pulao',
-          preparedQuantity: 120,
-          servedQuantity: 112,
+          preparedQuantity: 240,
+          servedQuantity: 232,
           wastedQuantity: 8,
           unit: 'servings',
           reason: 'Overproduction',
-          estimatedCost: 240,
+          estimatedCost: 320,
+        },
+        {
+          date: formatDate(today),
+          mealType: 'Breakfast',
+          foodName: 'Idli Sambar',
+          preparedQuantity: 180,
+          servedQuantity: 175,
+          wastedQuantity: 5,
+          unit: 'servings',
+          reason: 'Plate waste',
+          estimatedCost: 150,
+        },
+      ];
+
+      // Create vendor first so Purchase Orders can reference vendorId if required
+      let createdVendorId: string | undefined;
+      let vendorSuccess = true;
+      let vendorMsg = '';
+
+      try {
+        const vendorRes = await apiClient<{ _id?: string; id?: string }>(
+          '/vendors',
+          {
+            method: 'POST',
+            body: JSON.stringify({
+              name: 'FreshHarvest Agro Foods',
+              contactPerson: 'Rajesh Kumar',
+              email: 'orders@freshharvest.in',
+              phone: '+91 98480 11223',
+              category: 'Produce & Grains',
+              status: 'Active',
+            }),
+          }
+        );
+        createdVendorId = vendorRes.data?._id ?? vendorRes.data?.id;
+      } catch (err) {
+        vendorSuccess = false;
+        vendorMsg = err instanceof Error ? err.message : 'Vendor request failed';
+      }
+
+      const purchaseOrders = [
+        {
+          poNumber: `PO-${Date.now().toString().slice(-4)}-1`,
+          vendor: createdVendorId ?? 'FreshHarvest Agro Foods',
+          vendorId: createdVendorId,
+          vendorName: 'FreshHarvest Agro Foods',
+          orderDate: formatDate(today),
+          expectedDelivery: formatDate(tomorrow),
+          status: 'Pending',
+          items: [
+            {
+              name: 'Toned Milk',
+              quantity: 10000,
+              unit: 'ml',
+              unitPrice: 0.06,
+              totalPrice: 600,
+            },
+            {
+              name: 'Toor Dal',
+              quantity: 5000,
+              unit: 'g',
+              unitPrice: 0.16,
+              totalPrice: 800,
+            },
+          ],
+          totalAmount: 1400,
+          totalCost: 1400,
+        },
+        {
+          poNumber: `PO-${Date.now().toString().slice(-4)}-2`,
+          vendor: createdVendorId ?? 'FreshHarvest Agro Foods',
+          vendorId: createdVendorId,
+          vendorName: 'FreshHarvest Agro Foods',
+          orderDate: formatDate(today),
+          expectedDelivery: formatDate(inFourDays),
+          status: 'In Transit',
+          items: [
+            {
+              name: 'Organic Spinach',
+              quantity: 4000,
+              unit: 'g',
+              unitPrice: 0.09,
+              totalPrice: 360,
+            },
+            {
+              name: 'Fresh Paneer Cubes',
+              quantity: 3000,
+              unit: 'g',
+              unitPrice: 0.38,
+              totalPrice: 1140,
+            },
+          ],
+          totalAmount: 1500,
+          totalCost: 1500,
         },
       ];
 
       const requests = [
-        {
-          resource: 'Students',
-          run: () =>
-            apiClient('/students', {
-              method: 'POST',
-              body: JSON.stringify(students[0]),
-            }),
-        },
-        ...students.slice(1).map((student) => ({
-          resource: `Student ${student.studentId}`,
+        ...allergyStudents.map((student) => ({
+          resource: `Allergy Student: ${student.name} (${student.allergy})`,
           run: () =>
             apiClient('/students', {
               method: 'POST',
               body: JSON.stringify(student),
             }),
         })),
-        {
-          resource: 'Vendors',
-          run: () =>
-            apiClient('/vendors', {
-              method: 'POST',
-              body: JSON.stringify(vendors[0]),
-            }),
-        },
         ...inventory.map((item) => ({
           resource: `Inventory: ${item.name}`,
           run: () =>
@@ -273,14 +392,30 @@ export default function SettingsPage() {
               body: JSON.stringify(item),
             }),
         })),
-        {
-          resource: 'Food Waste',
+        ...menus.map((menu) => ({
+          resource: `Menu: ${menu.name}`,
+          run: () =>
+            apiClient('/menus', {
+              method: 'POST',
+              body: JSON.stringify(menu),
+            }),
+        })),
+        ...purchaseOrders.map((po) => ({
+          resource: `Purchase Order: ${po.poNumber}`,
+          run: () =>
+            apiClient('/purchase-orders', {
+              method: 'POST',
+              body: JSON.stringify(po),
+            }),
+        })),
+        ...foodWasteLogs.map((log) => ({
+          resource: `Food Waste: ${log.foodName}`,
           run: () =>
             apiClient('/food-waste', {
               method: 'POST',
-              body: JSON.stringify(foodWaste[0]),
+              body: JSON.stringify(log),
             }),
-        },
+        })),
       ];
 
       const results = await Promise.all(
@@ -293,31 +428,35 @@ export default function SettingsPage() {
               success: true,
             } satisfies SeedResult;
           } catch (error) {
-            console.error(
-              `Failed to create ${request.resource}:`,
-              error
-            );
+            console.error(`Failed to create ${request.resource}:`, error);
 
             return {
               resource: request.resource,
               success: false,
               message:
-                error instanceof Error
-                  ? error.message
-                  : 'Request failed',
+                error instanceof Error ? error.message : 'Request failed',
             } satisfies SeedResult;
           }
         })
       );
 
-      setSeedResults(results);
+      const allResults: SeedResult[] = [
+        {
+          resource: 'Vendor: FreshHarvest Agro Foods',
+          success: vendorSuccess,
+          message: vendorMsg || undefined,
+        },
+        ...results,
+      ];
 
-      const allSucceeded = results.every((result) => result.success);
+      setSeedResults(allResults);
+
+      const allSucceeded = allResults.every((result) => result.success);
       setSeedDone(allSucceeded);
 
       if (!allSucceeded) {
         setSeedError(
-          `${results.filter((result) => result.success).length} of ${results.length} records were created. Check the failed requests below.`
+          `${allResults.filter((result) => result.success).length} of ${allResults.length} records were created.`
         );
       }
     } catch (error) {
@@ -364,8 +503,7 @@ export default function SettingsPage() {
             </h2>
 
             <p className="text-xs text-slate-600">
-              Populate sample students (STU-1001..1004), vendors,
-              low-stock & expiring ingredients, and waste logs.
+              Populate allergy-flagged students, low-stock & expiring inventory, scheduled menus, open purchase orders, and waste logs.
             </p>
           </div>
 
@@ -398,7 +536,7 @@ export default function SettingsPage() {
 
               <p className="text-sm font-semibold">
                 {seedDone
-                  ? 'Sample data loaded successfully!'
+                  ? 'All operational modules populated successfully!'
                   : 'Some sample records could not be created.'}
               </p>
             </div>
