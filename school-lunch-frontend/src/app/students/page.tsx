@@ -24,6 +24,7 @@ import { TableSkeleton } from '@/components/shared/loading-skeleton';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { useToast } from '@/components/ui/toast';
 import { useRole } from '@/lib/auth/roles';
+import { apiClient, AppApiError } from '@/lib/api/client';
 
 import {
   useStudents,
@@ -44,8 +45,6 @@ import {
   splitList,
   type StudentFormValues,
 } from '@/features/students/schemas';
-
-import { AppApiError } from '@/features/students/api';
 
 const GRADE_OPTIONS = [
   'K', '1', '2', '3', '4', '5', '6',
@@ -126,7 +125,7 @@ export default function StudentsPage() {
   const [editId, setEditId] = React.useState<string | null>(null);
   const [mode, setMode] = React.useState<'create' | 'edit'>('create');
 
-  // Administrator-only quick student lookup.
+  // Administrator-only direct lookup.
   const [lookupStudentId, setLookupStudentId] = React.useState('');
   const [lookupClass, setLookupClass] = React.useState('all');
   const [inspectedStudent, setInspectedStudent] =
@@ -168,7 +167,30 @@ export default function StudentsPage() {
   const students: Student[] = listData?.data?.data ?? [];
   const meta = listData?.data?.meta;
 
-  // Automatically synchronize the inspected student when API data changes.
+  // Full lookup list, separate from the paginated table.
+  const [allLookupStudents, setAllLookupStudents] =
+    React.useState<Student[]>([]);
+
+  // Fetch lookup records once when the page loads.
+  React.useEffect(() => {
+    let active = true;
+
+    apiClient<Student[]>('/students?limit=100')
+      .then((res) => {
+        if (active && Array.isArray(res.data)) {
+          setAllLookupStudents(res.data);
+        }
+      })
+      .catch((error) => {
+        console.error('Failed to fetch students for lookup:', error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Match student ID and class from the full lookup list.
   React.useEffect(() => {
     const queryId = lookupStudentId.trim().toLowerCase();
 
@@ -177,14 +199,26 @@ export default function StudentsPage() {
       return;
     }
 
-    const match = students.find(
+    const pool =
+      allLookupStudents.length > 0
+        ? allLookupStudents
+        : students;
+
+    const match = pool.find(
       (student) =>
         student.studentId.toLowerCase() === queryId &&
-        (lookupClass === 'all' || student['class'] === lookupClass)
+        (lookupClass === 'all' ||
+          student['class'] === lookupClass)
     );
 
     setInspectedStudent(match || null);
-  }, [isAdmin, students, lookupStudentId, lookupClass]);
+  }, [
+    isAdmin,
+    allLookupStudents,
+    students,
+    lookupStudentId,
+    lookupClass,
+  ]);
 
   const isEmpty = students.length === 0 && !listLoading;
 
@@ -445,8 +479,7 @@ export default function StudentsPage() {
 
             {lookupStudentId.trim() && !inspectedStudent && (
               <p className="text-xs text-amber-700">
-                No matching student found in the currently loaded results.
-                Try another ID or class.
+                No matching student found. Check the student ID or selected class.
               </p>
             )}
 
