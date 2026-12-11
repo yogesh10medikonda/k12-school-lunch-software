@@ -114,7 +114,6 @@ function Field({
 
 export default function OnboardingPage() {
   const toast = useToast();
-
   const { registerSchoolAdmin } = useRole();
 
   const [step, setStep] = React.useState(0);
@@ -159,7 +158,6 @@ export default function OnboardingPage() {
         consent: v.consent,
       });
 
-      // Register the school's Administrator account.
       registerSchoolAdmin(
         v.schoolName,
         v.contactName,
@@ -242,7 +240,7 @@ export default function OnboardingPage() {
           <div className="pt-2 flex flex-wrap justify-center gap-3">
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-800 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-900"
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-800 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-900 transition-colors"
             >
               <ShieldCheck className="w-4 h-4" />
               Proceed to Staff Login
@@ -253,246 +251,258 @@ export default function OnboardingPage() {
     );
   }
 
-  // Onboarding form.
+  // Emerald Botanical 2.0 onboarding form.
   return (
     <MarketingShell>
       <main className="mx-auto max-w-xl px-4 py-12">
-        <h1 className="text-2xl font-bold">
-          Set up your school
-        </h1>
+        <div className="rounded-2xl border border-emerald-900/10 bg-white/90 backdrop-blur-md p-6 sm:p-8 shadow-lg">
 
-        <p className="mt-1 text-sm text-slate-600">
-          Step {step + 1} of {STEPS.length}: {STEPS[step]}.
-          Register your school and Administrator account first.
-        </p>
+          {/* Botanical heading */}
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold mb-3">
+            🌿 School Administrator Setup
+          </div>
 
-        <div className="mt-4 flex gap-2" aria-hidden="true">
-          {STEPS.map((s, i) => (
-            <div
-              key={s}
-              className={`h-1.5 flex-1 rounded-full ${
-                i <= step ? 'bg-emerald-700' : 'bg-slate-200'
-              }`}
-            />
-          ))}
-        </div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            Set up your school
+          </h1>
 
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="mt-6 space-y-4"
-        >
-          {/* Step 1: School details */}
-          {step === 0 && (
-            <>
-              <Field
-                label="School name *"
-                error={errors.schoolName?.message}
-              >
-                <Input
-                  {...register('schoolName')}
-                  placeholder="e.g. Green Valley School"
+          <p className="mt-1 text-sm text-slate-600">
+            Step {step + 1} of {STEPS.length}: {STEPS[step]}.
+            Register your school and Administrator account first.
+          </p>
+
+          {/* Three-step progress indicator */}
+          <div className="mt-4 flex gap-2" aria-hidden="true">
+            {STEPS.map((s, i) => (
+              <div
+                key={s}
+                className={`h-1.5 flex-1 rounded-full transition-colors ${
+                  i <= step ? 'bg-emerald-700' : 'bg-slate-200'
+                }`}
+              />
+            ))}
+          </div>
+
+          {/* Registration form */}
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="mt-6 space-y-4"
+          >
+
+            {/* Step 1: School details */}
+            {step === 0 && (
+              <>
+                <Field
+                  label="School name *"
                   error={errors.schoolName?.message}
-                />
-              </Field>
+                >
+                  <Input
+                    {...register('schoolName')}
+                    placeholder="e.g. Green Valley School"
+                    error={errors.schoolName?.message}
+                  />
+                </Field>
 
-              <Field
-                label="Country or region *"
-                error={errors.country?.message}
-              >
-                <Input
-                  {...register('country')}
-                  placeholder="e.g. India"
+                <Field
+                  label="Country or region *"
                   error={errors.country?.message}
-                />
-              </Field>
+                >
+                  <Input
+                    {...register('country')}
+                    placeholder="e.g. India"
+                    error={errors.country?.message}
+                  />
+                </Field>
 
-              <Field
-                label="School type *"
-                error={errors.schoolType?.message}
-              >
-                <Select
-                  {...register('schoolType')}
+                <Field
+                  label="School type *"
                   error={errors.schoolType?.message}
                 >
-                  <option value="" disabled>
-                    Select type
-                  </option>
-
-                  {SCHOOL_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
+                  <Select
+                    {...register('schoolType')}
+                    error={errors.schoolType?.message}
+                  >
+                    <option value="" disabled>
+                      Select type
                     </option>
-                  ))}
-                </Select>
-              </Field>
-            </>
-          )}
 
-          {/* Step 2: Program details */}
-          {step === 1 && (
-            <>
-              <Field
-                label="Grade range *"
-                error={errors.gradeRange?.message}
-              >
-                <Select
-                  {...register('gradeRange')}
+                    {SCHOOL_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </>
+            )}
+
+            {/* Step 2: Program details */}
+            {step === 1 && (
+              <>
+                <Field
+                  label="Grade range *"
                   error={errors.gradeRange?.message}
                 >
-                  <option value="" disabled>
-                    Select range
-                  </option>
-
-                  {GRADE_RANGES.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
+                  <Select
+                    {...register('gradeRange')}
+                    error={errors.gradeRange?.message}
+                  >
+                    <option value="" disabled>
+                      Select range
                     </option>
-                  ))}
-                </Select>
-              </Field>
 
-              <Field
-                label="Approximate number of students *"
-                error={errors.approxStudents?.message}
-              >
-                <Input
-                  {...register('approxStudents')}
-                  inputMode="numeric"
-                  placeholder="e.g. 400"
+                    {GRADE_RANGES.map((g) => (
+                      <option key={g} value={g}>
+                        {g}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+
+                <Field
+                  label="Approximate number of students *"
                   error={errors.approxStudents?.message}
-                />
-              </Field>
+                >
+                  <Input
+                    {...register('approxStudents')}
+                    inputMode="numeric"
+                    placeholder="e.g. 400"
+                    error={errors.approxStudents?.message}
+                  />
+                </Field>
 
-              <Field
-                label="Meals served per day *"
-                error={errors.mealsPerDay?.message}
-              >
-                <Select
-                  {...register('mealsPerDay')}
+                <Field
+                  label="Meals served per day *"
                   error={errors.mealsPerDay?.message}
                 >
-                  <option value="" disabled>
-                    Select
-                  </option>
-
-                  {MEALS.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
+                  <Select
+                    {...register('mealsPerDay')}
+                    error={errors.mealsPerDay?.message}
+                  >
+                    <option value="" disabled>
+                      Select
                     </option>
-                  ))}
-                </Select>
-              </Field>
 
-              <Field
-                label="Main goals *"
-                error={errors.goals?.message}
-              >
-                <div className="space-y-2">
-                  {GOALS.map((g) => (
-                    <label
-                      key={g}
-                      className="flex items-center gap-2 text-sm"
-                    >
-                      <input
-                        type="checkbox"
-                        value={g}
-                        {...register('goals')}
-                        className="h-4 w-4"
-                      />
+                    {MEALS.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
 
-                      {g}
-                    </label>
-                  ))}
-                </div>
-              </Field>
-            </>
-          )}
+                <Field
+                  label="Main goals *"
+                  error={errors.goals?.message}
+                >
+                  <div className="space-y-2">
+                    {GOALS.map((g) => (
+                      <label
+                        key={g}
+                        className="flex items-center gap-2 text-sm"
+                      >
+                        <input
+                          type="checkbox"
+                          value={g}
+                          {...register('goals')}
+                          className="h-4 w-4 accent-emerald-700"
+                        />
 
-          {/* Step 3: Administrator details */}
-          {step === 2 && (
-            <>
-              <Field
-                label="Administrator Full Name *"
-                error={errors.contactName?.message}
-              >
-                <Input
-                  {...register('contactName')}
-                  placeholder="e.g. Eleanor Vance"
-                  error={errors.contactName?.message}
-                />
-              </Field>
-
-              <Field
-                label="Administrator Work Email *"
-                error={errors.email?.message}
-              >
-                <Input
-                  {...register('email')}
-                  type="email"
-                  placeholder="admin@school.edu"
-                  error={errors.email?.message}
-                />
-              </Field>
-
-              <Field
-                label="Phone (optional)"
-                error={errors.phone?.message}
-              >
-                <Input
-                  {...register('phone')}
-                  type="tel"
-                  error={errors.phone?.message}
-                />
-              </Field>
-
-              <div className="space-y-1.5">
-                <label className="flex items-start gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    {...register('consent')}
-                    className="mt-1 h-4 w-4"
-                  />
-
-                  I agree to register as the primary Administrator
-                  for this school.
-                </label>
-
-                {errors.consent && (
-                  <p className="text-xs font-medium text-rose-600">
-                    {errors.consent.message}
-                  </p>
-                )}
-              </div>
-            </>
-          )}
-
-          {/* Navigation buttons */}
-          <div className="flex justify-between pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setStep((s) => s - 1)}
-              disabled={step === 0}
-            >
-              Back
-            </Button>
-
-            {step < STEPS.length - 1 ? (
-              <Button type="button" onClick={next}>
-                Next
-              </Button>
-            ) : (
-              <Button
-                type="submit"
-                isLoading={mutation.isPending}
-                loadingText="Registering..."
-                disabled={mutation.isPending}
-              >
-                Register School & Admin
-              </Button>
+                        {g}
+                      </label>
+                    ))}
+                  </div>
+                </Field>
+              </>
             )}
-          </div>
-        </form>
+
+            {/* Step 3: Administrator details */}
+            {step === 2 && (
+              <>
+                <Field
+                  label="Administrator Full Name *"
+                  error={errors.contactName?.message}
+                >
+                  <Input
+                    {...register('contactName')}
+                    placeholder="e.g. Eleanor Vance"
+                    error={errors.contactName?.message}
+                  />
+                </Field>
+
+                <Field
+                  label="Administrator Work Email *"
+                  error={errors.email?.message}
+                >
+                  <Input
+                    {...register('email')}
+                    type="email"
+                    placeholder="admin@school.edu"
+                    error={errors.email?.message}
+                  />
+                </Field>
+
+                <Field
+                  label="Phone (optional)"
+                  error={errors.phone?.message}
+                >
+                  <Input
+                    {...register('phone')}
+                    type="tel"
+                    error={errors.phone?.message}
+                  />
+                </Field>
+
+                <div className="space-y-1.5">
+                  <label className="flex items-start gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      {...register('consent')}
+                      className="mt-1 h-4 w-4 accent-emerald-700"
+                    />
+
+                    I agree to register as the primary Administrator
+                    for this school.
+                  </label>
+
+                  {errors.consent && (
+                    <p className="text-xs font-medium text-rose-600">
+                      {errors.consent.message}
+                    </p>
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* Navigation buttons */}
+            <div className="flex justify-between pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setStep((s) => s - 1)}
+                disabled={step === 0}
+              >
+                Back
+              </Button>
+
+              {step < STEPS.length - 1 ? (
+                <Button type="button" onClick={next}>
+                  Next
+                </Button>
+              ) : (
+                <Button
+                  type="submit"
+                  isLoading={mutation.isPending}
+                  loadingText="Registering..."
+                  disabled={mutation.isPending}
+                >
+                  Register School & Admin
+                </Button>
+              )}
+            </div>
+
+          </form>
+        </div>
       </main>
     </MarketingShell>
   );
