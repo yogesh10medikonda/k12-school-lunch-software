@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -14,7 +15,8 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
-import { useRole, UserRole } from '@/lib/auth/roles';
+
+import { MOCK_USERS, useRole, UserRole } from '@/lib/auth/roles';
 import { cn } from '@/lib/utils/cn';
 
 const ROLE_CARDS: Array<{
@@ -51,28 +53,60 @@ const ROLE_CARDS: Array<{
 
 export default function StaffLoginPage() {
   const router = useRouter();
-  const { activeRole, usersByRole, loginAs } = useRole();
-  const [selectedRole, setSelectedRole] = React.useState<UserRole>(activeRole);
-  const [passcode, setPasscode] = React.useState('1234');
-  const [pinError, setPinError] = React.useState<string | null>(null);
 
-  const selectedProfile = usersByRole[selectedRole];
+  const {
+    activeRole,
+    usersByRole,
+    loginAs,
+    setActiveRole,
+  } = useRole();
+
+  const profiles = usersByRole ?? MOCK_USERS;
+
+  const [selectedRole, setSelectedRole] =
+    React.useState<UserRole>(activeRole || 'Administrator');
+
+  const [passcode, setPasscode] = React.useState('1234');
+  const [pinError, setPinError] =
+    React.useState<string | null>(null);
+
+  const selectedProfile =
+    profiles[selectedRole] ?? MOCK_USERS.Administrator;
 
   const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
+
     const expectedPin = selectedProfile.pin || '1234';
+
     if (passcode.trim() !== expectedPin) {
-      setPinError(`Incorrect PIN for ${selectedRole}. (Default demo PIN is 1234 unless changed in Settings.)`);
+      setPinError(
+        `Incorrect PIN for ${selectedRole}. (Default demo PIN is 1234 unless changed in Settings.)`
+      );
       return;
     }
+
     setPinError(null);
-    loginAs(selectedRole);
+
+    if (typeof loginAs === 'function') {
+      loginAs(selectedRole);
+    } else {
+      setActiveRole(selectedRole);
+    }
+
     router.push('/dashboard');
   };
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-emerald-100/80 via-slate-50 to-teal-50/60 flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-5 rounded-2xl border border-slate-200/80 bg-white/95 shadow-xl overflow-hidden backdrop-blur-sm">
+    <div
+      className="min-h-screen relative flex items-center justify-center p-4 sm:p-6 overflow-hidden bg-slate-950"
+      style={{
+        backgroundImage:
+          'radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.28), transparent 42%), radial-gradient(circle at 85% 80%, rgba(20, 184, 166, 0.25), transparent 45%), radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)',
+        backgroundSize: '100% 100%, 100% 100%, 24px 24px',
+      }}
+    >
+      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-5 rounded-2xl border border-white/15 bg-white/95 shadow-2xl shadow-emerald-950/40 overflow-hidden backdrop-blur-xl">
+
         {/* Left Brand & Role Overview */}
         <div className="lg:col-span-2 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white p-7 flex flex-col justify-between">
           <div className="space-y-4">
@@ -80,17 +114,25 @@ export default function StaffLoginPage() {
               <div className="h-10 w-10 rounded-xl bg-emerald-600 flex items-center justify-center shadow-inner">
                 <UtensilsCrossed className="w-5 h-5 text-white" />
               </div>
+
               <div>
-                <div className="font-bold text-base tracking-tight">NutriKitchen OS</div>
-                <div className="text-[11px] text-emerald-300">{selectedProfile.schoolName}</div>
+                <div className="font-bold text-base tracking-tight">
+                  NutriKitchen OS
+                </div>
+
+                <div className="text-[11px] text-emerald-300">
+                  {selectedProfile.schoolName}
+                </div>
               </div>
             </Link>
 
             <h1 className="text-2xl font-bold leading-snug pt-3">
               School Staff Login
             </h1>
+
             <p className="text-xs text-slate-300 leading-relaxed">
-              Sign in with your assigned role. Only the school Administrator has full access; staff roles only see their permitted modules.
+              Sign in with your assigned role. Only the school Administrator has full
+              access; staff roles only see their permitted modules.
             </p>
           </div>
 
@@ -99,12 +141,17 @@ export default function StaffLoginPage() {
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>Admin-only Student ID & Class lookup</span>
             </div>
+
             <div className="flex items-center gap-2 text-emerald-300 font-medium">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>48-hour expiry rescue alerts</span>
             </div>
+
             <div className="pt-2">
-              <Link href="/onboarding" className="text-emerald-200 underline hover:text-white">
+              <Link
+                href="/onboarding"
+                className="text-emerald-200 underline hover:text-white"
+              >
                 New school? Register as Administrator first →
               </Link>
             </div>
@@ -112,9 +159,15 @@ export default function StaffLoginPage() {
         </div>
 
         {/* Right Role Selector & Login Form */}
-        <form onSubmit={handleSignIn} className="lg:col-span-3 p-6 sm:p-8 space-y-5">
+        <form
+          onSubmit={handleSignIn}
+          className="lg:col-span-3 p-6 sm:p-8 space-y-5"
+        >
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Select Staff Role</h2>
+            <h2 className="text-lg font-bold text-slate-900">
+              Select Staff Role
+            </h2>
+
             <p className="text-xs text-slate-500">
               Choose your role and enter the PIN configured by your school Administrator.
             </p>
@@ -122,8 +175,9 @@ export default function StaffLoginPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {ROLE_CARDS.map(({ role, icon: Icon, accent, badgeBg }) => {
-              const user = usersByRole[role];
+              const user = profiles[role] ?? MOCK_USERS[role];
               const isSelected = selectedRole === role;
+
               return (
                 <button
                   key={role}
@@ -143,6 +197,7 @@ export default function StaffLoginPage() {
                     <div className={cn('p-2 rounded-lg bg-slate-50', accent)}>
                       <Icon className="w-4 h-4" />
                     </div>
+
                     <span
                       className={cn(
                         'text-[10px] font-semibold px-2 py-0.5 rounded-full border',
@@ -154,8 +209,13 @@ export default function StaffLoginPage() {
                   </div>
 
                   <div>
-                    <div className="font-bold text-sm text-slate-900">{role}</div>
-                    <div className="text-[11px] text-slate-500">{user.name}</div>
+                    <div className="font-bold text-sm text-slate-900">
+                      {role}
+                    </div>
+
+                    <div className="text-[11px] text-slate-500">
+                      {user.name}
+                    </div>
                   </div>
 
                   <p className="text-[11px] text-slate-600 leading-snug line-clamp-2">
@@ -180,6 +240,7 @@ export default function StaffLoginPage() {
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                   Registered Staff Email
                 </label>
+
                 <input
                   type="email"
                   readOnly
@@ -187,12 +248,15 @@ export default function StaffLoginPage() {
                   className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700"
                 />
               </div>
+
               <div>
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                   Staff PIN
                 </label>
+
                 <div className="relative">
                   <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+
                   <input
                     type="password"
                     required
@@ -203,6 +267,7 @@ export default function StaffLoginPage() {
                 </div>
               </div>
             </div>
+
             <div className="text-[11px] text-emerald-800 font-medium">
               Access Scope: {selectedProfile.badgeText}
             </div>

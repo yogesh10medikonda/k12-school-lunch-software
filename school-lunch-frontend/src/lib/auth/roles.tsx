@@ -1,6 +1,12 @@
+
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+} from 'react';
 
 export type UserRole =
   | 'Administrator'
@@ -14,7 +20,9 @@ export interface UserProfile {
   email: string;
   role: UserRole;
   schoolName: string;
-  avatarUrl?: string;
+  pin?: string;
+  badgeText: string;
+  description: string;
 }
 
 export type Permission =
@@ -68,22 +76,21 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     'export_reports',
     'manage_settings',
   ],
+
   Nutritionist: [
     'view_dashboard',
-    'view_students',
     'manage_menus',
     'publish_menus',
     'view_menus',
     'manage_nutrition',
     'configure_guidelines',
     'view_nutrition',
-    'view_inventory',
     'view_reports',
     'export_reports',
   ],
+
   'Inventory Manager': [
     'view_dashboard',
-    'view_menus',
     'manage_inventory',
     'record_stock_movement',
     'view_inventory',
@@ -93,17 +100,14 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     'approve_purchase_order',
     'receive_purchase_order',
     'view_purchase_orders',
-    'view_food_waste',
     'view_reports',
-    'export_reports',
   ],
+
   'Kitchen Staff': [
     'view_dashboard',
-    'view_students',
     'view_menus',
     'view_inventory',
     'record_stock_movement',
-    'receive_purchase_order',
     'record_food_waste',
     'view_food_waste',
   ],
@@ -113,36 +117,85 @@ export const MOCK_USERS: Record<UserRole, UserProfile> = {
   Administrator: {
     id: 'usr_admin_01',
     name: 'Eleanor Vance',
-    email: 'e.vance@lincolndistrict.edu',
+    email: 'admin@schoollunch.edu',
     role: 'Administrator',
     schoolName: 'Lincoln Unified School District',
+    pin: '1234',
+    badgeText: 'Full System & Student Roster Access',
+    description:
+      'Unrestricted access to all modules, student ID/class records, staff registration, and role switching.',
   },
+
   Nutritionist: {
     id: 'usr_nutr_02',
     name: 'Dr. Marcus Chen, RD',
-    email: 'm.chen@lincolndistrict.edu',
+    email: 'nutrition@schoollunch.edu',
     role: 'Nutritionist',
     schoolName: 'Lincoln Unified School District',
+    pin: '2222',
+    badgeText: 'Menus, Nutrition & Reports',
+    description:
+      'Plan weekly/monthly/yearly meals, configure nutrient guidelines, and audit compliance.',
   },
+
   'Inventory Manager': {
     id: 'usr_inv_03',
     name: 'Sarah Jenkins',
-    email: 's.jenkins@lincolndistrict.edu',
+    email: 'inventory@schoollunch.edu',
     role: 'Inventory Manager',
-    schoolName: 'Lincoln Central Commissary',
+    schoolName: 'Lincoln Unified School District',
+    pin: '3333',
+    badgeText: 'Stock, Vendors & Purchase Orders',
+    description:
+      'Control ingredient stock, expiry alerts, vendor pricing, and purchase order receiving.',
   },
+
   'Kitchen Staff': {
     id: 'usr_kitch_04',
     name: 'Chef Mateo Rodriguez',
-    email: 'm.rodriguez@lincolnhigh.edu',
+    email: 'kitchen@schoollunch.edu',
     role: 'Kitchen Staff',
-    schoolName: 'Lincoln High School Kitchen',
+    schoolName: 'Lincoln Unified School District',
+    pin: '4444',
+    badgeText: 'Daily Menus, Expiring Prep & Food Waste',
+    description:
+      'View daily meal schedules, use expiring stock first, and log daily kitchen food waste.',
   },
 };
 
 interface RoleContextType {
   activeRole: UserRole;
+  isAuthenticated: boolean;
+  isAdminSession: boolean;
+  isReady: boolean;
+  usersByRole: Record<UserRole, UserProfile>;
+
   setActiveRole: (role: UserRole) => void;
+  loginAs: (role: UserRole) => void;
+
+  switchRoleWithPin: (
+    targetRole: UserRole,
+    pin?: string
+  ) => { ok: boolean; message?: string };
+
+  logout: () => void;
+
+  registerSchoolAdmin: (
+    schoolName: string,
+    adminName: string,
+    adminEmail: string,
+    pin?: string
+  ) => void;
+
+  updateStaffAccount: (
+    role: UserRole,
+    updates: {
+      name: string;
+      email: string;
+      pin?: string;
+    }
+  ) => void;
+
   currentUser: UserProfile;
   hasPermission: (permission: Permission) => boolean;
   hasAnyPermission: (permissions: Permission[]) => boolean;
@@ -150,36 +203,245 @@ interface RoleContextType {
 
 const RoleContext = createContext<RoleContextType | undefined>(undefined);
 
-export function RoleProvider({ children }: { children: React.ReactNode }) {
-  const [activeRole, setActiveRoleState] = useState<UserRole>('Administrator');
+export function RoleProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [activeRole, setActiveRoleState] =
+    useState<UserRole>('Administrator');
+
+  const [isAuthenticated, setIsAuthenticated] =
+    useState<boolean>(false);
+
+  const [isAdminSession, setIsAdminSession] =
+    useState<boolean>(false);
+
+  const [isReady, setIsReady] = useState<boolean>(false);
+
+  const [usersByRole, setUsersByRole] =
+    useState<Record<UserRole, UserProfile>>(MOCK_USERS);
 
   useEffect(() => {
-    const saved = localStorage.getItem('k12_active_role') as UserRole | null;
-    if (saved && Object.keys(ROLE_PERMISSIONS).includes(saved)) {
-      setActiveRoleState(saved);
+    const savedRole = localStorage.getItem(
+      'k12_active_role'
+    ) as UserRole | null;
+
+    const isAuth =
+      localStorage.getItem('k12_is_authenticated') === 'true';
+
+    const adminSess =
+      localStorage.getItem('k12_admin_session') === 'true';
+
+    const savedProfiles =
+      localStorage.getItem('k12_staff_profiles');
+
+    if (
+      savedRole &&
+      Object.keys(ROLE_PERMISSIONS).includes(savedRole)
+    ) {
+      setActiveRoleState(savedRole);
     }
+
+    setIsAuthenticated(isAuth);
+    setIsAdminSession(adminSess);
+
+    if (savedProfiles) {
+      try {
+        setUsersByRole((prev) => ({
+          ...prev,
+          ...JSON.parse(savedProfiles),
+        }));
+      } catch {
+        console.error('Could not load saved staff profiles.');
+      }
+    }
+
+    setIsReady(true);
   }, []);
 
-  const setActiveRole = (role: UserRole) => {
-    setActiveRoleState(role);
-    localStorage.setItem('k12_active_role', role);
+  const persistProfiles = (
+    next: Record<UserRole, UserProfile>
+  ) => {
+    setUsersByRole(next);
+    localStorage.setItem(
+      'k12_staff_profiles',
+      JSON.stringify(next)
+    );
   };
 
-  const currentUser = MOCK_USERS[activeRole];
+  const loginAs = (role: UserRole) => {
+    const adminMaster = role === 'Administrator';
 
-  const hasPermission = (permission: Permission): boolean => {
+    setActiveRoleState(role);
+    setIsAuthenticated(true);
+    setIsAdminSession(adminMaster);
+
+    localStorage.setItem('k12_active_role', role);
+    localStorage.setItem('k12_is_authenticated', 'true');
+    localStorage.setItem(
+      'k12_admin_session',
+      adminMaster ? 'true' : 'false'
+    );
+
+    localStorage.removeItem('k12_logged_out');
+  };
+
+  // Always require the target role's PIN when switching roles.
+  // This applies to Administrators as well as all other roles.
+  const switchRoleWithPin = (
+    targetRole: UserRole,
+    pin?: string
+  ): { ok: boolean; message?: string } => {
+    if (targetRole === activeRole) {
+      return { ok: true };
+    }
+
+    const targetProfile =
+      usersByRole[targetRole] ?? MOCK_USERS[targetRole];
+
+    const expectedPin = targetProfile.pin || '1234';
+
+    if (!pin || pin.trim() !== expectedPin) {
+      return {
+        ok: false,
+        message: `Enter the PIN for ${targetRole} to switch.`,
+      };
+    }
+
+    setActiveRoleState(targetRole);
+    setIsAuthenticated(true);
+    setIsAdminSession(targetRole === 'Administrator');
+
+    localStorage.setItem('k12_active_role', targetRole);
+    localStorage.setItem('k12_is_authenticated', 'true');
+
+    localStorage.setItem(
+      'k12_admin_session',
+      targetRole === 'Administrator' ? 'true' : 'false'
+    );
+
+    return { ok: true };
+  };
+
+  const setActiveRole = (role: UserRole) => {
+    switchRoleWithPin(role);
+  };
+
+  const logout = () => {
+    setIsAuthenticated(false);
+    setIsAdminSession(false);
+
+    localStorage.setItem('k12_is_authenticated', 'false');
+    localStorage.setItem('k12_admin_session', 'false');
+    localStorage.setItem('k12_logged_out', 'true');
+  };
+
+  // Registers the school Administrator during onboarding.
+  // The Administrator must sign in through the login page.
+  const registerSchoolAdmin = (
+    schoolName: string,
+    adminName: string,
+    adminEmail: string,
+    pin = '1234'
+  ) => {
+    const updated: Record<UserRole, UserProfile> = {
+      ...usersByRole,
+    };
+
+    (Object.keys(updated) as UserRole[]).forEach((role) => {
+      updated[role] = {
+        ...updated[role],
+        schoolName,
+      };
+    });
+
+    updated.Administrator = {
+      ...updated.Administrator,
+      name: adminName,
+      email: adminEmail,
+      schoolName,
+      pin,
+    };
+
+    persistProfiles(updated);
+
+    setActiveRoleState('Administrator');
+    setIsAuthenticated(false);
+    setIsAdminSession(false);
+
+    localStorage.setItem(
+      'k12_active_role',
+      'Administrator'
+    );
+
+    localStorage.setItem(
+      'k12_is_authenticated',
+      'false'
+    );
+
+    localStorage.setItem(
+      'k12_admin_session',
+      'false'
+    );
+  };
+
+  const updateStaffAccount = (
+    role: UserRole,
+    updates: {
+      name: string;
+      email: string;
+      pin?: string;
+    }
+  ) => {
+    const updated: Record<UserRole, UserProfile> = {
+      ...usersByRole,
+
+      [role]: {
+        ...usersByRole[role],
+        name: updates.name,
+        email: updates.email,
+        pin:
+          updates.pin ||
+          usersByRole[role].pin ||
+          '1234',
+      },
+    };
+
+    persistProfiles(updated);
+  };
+
+  const currentUser =
+    usersByRole[activeRole] ?? MOCK_USERS[activeRole];
+
+  const hasPermission = (
+    permission: Permission
+  ): boolean => {
     return ROLE_PERMISSIONS[activeRole].includes(permission);
   };
 
-  const hasAnyPermission = (permissions: Permission[]): boolean => {
-    return permissions.some((p) => hasPermission(p));
+  const hasAnyPermission = (
+    permissions: Permission[]
+  ): boolean => {
+    return permissions.some((permission) =>
+      hasPermission(permission)
+    );
   };
 
   return (
     <RoleContext.Provider
       value={{
         activeRole,
+        isAuthenticated,
+        isAdminSession,
+        isReady,
+        usersByRole,
         setActiveRole,
+        loginAs,
+        switchRoleWithPin,
+        logout,
+        registerSchoolAdmin,
+        updateStaffAccount,
         currentUser,
         hasPermission,
         hasAnyPermission,
@@ -192,8 +454,12 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
 
 export function useRole(): RoleContextType {
   const context = useContext(RoleContext);
+
   if (!context) {
-    throw new Error('useRole must be used within a RoleProvider');
+    throw new Error(
+      'useRole must be used within a RoleProvider'
+    );
   }
+
   return context;
 }
