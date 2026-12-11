@@ -92,7 +92,7 @@ export default function PurchaseOrdersPage() {
       const [poRes, vRes, iRes] = await Promise.all([
         apiClient<PurchaseOrderRecord[]>(`/purchase-orders${qs}`),
         apiClient<VendorOption[]>('/vendors?limit=100'),
-        apiClient<IngredientOption[]>('/inventory?limit=100'),
+        apiClient<IngredientOption[]>('/inventory/ingredients?limit=100'),
       ]);
 
       setOrders(Array.isArray(poRes.data) ? poRes.data : []);

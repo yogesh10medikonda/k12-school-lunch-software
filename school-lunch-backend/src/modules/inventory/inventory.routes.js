@@ -1,3 +1,4 @@
+
 import { Router } from 'express';
 import { authenticate, permit, USER_ROLES } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
@@ -21,6 +22,21 @@ router.use(authenticate);
 
 // ─── Ingredient CRUD ──────────────────────────────────────────────────────────
 
+// Root aliases so both /api/inventory and /api/inventory/ingredients work
+router.post(
+  '/',
+  validate(ingredientCreateSchema),
+  permit(...USER_ROLES),
+  inventoryController.createIngredient
+);
+
+router.get(
+  '/',
+  validate(ingredientListQuerySchema),
+  permit(...USER_ROLES),
+  inventoryController.listIngredients
+);
+
 router.post(
   '/ingredients',
   validate(ingredientCreateSchema),
@@ -35,7 +51,7 @@ router.get(
   inventoryController.listIngredients
 );
 
-// ─── Alerts (must come before /:id routes to avoid param collision) ───────────
+// ─── Alerts ───────────────────────────────────────────────────────────────────
 
 router.get(
   '/alerts',
