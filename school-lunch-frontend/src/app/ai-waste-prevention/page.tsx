@@ -18,8 +18,12 @@ interface Recommendation {
   createdAt: string;
 }
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
+)
+  .replace(/\/+$/, '')
+  .replace(/\/api$/, '');
+
 
 const ACTION_LABELS: Record<Recommendation['actionType'], string> = {
   USE_IN_MENU: 'Use in Menu',
