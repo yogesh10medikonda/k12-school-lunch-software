@@ -160,12 +160,42 @@ Rules:
   // Validate AI output with Zod
   const validated = aiPlanSchema.parse(parsedJson);
 
-  // Save as Pending recommendations for Admin review
-  const docsToSave = validated.recommendations.map((rec) => ({
-    ...rec,
-    status: 'Pending',
-  }));
+  // Prevent duplicate active recommendations
+  // Preserve existing Pending and Approved recommendations
 
+  const existing = await Recommendation.find({
+    ingredientId: {
+      $in: expiringData.items.map((i) => i.ingredientId),
+    },
+    status: {
+      $in: ['Pending', 'Approved'],
+    },
+  })
+    .select('ingredientId')
+    .lean();
+
+  const existingIds = new Set(
+    existing.map((r) => String(r.ingredientId))
+  );
+
+  const docsToSave = validated.recommendations
+    .filter((rec) => !existingIds.has(String(rec.ingredientId)))
+    .map((rec) => ({
+      ...rec,
+      status: 'Pending',
+    }));
+
+  if (docsToSave.length === 0) {
+    return {
+      generatedCount: 0,
+      windowDays: days,
+      message:
+        'Active recommendations already exist for all expiring ingredients.',
+      recommendations: [],
+    };
+  }
+
+  // Save new recommendations for Admin review
   const saved = await Recommendation.insertMany(docsToSave);
 
   return {

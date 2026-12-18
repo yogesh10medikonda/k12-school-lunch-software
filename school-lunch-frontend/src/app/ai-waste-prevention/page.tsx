@@ -24,7 +24,6 @@ const API_BASE = (
   .replace(/\/+$/, '')
   .replace(/\/api$/, '');
 
-
 const ACTION_LABELS: Record<Recommendation['actionType'], string> = {
   USE_IN_MENU: 'Use in Menu',
   EXTRA_DISH: 'Extra Dish',
@@ -130,7 +129,7 @@ export default function AIWastePreventionPage() {
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
+    <div className="p-6 w-full space-y-6">
       {/* Emerald Botanical Hero Banner */}
       <div className="rounded-2xl bg-gradient-to-r from-[#064e3b] via-[#065f46] to-[#047857] p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
