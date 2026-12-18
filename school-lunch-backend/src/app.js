@@ -31,10 +31,7 @@ app.set('trust proxy', 1);
 // Security middleware
 app.use(helmet());
 
-// CORS
-app.use(cors({ origin: env.FRONTEND_ORIGIN }));
-
-// API Rate Limiting
+// CORS — supports comma-separated origins
 const allowedOrigins = (env.FRONTEND_ORIGIN || '')
   .split(',')
   .map((o) => o.trim().replace(/\/$/, ''))
@@ -51,10 +48,11 @@ app.use(
     credentials: true,
   })
 );
+
 // API Rate Limiting
 const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 2000, // Allow high-frequency dashboard and table requests
+  windowMs: 15 * 60 * 1000,
+  max: 2000,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -65,10 +63,19 @@ const apiLimiter = rateLimit({
 });
 
 app.use(apiLimiter);
+
 // Request parsing
 app.use(express.json());
 app.use(sanitize);
 app.use(morgan('dev'));
+
+// Root route (Render health checks)
+app.get('/', (_req, res) => {
+  return res.json({
+    success: true,
+    message: 'K-12 School Lunch API is running',
+  });
+});
 
 // Health check
 app.get('/api/health', (_req, res) => {
