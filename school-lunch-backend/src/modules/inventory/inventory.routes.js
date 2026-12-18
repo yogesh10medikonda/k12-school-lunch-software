@@ -17,12 +17,13 @@ import * as inventoryController from './inventory.controller.js';
 
 const router = Router();
 
-// Auth stub: allows all in development; real JWT enforcement in Phase 9.
+// Authentication
 router.use(authenticate);
 
-// ─── Ingredient CRUD ──────────────────────────────────────────────────────────
+// ─── Ingredient CRUD ─────────────────────────────────────────────
 
-// Root aliases so both /api/inventory and /api/inventory/ingredients work
+// Root aliases: /api/inventory and /api/inventory/ingredients
+
 router.post(
   '/',
   validate(ingredientCreateSchema),
@@ -51,7 +52,7 @@ router.get(
   inventoryController.listIngredients
 );
 
-// ─── Alerts ───────────────────────────────────────────────────────────────────
+// ─── Alerts ──────────────────────────────────────────────────────
 
 router.get(
   '/alerts',
@@ -60,7 +61,7 @@ router.get(
   inventoryController.getAlerts
 );
 
-// ─── Availability check ───────────────────────────────────────────────────────
+// ─── Availability Check ──────────────────────────────────────────
 
 router.post(
   '/availability-check',
@@ -69,7 +70,7 @@ router.post(
   inventoryController.checkAvailability
 );
 
-// ─── Single-ingredient routes ─────────────────────────────────────────────────
+// ─── Single Ingredient Routes ────────────────────────────────────
 
 router.get(
   '/ingredients/:id',
@@ -80,7 +81,10 @@ router.get(
 
 router.put(
   '/ingredients/:id',
-  validate({ params: ingredientIdParamSchema.params, body: ingredientUpdateSchema.body }),
+  validate({
+    params: ingredientIdParamSchema.params,
+    body: ingredientUpdateSchema.body,
+  }),
   permit(...USER_ROLES),
   inventoryController.updateIngredient
 );
@@ -92,25 +96,34 @@ router.delete(
   inventoryController.deleteIngredient
 );
 
-// ─── Stock movements ──────────────────────────────────────────────────────────
+// ─── Stock Movements ─────────────────────────────────────────────
 
 router.post(
   '/ingredients/:id/stock-in',
-  validate({ params: ingredientIdParamSchema.params, body: stockInSchema.body }),
+  validate({
+    params: ingredientIdParamSchema.params,
+    body: stockInSchema.body,
+  }),
   permit(...USER_ROLES),
   inventoryController.stockIn
 );
 
 router.post(
   '/ingredients/:id/stock-out',
-  validate({ params: ingredientIdParamSchema.params, body: stockOutSchema.body }),
+  validate({
+    params: ingredientIdParamSchema.params,
+    body: stockOutSchema.body,
+  }),
   permit(...USER_ROLES),
   inventoryController.stockOut
 );
 
 router.get(
   '/ingredients/:id/movements',
-  validate({ params: ingredientIdParamSchema.params, query: movementListQuerySchema.query }),
+  validate({
+    params: ingredientIdParamSchema.params,
+    query: movementListQuerySchema.query,
+  }),
   permit(...USER_ROLES),
   inventoryController.listMovements
 );

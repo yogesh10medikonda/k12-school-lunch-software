@@ -35,17 +35,22 @@ app.use(helmet());
 app.use(cors({ origin: env.FRONTEND_ORIGIN }));
 
 // API Rate Limiting
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 2000, // Allow high-frequency dashboard and table requests
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: 'Too many requests from this IP, please try again shortly.',
-  },
-  skip: () => process.env.NODE_ENV === 'test',
-});
+const allowedOrigins = (env.FRONTEND_ORIGIN || '')
+  .split(',')
+  .map((o) => o.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
+    credentials: true,
+  })
+);
 
 app.use(apiLimiter);
 
