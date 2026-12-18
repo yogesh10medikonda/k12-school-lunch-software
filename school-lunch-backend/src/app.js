@@ -22,6 +22,7 @@ import menuRoutes from './modules/menus/menu.routes.js';
 import foodWasteRoutes from './modules/food-waste/foodWaste.routes.js';
 import purchaseOrderRoutes from './modules/purchase-orders/purchaseOrder.routes.js';
 import reportRoutes from './modules/reports/report.routes.js';
+import aiRoutes from './modules/ai/ai.routes.js';
 
 const app = express();
 
@@ -97,6 +98,9 @@ app.use('/api/menus', authenticate, menuRoutes);
 app.use('/api/food-waste', authenticate, foodWasteRoutes);
 app.use('/api/purchase-orders', authenticate, purchaseOrderRoutes);
 app.use('/api/reports', authenticate, reportRoutes);
+
+// AI routes
+app.use('/api/ai', authenticate, aiRoutes);
 
 // 404 handler
 app.use(notFound);

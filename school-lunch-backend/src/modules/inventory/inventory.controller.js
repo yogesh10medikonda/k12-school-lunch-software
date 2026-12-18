@@ -1,3 +1,4 @@
+
 import { asyncHandler } from '../../middleware/asyncHandler.js';
 import { apiResponse } from '../../utils/apiResponse.js';
 import * as inventoryService from './inventory.service.js';
@@ -98,6 +99,19 @@ export const getAlerts = asyncHandler(async (req, res) => {
     success: true,
     data: result,
     message: 'Inventory alerts retrieved successfully',
+  });
+});
+
+// ─── Expiring ingredients (FEFO / Food Waste Prevention) ──────────────────────
+
+export const getExpiring = asyncHandler(async (req, res) => {
+  const query = req.validatedQuery ?? req.query;
+  const days = query.days !== undefined ? Number(query.days) : 3;
+  const result = await inventoryService.getExpiringIngredients(days);
+  return apiResponse(res, 200, {
+    success: true,
+    data: result,
+    message: 'Expiring ingredients retrieved successfully',
   });
 });
 

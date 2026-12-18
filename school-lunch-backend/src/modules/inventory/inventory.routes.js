@@ -61,6 +61,14 @@ router.get(
   inventoryController.getAlerts
 );
 
+// ─── Expiring Ingredients (FEFO / Food Waste Prevention) ─────────
+
+router.get(
+  '/expiring',
+  permit(...USER_ROLES),
+  inventoryController.getExpiring
+);
+
 // ─── Availability Check ──────────────────────────────────────────
 
 router.post(

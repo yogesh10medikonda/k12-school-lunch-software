@@ -399,3 +399,79 @@ export const checkAvailability = async (items) => {
 
   return { allSufficient, results };
 };
+
+// ─── Expiring ingredients (FEFO / AI Food Waste Prevention) ───────────────────
+
+export const getExpiringIngredients = async (days = 3) => {
+  const daysNum = Math.max(Number(days) || 3, 0);
+  const now = new Date();
+  const cutoff = new Date(now.getTime() + daysNum * 24 * 60 * 60 * 1000);
+
+  const ingredients = await Ingredient.find({
+    status: 'Active',
+    $or: [
+      {
+        batches: {
+          $elemMatch: {
+            quantity: { $gt: 0 },
+            expiryDate: { $gte: now, $lte: cutoff },
+          },
+        },
+      },
+      {
+        expiryDate: { $gte: now, $lte: cutoff },
+      },
+    ],
+  })
+    .select('_id name category unit quantity minStockLevel expiryDate batches')
+    .lean();
+
+  const items = ingredients
+    .map((ing) => {
+      const expiringBatches = (ing.batches || [])
+        .filter(
+          (b) =>
+            b.quantity > 0 &&
+            new Date(b.expiryDate) >= now &&
+            new Date(b.expiryDate) <= cutoff
+        )
+        .sort((a, b) => new Date(a.expiryDate) - new Date(b.expiryDate));
+
+      const earliestBatchDate = expiringBatches[0]?.expiryDate ?? null;
+      const earliestExpiry = earliestBatchDate || ing.expiryDate;
+
+      const quantityAtRisk =
+        expiringBatches.length > 0
+          ? expiringBatches.reduce((sum, b) => sum + b.quantity, 0)
+          : ing.quantity;
+
+      const daysLeft = Math.max(
+        0,
+        Math.ceil(
+          (new Date(earliestExpiry) - now) / (1000 * 60 * 60 * 24)
+        )
+      );
+
+      return {
+        ingredientId: ing._id,
+        name: ing.name,
+        category: ing.category,
+        unit: ing.unit,
+        totalQuantity: ing.quantity,
+        quantityAtRisk,
+        earliestExpiry,
+        daysLeft,
+        expiringBatches,
+      };
+    })
+    .sort(
+      (a, b) =>
+        new Date(a.earliestExpiry) - new Date(b.earliestExpiry)
+    );
+
+  return {
+    windowDays: daysNum,
+    count: items.length,
+    items,
+  };
+};

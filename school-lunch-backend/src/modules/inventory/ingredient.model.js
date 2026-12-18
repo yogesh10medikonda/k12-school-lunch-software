@@ -1,9 +1,38 @@
 import mongoose from 'mongoose';
 
+const batchSchema = new mongoose.Schema(
+  {
+    batchNumber: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    quantity: {
+      type: Number,
+      required: [true, 'Batch quantity is required'],
+      min: [0, 'Batch quantity cannot be negative'],
+    },
+    expiryDate: {
+      type: Date,
+      required: [true, 'Batch expiry date is required'],
+    },
+    receivedDate: {
+      type: Date,
+      default: Date.now,
+    },
+    unitCost: {
+      type: Number,
+      min: [0, 'Unit cost cannot be negative'],
+      default: 0,
+    },
+  },
+  { _id: true }
+);
+
 /**
  * Ingredient — master inventory item.
  * One base unit per ingredient: g (mass), ml (volume), or piece (count).
- * quantity is the current on-hand stock; stockStatus is a computed virtual.
+ * quantity is the current on-hand stock; batches enables FEFO expiry tracking.
  */
 const ingredientSchema = new mongoose.Schema(
   {
@@ -12,7 +41,6 @@ const ingredientSchema = new mongoose.Schema(
       required: [true, 'Ingredient name is required'],
       trim: true,
       unique: true,
-      index: true,
     },
     category: {
       type: String,
@@ -42,6 +70,10 @@ const ingredientSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    batches: {
+      type: [batchSchema],
+      default: [],
+    },
     vendor: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Vendor',
@@ -57,9 +89,9 @@ const ingredientSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-ingredientSchema.index({ name: 1 });
 ingredientSchema.index({ category: 1, status: 1 });
 ingredientSchema.index({ status: 1, quantity: 1 });
+ingredientSchema.index({ 'batches.expiryDate': 1 });
 
 export const Ingredient = mongoose.model('Ingredient', ingredientSchema);
 export default Ingredient;

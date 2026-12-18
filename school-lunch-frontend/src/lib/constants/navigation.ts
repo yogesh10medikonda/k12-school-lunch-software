@@ -7,6 +7,7 @@ import {
   Building2,
   Receipt,
   Trash2,
+  Sparkles,
   BarChart3,
   Settings,
   LucideIcon,
@@ -83,6 +84,15 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
     icon: Trash2,
     requiredPermission: 'view_food_waste',
     description: 'Leftover vs discarded tracking and waste analytics',
+  },
+  {
+    title: 'AI Waste Prevention',
+    href: '/ai-waste-prevention',
+    icon: Sparkles,
+    requiredPermission: 'view_food_waste',
+    badge: 'AI',
+    badgeVariant: 'default',
+    description: 'Gemini-powered expiry prevention plans and savings tracking',
   },
   {
     title: 'Reports & Analytics',
