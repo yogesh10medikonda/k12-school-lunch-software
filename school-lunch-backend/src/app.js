@@ -51,9 +51,20 @@ app.use(
     credentials: true,
   })
 );
+// API Rate Limiting
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 2000, // Allow high-frequency dashboard and table requests
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests from this IP, please try again shortly.',
+  },
+  skip: () => process.env.NODE_ENV === 'test',
+});
 
 app.use(apiLimiter);
-
 // Request parsing
 app.use(express.json());
 app.use(sanitize);
