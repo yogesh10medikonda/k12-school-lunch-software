@@ -10,6 +10,7 @@ import {
   Trash2,
   Sparkles,
   Bot,
+  TrendingUp,
   BarChart3,
   Settings,
   LucideIcon,
@@ -105,6 +106,16 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
     badgeVariant: 'default',
     description: 'Ask plain-English questions about live kitchen operations',
   },
+    {
+    title: 'Predictive Inventory',
+    href: '/predictive-inventory',
+    icon: TrendingUp,
+    requiredPermission: 'view_dashboard',
+    badge: 'New',
+    badgeVariant: 'default',
+    description: 'Forecast shortages and compare vendor prices',
+  },
+
   {
     title: 'Reports & Analytics',
     href: '/reports',
