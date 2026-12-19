@@ -32,23 +32,35 @@ app.set('trust proxy', 1);
 // Security middleware
 app.use(helmet());
 
-// CORS — supports comma-separated origins
-const allowedOrigins = (env.FRONTEND_ORIGIN || '')
+// CORS — supports comma-separated origins + safe defaults
+const defaultOrigins = [
+  'https://www.nutrikitchen.cv',
+  'https://nutrikitchen.cv',
+  'https://k12-school-lunch-vercel.vercel.app',
+  'http://localhost:3000',
+];
+
+const envOrigins = (env.FRONTEND_ORIGIN || '')
   .split(',')
   .map((o) => o.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error(`CORS blocked for origin: ${origin}`));
-    },
-    credentials: true,
-  })
-);
+const allowedOrigins = [...new Set([...defaultOrigins, ...envOrigins])];
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 
 // API Rate Limiting
 const apiLimiter = rateLimit({
