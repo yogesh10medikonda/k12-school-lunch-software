@@ -11,12 +11,16 @@ import {
   ChevronLeft,
   ChevronRight,
   Star,
+  RefreshCw,
+  AlertCircle,
+  Loader2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Card, CardContent } from '@/components/ui/card';
 import { Modal } from '@/components/ui/modal';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { FilterPanel } from '@/components/shared/filter-panel';
 import { EmptyState } from '@/components/shared/empty-state';
 import { TableSkeleton } from '@/components/shared/loading-skeleton';
@@ -67,6 +71,19 @@ const DEFAULT_VALUES: VendorFormValues = {
   notes: '',
 };
 
+function toFormValues(v: Vendor): VendorFormValues {
+  return {
+    name: v.name,
+    contactPerson: v.contactPerson ?? '',
+    email: v.email ?? '',
+    phone: v.phone ?? '',
+    address: v.address ?? '',
+    status: v.status,
+    rating: v.rating != null ? String(v.rating) : '',
+    notes: v.notes ?? '',
+  };
+}
+
 function extractFieldErrors(details: unknown): Record<string, string> {
   const out: Record<string, string> = {};
   if (Array.isArray(details)) {
@@ -84,6 +101,7 @@ function extractFieldErrors(details: unknown): Record<string, string> {
 
 export default function VendorsPage() {
   const { hasPermission } = useRole();
+  const canManage = hasPermission('manage_vendors');
   const toast = useToast();
 
   const [filters, setFilters] = React.useState({
@@ -97,12 +115,15 @@ export default function VendorsPage() {
   const [editId, setEditId] = React.useState<string | null>(null);
   const [mode, setMode] = React.useState<'create' | 'edit'>('create');
 
+  const [deleteTarget, setDeleteTarget] = React.useState<Vendor | null>(null);
+  const hydratedEditIdRef = React.useRef<string | null>(null);
+
   const {
     register,
     handleSubmit,
     reset,
     setError,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<VendorFormValues>({
     resolver: zodResolver(vendorSchema),
     defaultValues: DEFAULT_VALUES,
@@ -111,18 +132,25 @@ export default function VendorsPage() {
   const {
     data: listData,
     isLoading: listLoading,
+    isFetching: listFetching,
     error: listError,
+    refetch,
   } = useVendors({
     page,
     limit,
-    search: filters.search || undefined,
+    search: filters.search.trim() || undefined,
     status: filters.status === 'all' ? undefined : (filters.status as VendorStatus),
   });
 
-  const vendorQuery = useVendor(editId || undefined);
+  const vendorQuery = useVendor(
+    open && mode === 'edit' && editId ? editId : undefined
+  );
   const createMutation = useCreateVendor();
   const updateMutation = useUpdateVendor();
   const deleteMutation = useDeleteVendor();
+
+  const isMutating =
+    isSubmitting || createMutation.isPending || updateMutation.isPending;
 
   const rawVendors = listData?.data;
   const vendors: Vendor[] = Array.isArray(rawVendors)
@@ -131,21 +159,33 @@ export default function VendorsPage() {
   const meta: VendorMeta | undefined =
     (listData as unknown as { meta?: VendorMeta })?.meta ?? listData?.data?.meta;
 
-  const isEmpty = vendors.length === 0 && !listLoading;
+  const totalCount = meta?.total ?? vendors.length;
+  const totalPages = Math.max(1, meta?.totalPages || 1);
+  const hasActiveFilters = Boolean(filters.search.trim()) || filters.status !== 'all';
+  const isEmpty = vendors.length === 0 && !listLoading && !listError;
 
   const toastRef = React.useRef(toast);
   toastRef.current = toast;
 
+  const listErrorMessage =
+    listError instanceof AppApiError
+      ? listError.message
+      : listError
+        ? 'Unable to communicate with the lunch management server.'
+        : null;
+
   React.useEffect(() => {
-    if (listError) {
-      toastRef.current.error(
-        'Failed to load vendors',
-        listError instanceof AppApiError
-          ? listError.message
-          : 'Unable to communicate with the lunch management server.'
-      );
+    if (listErrorMessage) {
+      toastRef.current.error('Failed to load vendors', listErrorMessage);
     }
-  }, [listError]);
+  }, [listErrorMessage]);
+
+  // Clamp page back if deleting the last row on a later page leaves it empty
+  React.useEffect(() => {
+    if (!listLoading && meta && meta.totalPages > 0 && page > meta.totalPages) {
+      setPage(meta.totalPages);
+    }
+  }, [listLoading, meta, page]);
 
   const setFiltersAndResetPage = React.useCallback(
     (next: Partial<typeof filters>) => {
@@ -167,40 +207,44 @@ export default function VendorsPage() {
   };
 
   const openCreate = () => {
+    hydratedEditIdRef.current = null;
     setMode('create');
     setEditId(null);
     reset(DEFAULT_VALUES);
     setOpen(true);
   };
 
-  const openEdit = (id: string) => {
+  const openEdit = (vendor: Vendor) => {
+    hydratedEditIdRef.current = null;
     setMode('edit');
-    setEditId(id);
+    setEditId(vendor._id);
+    reset(toFormValues(vendor));
     setOpen(true);
   };
 
   const closeModal = () => {
+    if (isMutating) return;
+    hydratedEditIdRef.current = null;
     setOpen(false);
     setEditId(null);
     setMode('create');
     reset(DEFAULT_VALUES);
   };
 
+  // Hydrate once from fresh server response without overwriting user edits
   React.useEffect(() => {
-    if (editId && mode === 'edit' && vendorQuery.data?.data) {
-      const v = vendorQuery.data.data;
-      reset({
-        name: v.name,
-        contactPerson: v.contactPerson ?? '',
-        email: v.email ?? '',
-        phone: v.phone ?? '',
-        address: v.address ?? '',
-        status: v.status,
-        rating: v.rating != null ? String(v.rating) : '',
-        notes: v.notes ?? '',
-      });
+    if (
+      open &&
+      editId &&
+      mode === 'edit' &&
+      vendorQuery.data?.data &&
+      hydratedEditIdRef.current !== editId &&
+      !isDirty
+    ) {
+      hydratedEditIdRef.current = editId;
+      reset(toFormValues(vendorQuery.data.data));
     }
-  }, [editId, mode, vendorQuery.data?.data, reset]);
+  }, [open, editId, mode, vendorQuery.data?.data, isDirty, reset]);
 
   const handleSubmitError = React.useCallback(
     (error: unknown) => {
@@ -243,6 +287,8 @@ export default function VendorsPage() {
   );
 
   const onSubmit = async (data: VendorFormValues) => {
+    if (isMutating) return;
+
     const payload: VendorInput = {
       name: data.name.trim(),
       contactPerson: data.contactPerson?.trim() || undefined,
@@ -263,18 +309,24 @@ export default function VendorsPage() {
       } else if (editId) {
         await updateMutation.mutateAsync({ id: editId, payload });
       }
-      closeModal();
+      hydratedEditIdRef.current = null;
+      setOpen(false);
+      setEditId(null);
+      setMode('create');
+      reset(DEFAULT_VALUES);
     } catch (error) {
       handleSubmitError(error);
     }
   };
 
-  const handleDelete = async (id: string, name: string) => {
-    if (!window.confirm(`Delete vendor "${name}"?`)) return;
+  const executeDelete = async () => {
+    if (!deleteTarget || deleteMutation.isPending) return;
     try {
-      await deleteMutation.mutateAsync(id);
+      await deleteMutation.mutateAsync(deleteTarget._id);
     } catch {
       // useDeleteVendor already shows the toast (404 / network).
+    } finally {
+      setDeleteTarget(null);
     }
   };
 
@@ -308,16 +360,32 @@ export default function VendorsPage() {
             </p>
           </div>
 
-          {hasPermission('manage_vendors') && (
-            <Button
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
               type="button"
-              leftIcon={<Plus className="h-4 w-4" />}
-              onClick={openCreate}
-              className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+              onClick={() => refetch()}
+              disabled={listLoading || listFetching}
+              aria-label="Refresh vendor directory"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
             >
-              Add Supplier
-            </Button>
-          )}
+              <RefreshCw
+                className={`h-3.5 w-3.5 shrink-0 ${listFetching && !listLoading ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>{listFetching && !listLoading ? 'Refreshing…' : 'Refresh'}</span>
+            </button>
+
+            {canManage && (
+              <Button
+                type="button"
+                leftIcon={<Plus className="h-4 w-4" />}
+                onClick={openCreate}
+                className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+              >
+                Add Supplier
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -343,17 +411,42 @@ export default function VendorsPage() {
         />
       </div>
 
+      {/* Inline Load Error Banner */}
+      {listErrorMessage && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+            <span className="break-words">{listErrorMessage}</span>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => refetch()}
+            disabled={listLoading || listFetching}
+            className="shrink-0 border-rose-300 text-rose-800 hover:bg-rose-100"
+          >
+            Retry
+          </Button>
+        </div>
+      )}
+
       {/* Vendors Directory Table */}
       <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+          <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-slate-900">
             <Building2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-            <span>Supplier Directory</span>
+            <span className="break-words">Supplier Directory</span>
           </div>
-          {!listLoading && (
+          {!listLoading && !listErrorMessage && (
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-0.5 text-xs font-medium whitespace-nowrap text-emerald-900">
-              <strong className="text-emerald-950">{meta?.total ?? vendors.length}</strong>{' '}
-              supplier{(meta?.total ?? vendors.length) === 1 ? '' : 's'}
+              <strong className="tabular-nums text-emerald-950">
+                {totalCount.toLocaleString('en-IN')}
+              </strong>{' '}
+              supplier{totalCount === 1 ? '' : 's'}
             </span>
           )}
         </div>
@@ -361,15 +454,37 @@ export default function VendorsPage() {
         <CardContent className="p-0">
           {listLoading ? (
             <div className="p-6">
-              <TableSkeleton rows={6} columns={7} />
+              <TableSkeleton rows={6} columns={canManage ? 7 : 6} />
+            </div>
+          ) : listErrorMessage && vendors.length === 0 ? (
+            <div className="p-12 text-center text-sm text-slate-500">
+              Could not load suppliers right now. Use <strong className="text-slate-800">Retry</strong> above to reconnect.
             </div>
           ) : isEmpty ? (
             <EmptyState
               icon={Building2}
-              title="No vendors found"
-              description="No vendors match the current filters. Try resetting filters or add a new vendor."
-              actionLabel="Add Supplier"
-              onAction={openCreate}
+              title={hasActiveFilters ? 'No matching vendors' : 'No vendors yet'}
+              description={
+                hasActiveFilters
+                  ? 'No vendors match the current search or status filters. Try clearing your filters.'
+                  : canManage
+                    ? 'Add your first supplier to track contacts, ratings, and procurement details.'
+                    : 'No suppliers have been added to the directory yet.'
+              }
+              actionLabel={
+                hasActiveFilters
+                  ? 'Reset Filters'
+                  : canManage
+                    ? 'Add Supplier'
+                    : undefined
+              }
+              onAction={
+                hasActiveFilters
+                  ? handleResetFilters
+                  : canManage
+                    ? openCreate
+                    : undefined
+              }
             />
           ) : (
             <>
@@ -383,7 +498,9 @@ export default function VendorsPage() {
                       <th className="whitespace-nowrap px-4 py-3">Address</th>
                       <th className="whitespace-nowrap px-4 py-3">Rating</th>
                       <th className="whitespace-nowrap px-4 py-3">Status</th>
-                      <th className="whitespace-nowrap px-4 py-3 text-right">Actions</th>
+                      {canManage && (
+                        <th className="whitespace-nowrap px-4 py-3 text-right">Actions</th>
+                      )}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-slate-800">
@@ -403,7 +520,7 @@ export default function VendorsPage() {
                             {vendor.email || '—'}
                           </div>
                           {vendor.phone && (
-                            <div className="font-mono text-xs text-slate-500">
+                            <div className="font-mono text-xs tabular-nums text-slate-500">
                               {vendor.phone}
                             </div>
                           )}
@@ -414,8 +531,8 @@ export default function VendorsPage() {
                           </div>
                         </td>
                         <td className="whitespace-nowrap px-4 py-3">
-                          {vendor.rating ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                          {vendor.rating != null && vendor.rating > 0 ? (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-amber-800">
                               <Star
                                 className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500"
                                 aria-hidden="true"
@@ -429,32 +546,32 @@ export default function VendorsPage() {
                         <td className="whitespace-nowrap px-4 py-3">
                           <StatusBadge status={vendor.status} />
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            {hasPermission('manage_vendors') && (
+                        {canManage && (
+                          <td className="whitespace-nowrap px-4 py-3 text-right">
+                            <div className="flex items-center justify-end gap-2">
                               <Button
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                onClick={() => openEdit(vendor._id)}
+                                onClick={() => openEdit(vendor)}
                                 aria-label={`Edit ${vendor.name}`}
+                                className="focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
                               >
                                 <Edit className="h-3.5 w-3.5" aria-hidden="true" />
                               </Button>
-                            )}
-                            {hasPermission('manage_vendors') && (
                               <Button
                                 type="button"
                                 variant="destructive"
                                 size="sm"
-                                onClick={() => handleDelete(vendor._id, vendor.name)}
+                                onClick={() => setDeleteTarget(vendor)}
                                 aria-label={`Delete ${vendor.name}`}
+                                className="focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
                               >
                                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                               </Button>
-                            )}
-                          </div>
-                        </td>
+                            </div>
+                          </td>
+                        )}
                       </tr>
                     ))}
                   </tbody>
@@ -463,16 +580,20 @@ export default function VendorsPage() {
 
               {meta && (
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 text-xs text-slate-600">
-                  <div>
+                  <div className="tabular-nums">
                     Showing{' '}
                     <span className="font-semibold text-slate-900">
-                      {meta.total === 0 ? 0 : Math.min((page - 1) * limit + 1, meta.total)}
+                      {(meta.total === 0 ? 0 : Math.min((page - 1) * limit + 1, meta.total)).toLocaleString('en-IN')}
                     </span>{' '}
                     to{' '}
                     <span className="font-semibold text-slate-900">
-                      {Math.min(page * limit, meta.total)}
+                      {Math.min(page * limit, meta.total).toLocaleString('en-IN')}
                     </span>{' '}
-                    of <span className="font-semibold text-slate-900">{meta.total}</span> vendors
+                    of{' '}
+                    <span className="font-semibold text-slate-900">
+                      {meta.total.toLocaleString('en-IN')}
+                    </span>{' '}
+                    vendor{meta.total === 1 ? '' : 's'}
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Button
@@ -480,22 +601,20 @@ export default function VendorsPage() {
                       variant="outline"
                       size="icon-sm"
                       onClick={() => setPage((p) => Math.max(p - 1, 1))}
-                      disabled={page === 1}
+                      disabled={page <= 1 || listFetching}
                       aria-label="Previous page"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>
-                    <span className="whitespace-nowrap px-2 font-medium text-slate-700">
-                      Page {page} of {meta.totalPages || 1}
+                    <span className="whitespace-nowrap px-2 font-medium tabular-nums text-slate-700">
+                      Page {page} of {totalPages}
                     </span>
                     <Button
                       type="button"
                       variant="outline"
                       size="icon-sm"
-                      onClick={() =>
-                        setPage((p) => Math.min(p + 1, meta.totalPages))
-                      }
-                      disabled={page >= meta.totalPages}
+                      onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+                      disabled={page >= totalPages || listFetching}
                       aria-label="Next page"
                     >
                       <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -508,6 +627,7 @@ export default function VendorsPage() {
         </CardContent>
       </Card>
 
+      {/* Create / Edit Vendor Modal */}
       <Modal
         isOpen={open}
         onClose={closeModal}
@@ -520,77 +640,117 @@ export default function VendorsPage() {
         maxWidth="lg"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          {mode === 'edit' && vendorQuery.isFetching && (
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-900">
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-emerald-700" aria-hidden="true" />
+              <span>Syncing latest vendor details…</span>
+            </div>
+          )}
+
+          {mode === 'edit' && vendorQuery.isError && (
+            <div
+              role="alert"
+              className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+            >
+              <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+              <span>Could not refresh latest record from server; showing current table values.</span>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5 sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700">
+            <div className="min-w-0 space-y-1.5 sm:col-span-2">
+              <label
+                htmlFor="vendor-name"
+                className="block text-xs font-semibold text-slate-700"
+              >
                 Vendor name <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
+                id="vendor-name"
                 {...register('name')}
                 placeholder="e.g. Sysco Food Services"
                 error={errors.name?.message}
               />
               {errors.name && (
-                <p className="text-xs font-medium text-rose-600">
+                <p role="alert" className="text-xs font-medium text-rose-600">
                   {errors.name.message}
                 </p>
               )}
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+            <div className="min-w-0 space-y-1.5">
+              <label
+                htmlFor="vendor-contact-person"
+                className="block text-xs font-semibold text-slate-700"
+              >
                 Contact person
               </label>
               <Input
+                id="vendor-contact-person"
                 {...register('contactPerson')}
                 placeholder="e.g. John Doe"
                 error={errors.contactPerson?.message}
               />
               {errors.contactPerson && (
-                <p className="text-xs font-medium text-rose-600">
+                <p role="alert" className="text-xs font-medium text-rose-600">
                   {errors.contactPerson.message}
                 </p>
               )}
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+            <div className="min-w-0 space-y-1.5">
+              <label
+                htmlFor="vendor-email"
+                className="block text-xs font-semibold text-slate-700"
+              >
                 Email
               </label>
               <Input
+                id="vendor-email"
                 {...register('email')}
                 type="email"
                 placeholder="e.g. orders@sysco.com"
                 error={errors.email?.message}
               />
               {errors.email && (
-                <p className="text-xs font-medium text-rose-600">
+                <p role="alert" className="text-xs font-medium text-rose-600">
                   {errors.email.message}
                 </p>
               )}
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+            <div className="min-w-0 space-y-1.5">
+              <label
+                htmlFor="vendor-phone"
+                className="block text-xs font-semibold text-slate-700"
+              >
                 Phone
               </label>
               <Input
+                id="vendor-phone"
                 {...register('phone')}
                 placeholder="e.g. (555) 123-4567"
                 error={errors.phone?.message}
               />
               {errors.phone && (
-                <p className="text-xs font-medium text-rose-600">
+                <p role="alert" className="text-xs font-medium text-rose-600">
                   {errors.phone.message}
                 </p>
               )}
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+            <div className="min-w-0 space-y-1.5">
+              <label
+                htmlFor="vendor-rating"
+                className="block text-xs font-semibold text-slate-700"
+              >
                 Rating
               </label>
-              <Select {...register('rating')} error={errors.rating?.message}>
+              <Select
+                id="vendor-rating"
+                {...register('rating')}
+                error={errors.rating?.message}
+              >
                 {RATING_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
@@ -598,33 +758,44 @@ export default function VendorsPage() {
                 ))}
               </Select>
               {errors.rating && (
-                <p className="text-xs font-medium text-rose-600">
+                <p role="alert" className="text-xs font-medium text-rose-600">
                   {errors.rating.message}
                 </p>
               )}
             </div>
 
-            <div className="space-y-1.5 sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700">
+            <div className="min-w-0 space-y-1.5 sm:col-span-2">
+              <label
+                htmlFor="vendor-address"
+                className="block text-xs font-semibold text-slate-700"
+              >
                 Address
               </label>
               <Input
+                id="vendor-address"
                 {...register('address')}
                 placeholder="e.g. 123 Industrial Parkway, Suite 100"
                 error={errors.address?.message}
               />
               {errors.address && (
-                <p className="text-xs font-medium text-rose-600">
+                <p role="alert" className="text-xs font-medium text-rose-600">
                   {errors.address.message}
                 </p>
               )}
             </div>
 
-            <div className="space-y-1.5 sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700">
+            <div className="min-w-0 space-y-1.5 sm:col-span-2">
+              <label
+                htmlFor="vendor-status"
+                className="block text-xs font-semibold text-slate-700"
+              >
                 Status
               </label>
-              <Select {...register('status')} error={errors.status?.message}>
+              <Select
+                id="vendor-status"
+                {...register('status')}
+                error={errors.status?.message}
+              >
                 {STATUS_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
@@ -633,17 +804,21 @@ export default function VendorsPage() {
               </Select>
             </div>
 
-            <div className="space-y-1.5 sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700">
+            <div className="min-w-0 space-y-1.5 sm:col-span-2">
+              <label
+                htmlFor="vendor-notes"
+                className="block text-xs font-semibold text-slate-700"
+              >
                 Notes
               </label>
               <Input
+                id="vendor-notes"
                 {...register('notes')}
                 placeholder="e.g. Delivery on Tuesday and Thursday mornings only."
                 error={errors.notes?.message}
               />
               {errors.notes && (
-                <p className="text-xs font-medium text-rose-600">
+                <p role="alert" className="text-xs font-medium text-rose-600">
                   {errors.notes.message}
                 </p>
               )}
@@ -651,20 +826,39 @@ export default function VendorsPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">
-            <Button type="button" variant="outline" onClick={closeModal}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={closeModal}
+              disabled={isMutating}
+            >
               Cancel
             </Button>
             <Button
               type="submit"
-              isLoading={isSubmitting}
+              isLoading={isMutating}
               loadingText={mode === 'create' ? 'Adding…' : 'Saving…'}
-              disabled={isSubmitting}
+              disabled={isMutating}
             >
               {mode === 'create' ? 'Add Supplier' : 'Save Changes'}
             </Button>
           </div>
         </form>
       </Modal>
+
+      {/* Delete Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => {
+          if (!deleteMutation.isPending) setDeleteTarget(null);
+        }}
+        onConfirm={executeDelete}
+        title="Delete Vendor"
+        description={`Are you sure you want to delete "${deleteTarget?.name}"? Existing purchase orders referencing this vendor may lose contact details.`}
+        confirmLabel="Delete Vendor"
+        variant="danger"
+        isLoading={deleteMutation.isPending}
+      />
     </div>
   );
 }

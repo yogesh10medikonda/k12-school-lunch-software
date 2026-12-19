@@ -19,6 +19,7 @@ import {
   Sprout,
   Eye,
   EyeOff,
+  Loader2,
 } from 'lucide-react';
 import { MOCK_USERS, useRole, UserRole } from '@/lib/auth/roles';
 import { cn } from '@/lib/utils/cn';
@@ -60,25 +61,48 @@ export default function StaffLoginPage() {
   const { activeRole, usersByRole, loginAs, setActiveRole } = useRole();
   const profiles = usersByRole ?? MOCK_USERS;
 
-  const [selectedRole, setSelectedRole] = React.useState<UserRole>(
-    activeRole || 'Administrator'
+  const initialRole: UserRole = activeRole || 'Administrator';
+  const [selectedRole, setSelectedRole] = React.useState<UserRole>(initialRole);
+  const [passcode, setPasscode] = React.useState<string>(
+    () => (profiles[initialRole] ?? MOCK_USERS[initialRole] ?? MOCK_USERS.Administrator).pin || '1234'
   );
-  const [passcode, setPasscode] = React.useState('1234');
+  const [isPinDirty, setIsPinDirty] = React.useState(false);
   const [showPin, setShowPin] = React.useState(false);
   const [pinError, setPinError] = React.useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  const selectedProfile = profiles[selectedRole] ?? MOCK_USERS.Administrator;
+  const selectedProfile =
+    profiles[selectedRole] ?? MOCK_USERS[selectedRole] ?? MOCK_USERS.Administrator;
+
+  // Keep default/custom PIN synced on initial role hydration without overwriting user edits
+  React.useEffect(() => {
+    if (!isPinDirty) {
+      setPasscode(selectedProfile.pin || '1234');
+    }
+  }, [selectedProfile.pin, isPinDirty]);
+
+  const handleSelectRole = (role: UserRole) => {
+    const user = profiles[role] ?? MOCK_USERS[role] ?? MOCK_USERS.Administrator;
+    setSelectedRole(role);
+    setPasscode(user.pin || '1234');
+    setIsPinDirty(false);
+    setPinError(null);
+  };
 
   const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
-    const expectedPin = selectedProfile.pin || '1234';
+    if (isSubmitting) return;
+
+    const expectedPin = (selectedProfile.pin || '1234').trim();
     if (passcode.trim() !== expectedPin) {
       setPinError(
         `Incorrect PIN for ${selectedRole}. (Default PINs: Admin 1234, Nutritionist 2222, Inventory 3333, Kitchen 4444.)`
       );
       return;
     }
+
     setPinError(null);
+    setIsSubmitting(true);
     if (typeof loginAs === 'function') {
       loginAs(selectedRole);
     } else {
@@ -121,7 +145,7 @@ export default function StaffLoginPage() {
       <div className="relative z-10 mb-5 flex w-full max-w-5xl flex-wrap items-center justify-between gap-2">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/85 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-sm transition hover:border-emerald-300 hover:text-emerald-800"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/85 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-sm transition hover:border-emerald-300 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
         >
           <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Back to Home</span>
@@ -129,7 +153,7 @@ export default function StaffLoginPage() {
 
         <Link
           href="/onboarding"
-          className="text-xs font-semibold text-emerald-800 underline-offset-4 hover:underline"
+          className="rounded-lg px-2 py-1 text-xs font-semibold text-emerald-800 underline-offset-4 transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
         >
           New school? Set up here
         </Link>
@@ -139,6 +163,10 @@ export default function StaffLoginPage() {
       <div className="relative z-10 grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white/95 shadow-2xl shadow-slate-900/10 backdrop-blur-xl lg:grid-cols-5">
         {/* Left Dark Emerald Contrast Panel */}
         <div className="relative flex min-w-0 flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white sm:p-8 lg:col-span-2">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-emerald-500/20 blur-3xl"
+          />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-20"
@@ -156,7 +184,10 @@ export default function StaffLoginPage() {
           </div>
 
           <div className="relative z-10 space-y-5">
-            <Link href="/" className="inline-flex items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+            >
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/20">
                 <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
               </div>
@@ -171,7 +202,7 @@ export default function StaffLoginPage() {
             </Link>
 
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
                 <Leaf className="h-3 w-3 shrink-0" aria-hidden="true" />
                 Emerald Botanical Suite
               </span>
@@ -181,7 +212,7 @@ export default function StaffLoginPage() {
               <h1 className="break-words text-[clamp(1.5rem,3vw,2rem)] font-extrabold leading-tight tracking-tight">
                 School Staff Login
               </h1>
-              <p className="break-words text-xs sm:text-sm leading-relaxed text-slate-300">
+              <p className="break-words text-xs leading-relaxed text-slate-300 sm:text-sm">
                 Sign in with your assigned role. Only the school Administrator
                 has full access; staff roles only see their permitted modules.
               </p>
@@ -194,23 +225,23 @@ export default function StaffLoginPage() {
                 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
                 aria-hidden="true"
               />
-              <span>Admin-only Student ID &amp; Class lookup</span>
+              <span className="break-words">Admin-only Student ID &amp; Class lookup</span>
             </div>
             <div className="flex items-start gap-2.5 font-medium text-emerald-200">
               <CheckCircle2
                 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
                 aria-hidden="true"
               />
-              <span>48-hour expiry rescue alerts</span>
+              <span className="break-words">48-hour expiry rescue alerts</span>
             </div>
             <div className="pt-2">
               <Link
                 href="/onboarding"
-                className="group inline-flex items-center gap-1.5 text-emerald-300 underline decoration-emerald-400/50 underline-offset-4 transition hover:text-white"
+                className="group inline-flex flex-wrap items-center gap-1.5 rounded-md text-emerald-300 underline decoration-emerald-400/50 underline-offset-4 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-950"
               >
                 <span>New school? Register as Administrator first</span>
                 <ArrowRight
-                  className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5"
+                  className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
                   aria-hidden="true"
                 />
               </Link>
@@ -223,77 +254,77 @@ export default function StaffLoginPage() {
           onSubmit={handleSignIn}
           className="min-w-0 space-y-5 bg-white p-6 sm:p-8 lg:col-span-3"
         >
-          <div>
-            <h2 className="text-lg font-bold tracking-tight text-slate-900">
+          <div className="min-w-0">
+            <h2 className="break-words text-lg font-bold tracking-tight text-slate-900">
               Select Staff Role
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500">
+            <p className="mt-1 break-words text-xs text-slate-500 sm:text-sm">
               Choose your role and enter the PIN configured by your school
               Administrator.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {ROLE_CARDS.map(({ role, icon: Icon, accent, badgeBg }) => {
-              const user = profiles[role] ?? MOCK_USERS[role];
-              const isSelected = selectedRole === role;
-              return (
-                <button
-                  key={role}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => {
-                    setSelectedRole(role);
-                    setPasscode(user.pin || '1234');
-                    setPinError(null);
-                  }}
-                  className={cn(
-                    'flex min-w-0 flex-col space-y-2.5 rounded-2xl border p-4 text-left transition-all duration-200',
-                    isSelected
-                      ? 'border-emerald-600 bg-gradient-to-br from-emerald-50/90 to-teal-50/40 shadow-sm ring-2 ring-emerald-600/20'
-                      : 'border-slate-200/90 bg-white hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5'
-                  )}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div
-                      className={cn(
-                        'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset',
-                        isSelected
-                          ? 'bg-emerald-700 text-white ring-transparent'
-                          : cn('bg-slate-50 ring-slate-200/80', accent)
-                      )}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
+          <fieldset className="min-w-0">
+            <legend className="sr-only">Staff roles</legend>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {ROLE_CARDS.map(({ role, icon: Icon, accent, badgeBg }) => {
+                const user = profiles[role] ?? MOCK_USERS[role] ?? MOCK_USERS.Administrator;
+                const isSelected = selectedRole === role;
+                return (
+                  <button
+                    key={role}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => handleSelectRole(role)}
+                    className={cn(
+                      'flex h-full min-w-0 flex-col space-y-2.5 rounded-2xl border p-4 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+                      isSelected
+                        ? 'border-emerald-600 bg-gradient-to-br from-emerald-50/90 to-teal-50/40 shadow-sm ring-2 ring-emerald-600/20'
+                        : 'border-slate-200/90 bg-white hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5'
+                    )}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div
+                        className={cn(
+                          'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset',
+                          isSelected
+                            ? 'bg-emerald-700 text-white ring-transparent'
+                            : cn('bg-slate-50 ring-slate-200/80', accent)
+                        )}
+                      >
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                      <span
+                        className={cn(
+                          'rounded-full border px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap',
+                          badgeBg
+                        )}
+                      >
+                        {role === 'Administrator' ? 'Full Access' : 'Restricted'}
+                      </span>
                     </div>
-                    <span
-                      className={cn(
-                        'rounded-full border px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap',
-                        badgeBg
-                      )}
-                    >
-                      {role === 'Administrator' ? 'Full Access' : 'Restricted'}
-                    </span>
-                  </div>
 
-                  <div className="min-w-0">
-                    <div className="break-words text-sm font-bold text-slate-900">
-                      {role}
+                    <div className="min-w-0">
+                      <div className="break-words text-sm font-bold text-slate-900">
+                        {role}
+                      </div>
+                      <div className="break-words text-xs font-medium text-slate-500">
+                        {user.name}
+                      </div>
                     </div>
-                    <div className="break-words text-xs font-medium text-slate-500">
-                      {user.name}
-                    </div>
-                  </div>
 
-                  <p className="break-words text-[11px] leading-relaxed text-slate-600">
-                    {user.description}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
+                    <p className="break-words text-[11px] leading-relaxed text-slate-600">
+                      {user.description}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
 
           {pinError && (
             <div
+              id="staff-pin-error"
               role="alert"
               className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
             >
@@ -320,7 +351,7 @@ export default function StaffLoginPage() {
                   type="email"
                   readOnly
                   value={selectedProfile.email}
-                  className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 shadow-sm outline-none"
+                  className="w-full min-w-0 cursor-default select-all rounded-xl border border-slate-200 bg-slate-50/90 px-3 py-2 text-xs text-slate-600 shadow-sm outline-none focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/20"
                 />
               </div>
 
@@ -339,16 +370,28 @@ export default function StaffLoginPage() {
                   <input
                     id="staff-pin"
                     type={showPin ? 'text' : 'password'}
+                    autoComplete="current-password"
                     required
+                    aria-invalid={Boolean(pinError)}
+                    aria-describedby={pinError ? 'staff-pin-error' : undefined}
                     value={passcode}
-                    onChange={(e) => setPasscode(e.target.value)}
-                    className="w-full min-w-0 rounded-xl border border-slate-200 bg-white py-2 pl-8 pr-9 text-xs text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                    onChange={(e) => {
+                      setPasscode(e.target.value);
+                      setIsPinDirty(true);
+                      if (pinError) setPinError(null);
+                    }}
+                    className={cn(
+                      'w-full min-w-0 rounded-xl border bg-white py-2 pl-8 pr-9 text-xs text-slate-900 shadow-sm outline-none transition focus:ring-4',
+                      pinError
+                        ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/10'
+                        : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'
+                    )}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPin((prev) => !prev)}
                     aria-label={showPin ? 'Hide PIN' : 'Show PIN'}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-slate-700"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                   >
                     {showPin ? (
                       <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -373,13 +416,23 @@ export default function StaffLoginPage() {
 
           <button
             type="submit"
-            className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-700/20 transition duration-200 hover:-translate-y-0.5 hover:from-emerald-800 hover:to-teal-800"
+            disabled={isSubmitting}
+            className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-3.5 text-center text-sm font-semibold whitespace-normal text-white shadow-lg shadow-emerald-700/20 transition duration-200 hover:-translate-y-0.5 hover:from-emerald-800 hover:to-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-75 disabled:hover:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
-            <span>Sign in as {selectedRole}</span>
-            <ArrowRight
-              className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+                <span>Signing in…</span>
+              </>
+            ) : (
+              <>
+                <span>Sign in as {selectedRole}</span>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  aria-hidden="true"
+                />
+              </>
+            )}
           </button>
         </form>
       </div>
