@@ -6,5 +6,6 @@ const router = Router();
 router.post('/generate-waste-plan', aiController.generateWastePlan);
 router.get('/recommendations', aiController.getRecommendations);
 router.patch('/recommendations/:id', aiController.updateRecommendation);
+router.post('/chat', aiController.chatWithAssistant);
 
 export default router;

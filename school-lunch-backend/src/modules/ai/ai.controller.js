@@ -1,6 +1,7 @@
 import { asyncHandler } from '../../middleware/asyncHandler.js';
 import { apiResponse } from '../../utils/apiResponse.js';
 import * as wastePreventionService from './wastePrevention.service.js';
+import * as assistantService from './assistant.service.js';
 
 export const generateWastePlan = asyncHandler(async (req, res) => {
   const days = req.body?.days !== undefined ? Number(req.body.days) : 7;
@@ -32,5 +33,15 @@ export const updateRecommendation = asyncHandler(async (req, res) => {
     success: true,
     data: updated,
     message: `Recommendation marked as ${status}`,
+  });
+});
+
+export const chatWithAssistant = asyncHandler(async (req, res) => {
+  const { message, history } = req.body || {};
+  const result = await assistantService.askAssistant(message, history);
+  return apiResponse(res, 200, {
+    success: true,
+    data: result,
+    message: 'AI assistant response generated successfully',
   });
 });

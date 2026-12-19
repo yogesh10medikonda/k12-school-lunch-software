@@ -1,3 +1,4 @@
+
 import {
   LayoutDashboard,
   Users,
@@ -8,6 +9,7 @@ import {
   Receipt,
   Trash2,
   Sparkles,
+  Bot,
   BarChart3,
   Settings,
   LucideIcon,
@@ -93,6 +95,15 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
     badge: 'AI',
     badgeVariant: 'default',
     description: 'Gemini-powered expiry prevention plans and savings tracking',
+  },
+  {
+    title: 'AI Assistant',
+    href: '/ai-assistant',
+    icon: Bot,
+    requiredPermission: 'view_dashboard',
+    badge: 'New',
+    badgeVariant: 'default',
+    description: 'Ask plain-English questions about live kitchen operations',
   },
   {
     title: 'Reports & Analytics',
