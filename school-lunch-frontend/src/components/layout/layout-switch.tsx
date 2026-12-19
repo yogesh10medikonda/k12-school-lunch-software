@@ -2,7 +2,7 @@
 
 import { type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-// keep your existing AppShell import here
+import { AppLayout } from '@/components/layout/app-layout';
 
 const PUBLIC_PATHS = [
   '/',
@@ -28,4 +28,5 @@ export function LayoutSwitch({ children }: { children: ReactNode }) {
     return <>{children}</>;
   }
 
-  // keep your existing return (<AppShell>{children}</AppShell> etc.) below
+  return <AppLayout>{children}</AppLayout>;
+}

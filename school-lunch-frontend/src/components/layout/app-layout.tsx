@@ -15,7 +15,21 @@ export interface AppLayoutProps {
   children: React.ReactNode;
 }
 
-const PUBLIC_PATHS = ['/', '/onboarding', '/login'];
+const PUBLIC_PATHS = [
+  '/',
+  '/about',
+  '/services',
+  '/blog',
+  '/careers',
+  '/clients',
+  '/testimonials',
+  '/faqs',
+  '/contact',
+  '/privacy-terms',
+  '/login',
+  '/onboarding',
+];
+
 
 export function AppLayout({ children }: AppLayoutProps) {
   const pathname = usePathname();
@@ -25,7 +39,8 @@ export function AppLayout({ children }: AppLayoutProps) {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
-  const isPublicRoute = PUBLIC_PATHS.includes(pathname);
+  const isPublicRoute =
+  PUBLIC_PATHS.includes(pathname) || pathname.startsWith('/blog/');
 
   React.useEffect(() => {
     if (!isReady) return;
