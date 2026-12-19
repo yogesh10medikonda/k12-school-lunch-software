@@ -1,3 +1,4 @@
+
 import { Router } from 'express';
 import { FoodWaste } from './foodWaste.model.js';
 
@@ -8,7 +9,9 @@ router.get('/', async (req, res, next) => {
   try {
     const { dateFrom, dateTo, mealType, limit = 100 } = req.query;
     const filter = {};
+
     if (mealType) filter.mealType = mealType;
+
     if (dateFrom || dateTo) {
       filter.date = {};
       if (dateFrom) filter.date.$gte = new Date(`${dateFrom}T00:00:00.000Z`);
@@ -53,6 +56,7 @@ router.post('/', async (req, res, next) => {
         message: 'Date, meal type, food name, prepared quantity, and wasted quantity are required.',
       });
     }
+
     if (serv + wast > prep + 0.001) {
       return res.status(400).json({
         success: false,
@@ -74,7 +78,212 @@ router.post('/', async (req, res, next) => {
       notes: notes ? String(notes).trim() : undefined,
     });
 
-    res.status(201).json({ success: true, data: doc, message: 'Food waste logged' });
+    res.status(201).json({
+      success: true,
+      data: doc,
+      message: 'Food waste logged',
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Analytics: daily trend, top wasted foods, reason/meal breakdown, period comparison
+router.get('/analytics', async (req, res, next) => {
+  try {
+    const days = Math.min(Math.max(Number(req.query.days) || 30, 1), 365);
+
+    const now = new Date();
+    const startDate = new Date(now);
+    startDate.setUTCDate(startDate.getUTCDate() - days);
+    startDate.setUTCHours(0, 0, 0, 0);
+
+    const prevStartDate = new Date(startDate);
+    prevStartDate.setUTCDate(prevStartDate.getUTCDate() - days);
+
+    const [currentRows, prevRows] = await Promise.all([
+      FoodWaste.find({ date: { $gte: startDate } })
+        .sort({ date: 1 })
+        .lean(),
+      FoodWaste.find({
+        date: { $gte: prevStartDate, $lt: startDate },
+      }).lean(),
+    ]);
+
+    const summarize = (rows) => {
+      let totalPrepared = 0;
+      let totalServed = 0;
+      let totalWasted = 0;
+      let totalCost = 0;
+
+      for (const r of rows) {
+        totalPrepared += Number(r.preparedQty) || 0;
+        totalServed += Number(r.servedQty) || 0;
+        totalWasted += Number(r.wastedQty) || 0;
+        totalCost += Number(r.estimatedCost) || 0;
+      }
+
+      const wasteRate = totalPrepared > 0
+        ? (totalWasted / totalPrepared) * 100
+        : 0;
+
+      const consumptionRate = totalPrepared > 0
+        ? (totalServed / totalPrepared) * 100
+        : 0;
+
+      return {
+        entryCount: rows.length,
+        totalPrepared: Number(totalPrepared.toFixed(2)),
+        totalServed: Number(totalServed.toFixed(2)),
+        totalWasted: Number(totalWasted.toFixed(2)),
+        totalCost: Number(totalCost.toFixed(2)),
+        wasteRate: Number(wasteRate.toFixed(1)),
+        consumptionRate: Number(consumptionRate.toFixed(1)),
+      };
+    };
+
+    const summary = summarize(currentRows);
+    const previousSummary = summarize(prevRows);
+
+    const pctChange = (curr, prev) => {
+      if (prev === 0) return curr > 0 ? 100 : 0;
+      return Number((((curr - prev) / prev) * 100).toFixed(1));
+    };
+
+    const dailyMap = new Map();
+    const foodMap = new Map();
+    const reasonMap = new Map();
+    const mealMap = new Map();
+
+    for (const r of currentRows) {
+      const dayKey = new Date(r.date).toISOString().split('T')[0];
+
+      const prep = Number(r.preparedQty) || 0;
+      const serv = Number(r.servedQty) || 0;
+      const wast = Number(r.wastedQty) || 0;
+      const cost = Number(r.estimatedCost) || 0;
+
+      // Daily trend
+      const day = dailyMap.get(dayKey) || {
+        date: dayKey,
+        prepared: 0,
+        served: 0,
+        wasted: 0,
+        cost: 0,
+      };
+
+      day.prepared += prep;
+      day.served += serv;
+      day.wasted += wast;
+      day.cost += cost;
+      dailyMap.set(dayKey, day);
+
+      // Top wasted foods
+      const foodKey = String(r.foodName || 'Unknown').trim();
+
+      const food = foodMap.get(foodKey) || {
+        foodName: foodKey,
+        wastedQty: 0,
+        cost: 0,
+        occurrences: 0,
+        unit: r.unit || 'g',
+      };
+
+      food.wastedQty += wast;
+      food.cost += cost;
+      food.occurrences += 1;
+      foodMap.set(foodKey, food);
+
+      // By reason
+      const reasonKey = r.reason || 'Other';
+
+      const reason = reasonMap.get(reasonKey) || {
+        reason: reasonKey,
+        wastedQty: 0,
+        cost: 0,
+        count: 0,
+      };
+
+      reason.wastedQty += wast;
+      reason.cost += cost;
+      reason.count += 1;
+      reasonMap.set(reasonKey, reason);
+
+      // By meal type
+      const mealKey = r.mealType || 'Lunch';
+
+      const meal = mealMap.get(mealKey) || {
+        mealType: mealKey,
+        prepared: 0,
+        served: 0,
+        wasted: 0,
+        cost: 0,
+      };
+
+      meal.prepared += prep;
+      meal.served += serv;
+      meal.wasted += wast;
+      meal.cost += cost;
+      mealMap.set(mealKey, meal);
+    }
+
+    const dailyTrend = Array.from(dailyMap.values())
+      .map((d) => ({
+        ...d,
+        prepared: Number(d.prepared.toFixed(2)),
+        served: Number(d.served.toFixed(2)),
+        wasted: Number(d.wasted.toFixed(2)),
+        cost: Number(d.cost.toFixed(2)),
+      }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    const topWastedFoods = Array.from(foodMap.values())
+      .map((f) => ({
+        ...f,
+        wastedQty: Number(f.wastedQty.toFixed(2)),
+        cost: Number(f.cost.toFixed(2)),
+      }))
+      .sort((a, b) => b.cost - a.cost || b.wastedQty - a.wastedQty)
+      .slice(0, 8);
+
+    const byReason = Array.from(reasonMap.values())
+      .map((r) => ({
+        ...r,
+        wastedQty: Number(r.wastedQty.toFixed(2)),
+        cost: Number(r.cost.toFixed(2)),
+      }))
+      .sort((a, b) => b.wastedQty - a.wastedQty);
+
+    const byMealType = Array.from(mealMap.values()).map((m) => ({
+      ...m,
+      prepared: Number(m.prepared.toFixed(2)),
+      served: Number(m.served.toFixed(2)),
+      wasted: Number(m.wasted.toFixed(2)),
+      cost: Number(m.cost.toFixed(2)),
+    }));
+
+    res.json({
+      success: true,
+      data: {
+        days,
+        summary,
+        comparison: {
+          wasteChangePct: pctChange(
+            summary.totalWasted,
+            previousSummary.totalWasted
+          ),
+          costChangePct: pctChange(
+            summary.totalCost,
+            previousSummary.totalCost
+          ),
+          previousSummary,
+        },
+        dailyTrend,
+        topWastedFoods,
+        byReason,
+        byMealType,
+      },
+    });
   } catch (err) {
     next(err);
   }
@@ -84,9 +293,14 @@ router.post('/', async (req, res, next) => {
 router.delete('/:id', async (req, res, next) => {
   try {
     const deleted = await FoodWaste.findByIdAndDelete(req.params.id);
+
     if (!deleted) {
-      return res.status(404).json({ success: false, message: 'Food waste entry not found' });
+      return res.status(404).json({
+        success: false,
+        message: 'Food waste entry not found',
+      });
     }
+
     res.json({ success: true, message: 'Entry deleted' });
   } catch (err) {
     next(err);

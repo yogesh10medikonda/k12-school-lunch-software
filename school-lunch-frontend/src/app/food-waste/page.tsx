@@ -16,6 +16,7 @@ import { apiClient } from '@/lib/api/client';
 import { useRole } from '@/lib/auth/roles';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { WasteAnalyticsPanel } from '@/components/food-waste/WasteAnalyticsPanel';
 
 type MealType = 'Breakfast' | 'Lunch' | 'Snack';
 type WasteUnit = 'g' | 'ml' | 'piece' | 'servings';
@@ -267,6 +268,8 @@ export default function FoodWastePage() {
           <span>{error}</span>
         </div>
       )}
+
+           <WasteAnalyticsPanel />
 
       {/* Daily Summary Strip */}
       {dailyTotals.length > 0 && (
