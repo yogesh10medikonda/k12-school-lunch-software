@@ -21,8 +21,9 @@ const PUBLIC_PATHS = [
 
 export function LayoutSwitch({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const currentPath = pathname || '';
   const isPublicPage =
-    PUBLIC_PATHS.includes(pathname) || pathname.startsWith('/blog/');
+    PUBLIC_PATHS.includes(currentPath) || currentPath.startsWith('/blog/');
 
   if (isPublicPage) {
     return <>{children}</>;

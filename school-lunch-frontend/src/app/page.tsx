@@ -146,7 +146,7 @@ export default function LandingPage() {
             <span>NutriKitchen OS · K-12 Lunch Suite</span>
           </div>
 
-          <h1 className="mx-auto mt-6 max-w-4xl text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl sm:leading-[1.1]">
+          <h1 className="mx-auto mt-6 max-w-4xl text-[clamp(2rem,4.8vw,3.75rem)] font-extrabold tracking-tight text-slate-900 leading-[1.1]">
             One place to run your{' '}
             <span className="bg-gradient-to-r from-emerald-700 via-teal-600 to-emerald-600 bg-clip-text text-transparent">
               school lunch program
@@ -217,7 +217,7 @@ export default function LandingPage() {
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
                       {label}
                     </p>
-                    <p className="truncate text-sm font-semibold text-slate-900">
+                    <p className="break-words text-sm font-semibold leading-snug text-slate-900">
                       {value}
                     </p>
                   </div>

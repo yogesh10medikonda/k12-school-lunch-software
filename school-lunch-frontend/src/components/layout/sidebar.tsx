@@ -9,6 +9,7 @@ import {
   ChevronRight,
   X,
   ShieldCheck,
+  Lock,
 } from 'lucide-react';
 import { MAIN_NAV_ITEMS } from '@/lib/constants/navigation';
 import { useRole } from '@/lib/auth/roles';
@@ -28,138 +29,183 @@ export function Sidebar({
   setIsMobileOpen,
 }: SidebarProps) {
   const pathname = usePathname();
+  const currentPath = pathname || '';
   const { hasPermission, activeRole } = useRole();
 
   React.useEffect(() => {
     setIsMobileOpen(false);
-  }, [pathname, setIsMobileOpen]);
+  }, [currentPath, setIsMobileOpen]);
+
+  React.useEffect(() => {
+    if (!isMobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMobileOpen, setIsMobileOpen]);
+
+  const showLabels = !isCollapsed || isMobileOpen;
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between bg-slate-900 text-slate-200">
-      <div>
-        <div className="flex h-16 items-center justify-between px-4 border-b border-slate-800">
-          <Link
-            href="/dashboard"
-            className="flex items-center gap-3 transition-opacity hover:opacity-90"
-          >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-sm">
-              <Utensils className="h-5 w-5" />
+    <div className="relative flex h-full min-h-0 flex-col bg-gradient-to-b from-slate-950 via-slate-900 to-emerald-950 text-slate-200">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-15"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
+          backgroundSize: '26px 26px',
+        }}
+      />
+
+      {/* Brand Header */}
+      <div className="relative z-10 flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-4">
+        <Link
+          href="/dashboard"
+          className="flex min-w-0 items-center gap-3 transition-opacity hover:opacity-90"
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/20">
+            <Utensils className="h-5 w-5" aria-hidden="true" />
+          </div>
+          {showLabels && (
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate text-sm font-bold leading-tight tracking-tight text-white">
+                NutriKitchen OS
+              </span>
+              <span className="truncate text-[10px] font-medium text-emerald-300">
+                K-12 School Lunch Suite
+              </span>
             </div>
-            {(!isCollapsed || isMobileOpen) && (
-              <div className="flex flex-col">
-                <span className="font-bold text-sm text-white tracking-tight leading-tight">
-                  NutriKitchen OS
-                </span>
-                <span className="text-[10px] text-emerald-400 font-medium">
-                  K-12 School Lunch Suite
-                </span>
-              </div>
-            )}
-          </Link>
+          )}
+        </Link>
 
-          <button
-            onClick={() => setIsMobileOpen(false)}
-            className="lg:hidden text-slate-400 hover:text-white p-1 rounded-md"
-            aria-label="Close menu"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <nav className="p-3 space-y-1 overflow-y-auto max-h-[calc(100vh-160px)]">
-          {MAIN_NAV_ITEMS.map((item) => {
-            const isAuthorized = !item.requiredPermission || hasPermission(item.requiredPermission);
-            const isActive =
-              pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
-
-            if (!isAuthorized) {
-              return (
-                <div
-                  key={item.href}
-                  className={cn(
-                    'flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 text-xs cursor-not-allowed select-none opacity-40',
-                    isCollapsed && !isMobileOpen ? 'justify-center' : ''
-                  )}
-                  title={`Restricted: Requires ${item.requiredPermission}`}
-                >
-                  <item.icon className="w-4 h-4 shrink-0" />
-                  {(!isCollapsed || isMobileOpen) && (
-                    <span className="font-medium line-through">{item.title}</span>
-                  )}
-                </div>
-              );
-            }
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  'flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all group select-none',
-                  isActive
-                    ? 'bg-emerald-800 text-white shadow-xs font-semibold'
-                    : 'text-slate-300 hover:bg-slate-800/80 hover:text-white',
-                  isCollapsed && !isMobileOpen ? 'justify-center px-2' : ''
-                )}
-                title={item.title}
-              >
-                <item.icon
-                  className={cn(
-                    'w-4 h-4 shrink-0 transition-transform group-hover:scale-110',
-                    isActive ? 'text-white' : 'text-slate-400 group-hover:text-emerald-400'
-                  )}
-                />
-                {(!isCollapsed || isMobileOpen) && (
-                  <span className="truncate flex-1">{item.title}</span>
-                )}
-                {(!isCollapsed || isMobileOpen) && item.badge && (
-                  <span
-                    className={cn(
-                      'ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0',
-                      item.badgeVariant === 'warning'
-                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                        : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                    )}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
+        <button
+          type="button"
+          onClick={() => setIsMobileOpen(false)}
+          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white lg:hidden"
+          aria-label="Close navigation menu"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
       </div>
 
-      <div className="p-3 border-t border-slate-800 bg-slate-950/40">
-        {(!isCollapsed || isMobileOpen) ? (
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 overflow-hidden">
-              <div className="w-7 h-7 rounded-lg bg-emerald-950 border border-emerald-700/60 flex items-center justify-center text-emerald-300 shrink-0">
-                <ShieldCheck className="w-4 h-4" />
+      {/* Scrollable Navigation List */}
+      <nav
+        aria-label="Dashboard navigation"
+        className="relative z-10 min-h-0 flex-1 space-y-1 overflow-y-auto p-3"
+      >
+        {MAIN_NAV_ITEMS.map((item) => {
+          const isAuthorized =
+            !item.requiredPermission || hasPermission(item.requiredPermission);
+          const isActive =
+            currentPath === item.href ||
+            (item.href !== '/dashboard' &&
+              currentPath.startsWith(`${item.href}/`));
+
+          if (!isAuthorized) {
+            return (
+              <div
+                key={item.href}
+                className={cn(
+                  'flex select-none items-center gap-3 rounded-xl px-3 py-2 text-xs text-slate-500 opacity-45 cursor-not-allowed',
+                  !showLabels && 'justify-center px-2'
+                )}
+                title={`Restricted: Requires ${item.requiredPermission}`}
+              >
+                <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {showLabels && (
+                  <>
+                    <span className="min-w-0 flex-1 truncate font-medium line-through">
+                      {item.title}
+                    </span>
+                    <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  </>
+                )}
               </div>
-              <div className="flex flex-col truncate">
-                <span className="text-[11px] font-semibold text-slate-200 truncate">
+            );
+          }
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              className={cn(
+                'group flex select-none items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium transition-all duration-150',
+                isActive
+                  ? 'bg-gradient-to-r from-emerald-600 to-teal-600 font-semibold text-white shadow-md shadow-emerald-950/40 ring-1 ring-emerald-300/30'
+                  : 'text-slate-300 hover:bg-white/[0.08] hover:text-white',
+                !showLabels && 'justify-center px-2'
+              )}
+              title={item.title}
+            >
+              <item.icon
+                className={cn(
+                  'h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105',
+                  isActive
+                    ? 'text-white'
+                    : 'text-slate-400 group-hover:text-emerald-300'
+                )}
+                aria-hidden="true"
+              />
+              {showLabels && (
+                <span className="min-w-0 flex-1 break-words leading-snug lg:truncate">
+                  {item.title}
+                </span>
+              )}
+              {showLabels && item.badge && (
+                <span
+                  className={cn(
+                    'ml-auto shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                    item.badgeVariant === 'warning'
+                      ? 'border-amber-400/30 bg-amber-500/20 text-amber-200'
+                      : 'border-emerald-400/30 bg-emerald-500/20 text-emerald-200'
+                  )}
+                >
+                  {item.badge}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Sidebar Footer */}
+      <div className="relative z-10 shrink-0 border-t border-white/10 bg-slate-950/45 p-3 backdrop-blur-sm">
+        {showLabels ? (
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate text-[11px] font-semibold text-white">
                   {activeRole}
                 </span>
-                <span className="text-[10px] text-slate-400 truncate">Lincoln District</span>
+                <span className="truncate text-[10px] text-slate-400">
+                  Lincoln District
+                </span>
               </div>
             </div>
 
             <button
+              type="button"
               onClick={() => setIsCollapsed(!isCollapsed)}
-              className="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white lg:flex"
               aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         ) : (
           <button
+            type="button"
             onClick={() => setIsCollapsed(false)}
-            className="hidden lg:flex w-full items-center justify-center py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="hidden w-full items-center justify-center rounded-lg py-2 text-slate-400 transition hover:bg-white/10 hover:text-white lg:flex"
             aria-label="Expand sidebar"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -170,7 +216,7 @@ export function Sidebar({
     <>
       <aside
         className={cn(
-          'hidden lg:flex flex-col fixed inset-y-0 left-0 z-30 transition-all duration-200 border-r border-slate-800 shadow-md',
+          'fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-white/10 shadow-xl transition-all duration-200 lg:flex',
           isCollapsed ? 'w-16' : 'w-64'
         )}
       >
@@ -179,7 +225,7 @@ export function Sidebar({
 
       {isMobileOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-in fade-in"
+          className="fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-sm transition-opacity lg:hidden"
           onClick={() => setIsMobileOpen(false)}
           aria-hidden="true"
         />
@@ -187,7 +233,7 @@ export function Sidebar({
 
       <aside
         className={cn(
-          'lg:hidden fixed inset-y-0 left-0 z-50 w-72 bg-slate-900 shadow-2xl transition-transform duration-200 transform',
+          'fixed inset-y-0 left-0 z-50 w-[min(85vw,18rem)] shadow-2xl transition-transform duration-200 lg:hidden',
           isMobileOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
