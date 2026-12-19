@@ -10,16 +10,13 @@ import {
   Edit,
   ChevronLeft,
   ChevronRight,
-  Search,
   Calculator,
   ShieldCheck,
   CheckCircle2,
   ArrowDownCircle,
   ArrowUpCircle,
   MinusCircle,
-  AlertCircle,
   Utensils,
-  BookOpen,
   Activity,
 } from 'lucide-react';
 import {
@@ -135,8 +132,8 @@ function extractFieldErrors(details: unknown): Record<string, string> {
 function ComplianceBadge({ compliance }: { compliance?: NutrientCompliance }) {
   if (!compliance || compliance.status === 'no_limit') {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
-        <MinusCircle className="w-3.5 h-3.5 text-slate-400" />
+      <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-slate-600">
+        <MinusCircle className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
         <span>NO LIMIT</span>
       </span>
     );
@@ -144,8 +141,8 @@ function ComplianceBadge({ compliance }: { compliance?: NutrientCompliance }) {
 
   if (compliance.status === 'met') {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-emerald-700">
+        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
         <span>MET</span>
       </span>
     );
@@ -153,8 +150,8 @@ function ComplianceBadge({ compliance }: { compliance?: NutrientCompliance }) {
 
   if (compliance.status === 'below_minimum') {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-        <ArrowDownCircle className="w-3.5 h-3.5 text-amber-600" />
+      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-amber-800">
+        <ArrowDownCircle className="h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
         <span>BELOW MIN</span>
       </span>
     );
@@ -162,8 +159,8 @@ function ComplianceBadge({ compliance }: { compliance?: NutrientCompliance }) {
 
   if (compliance.status === 'above_maximum') {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200">
-        <ArrowUpCircle className="w-3.5 h-3.5 text-rose-600" />
+      <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-rose-800">
+        <ArrowUpCircle className="h-3.5 w-3.5 shrink-0 text-rose-600" aria-hidden="true" />
         <span>ABOVE MAX</span>
       </span>
     );
@@ -267,7 +264,6 @@ export default function NutritionPage() {
   const isGuidelinesEmpty = guidelines.length === 0 && !guidelinesLoading;
 
   // ─── Evaluate State ──────────────────────────────────────────────────────────
-  // Fetch lists for evaluator selectors
   const { data: allFoodItemsData } = useFoodItems({ limit: 100 });
   const allFoodItems: FoodItem[] = Array.isArray(allFoodItemsData?.data)
     ? (allFoodItemsData.data as unknown as FoodItem[])
@@ -606,211 +602,254 @@ export default function NutritionPage() {
     const { totals, compliance } = evalResult;
     return [
       {
-        name: 'Protein (g)',
+        name: 'Protein',
         Actual: totals.protein,
         'Min Target': compliance.protein?.min ?? 0,
         'Max Target': compliance.protein?.max ?? 0,
       },
       {
-        name: 'Carbs (g)',
+        name: 'Carbohydrates',
         Actual: totals.carbohydrates,
         'Min Target': compliance.carbohydrates?.min ?? 0,
         'Max Target': compliance.carbohydrates?.max ?? 0,
       },
       {
-        name: 'Fats (g)',
+        name: 'Fats',
         Actual: totals.fats,
         'Min Target': compliance.fats?.min ?? 0,
         'Max Target': compliance.fats?.max ?? 0,
       },
-      {
-        name: 'Fibre (g)',
-        Actual: totals.fibre,
-        'Min Target': compliance.fibre?.min ?? 0,
-        'Max Target': compliance.fibre?.max ?? 0,
-      },
     ];
   }, [evalResult]);
 
-  return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Nutrition Management & Compliance
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Nutritional analysis, guideline compliance checker, and macro breakdowns.
-          </p>
-        </div>
+  const TABS = [
+    { id: 'food-items' as const, label: 'Food Items Database', icon: Apple },
+    { id: 'guidelines' as const, label: 'Nutrition Guidelines', icon: ShieldCheck },
+    { id: 'evaluate' as const, label: 'Meal Evaluator', icon: Calculator },
+  ];
 
-        <div className="flex items-center gap-2">
-          {activeTab === 'food-items' && hasPermission('manage_nutrition') && (
-            <Button leftIcon={<Plus className="w-4 h-4" />} onClick={openCreateFoodItem}>
-              Add Food Item
-            </Button>
-          )}
-          {activeTab === 'guidelines' && hasPermission('configure_guidelines') && (
-            <Button leftIcon={<Plus className="w-4 h-4" />} onClick={openCreateGuideline}>
-              Add Guideline
-            </Button>
-          )}
+  return (
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
+      {/* Unified Dark Emerald-Slate Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
+            backgroundSize: '26px 26px',
+          }}
+        />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+              <Utensils className="h-3 w-3 shrink-0" aria-hidden="true" />
+              Nutrition &amp; Compliance
+            </span>
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+              Nutrition Management
+            </h1>
+            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+              Manage food item macros, configure jurisdiction guidelines, and evaluate school meals against targets.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {activeTab === 'food-items' && hasPermission('manage_nutrition') && (
+              <Button
+                type="button"
+                onClick={openCreateFoodItem}
+                leftIcon={<Plus className="h-4 w-4" />}
+                className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+              >
+                Add Food Item
+              </Button>
+            )}
+            {activeTab === 'guidelines' && hasPermission('configure_guidelines') && (
+              <Button
+                type="button"
+                onClick={openCreateGuideline}
+                leftIcon={<Plus className="h-4 w-4" />}
+                className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+              >
+                Add Guideline
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* View Navigation Tabs */}
-      <div className="flex border-b border-slate-200">
-        <button
-          type="button"
-          onClick={() => setActiveTab('food-items')}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
-            activeTab === 'food-items'
-              ? 'border-emerald-600 text-emerald-700'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <Apple className="w-4 h-4" />
-          <span>Food Item Database</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('guidelines')}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
-            activeTab === 'guidelines'
-              ? 'border-emerald-600 text-emerald-700'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <ShieldCheck className="w-4 h-4" />
-          <span>Nutrition Guidelines</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('evaluate')}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
-            activeTab === 'evaluate'
-              ? 'border-emerald-600 text-emerald-700'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <Calculator className="w-4 h-4" />
-          <span>Meal Evaluator</span>
-        </button>
+      {/* Navigation Pill Tabs */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-2 shadow-sm backdrop-blur-md">
+        <div role="tablist" aria-label="Nutrition Sections" className="flex flex-wrap gap-2">
+          {TABS.map(({ id, label, icon: Icon }) => {
+            const isSelected = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveTab(id)}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                  isSelected
+                    ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md shadow-emerald-700/20'
+                    : 'bg-slate-100/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* ──────────────────────────────────────────────────────────────────────────
-          TAB 1: FOOD ITEM DATABASE
+          TAB 1: FOOD ITEMS DATABASE
       ────────────────────────────────────────────────────────────────────────── */}
       {activeTab === 'food-items' && (
-        <div className="space-y-4">
-          <FilterPanel
-            searchQuery={foodSearch}
-            onSearchChange={(val) => {
-              setFoodSearch(val);
-              setFoodPage(1);
-            }}
-            searchPlaceholder="Search food items by name..."
-            onResetFilters={() => {
-              setFoodSearch('');
-              setFoodPage(1);
-            }}
-          />
+        <div className="min-w-0 space-y-4">
+          <div className="min-w-0">
+            <FilterPanel
+              searchQuery={foodSearch}
+              onSearchChange={(val) => {
+                setFoodSearch(val);
+                setFoodPage(1);
+              }}
+              searchPlaceholder="Search food items by name..."
+              onResetFilters={() => {
+                setFoodSearch('');
+                setFoodPage(1);
+              }}
+            />
+          </div>
 
-          <Card>
+          <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <Apple className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                <span>Food Items Database</span>
+              </div>
+              {!foodItemsLoading && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-0.5 text-xs font-medium whitespace-nowrap text-emerald-900">
+                  <strong className="text-emerald-950">{foodMeta?.total ?? foodItems.length}</strong>{' '}
+                  item{(foodMeta?.total ?? foodItems.length) === 1 ? '' : 's'}
+                </span>
+              )}
+            </div>
+
             <CardContent className="p-0">
               {foodItemsLoading ? (
                 <div className="p-6">
-                  <TableSkeleton rows={6} columns={8} />
+                  <TableSkeleton rows={5} columns={8} />
                 </div>
               ) : isFoodEmpty ? (
                 <EmptyState
                   icon={Apple}
                   title="No food items found"
-                  description="No food items match the search query. Add a food item to start building your nutritional database."
+                  description="Your nutritional database is currently empty. Add food items with serving macros to evaluate meals."
                   actionLabel={hasPermission('manage_nutrition') ? 'Add Food Item' : undefined}
                   onAction={hasPermission('manage_nutrition') ? openCreateFoodItem : undefined}
                 />
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm divide-y divide-slate-100">
-                    <thead className="bg-slate-50">
-                      <tr>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                          Food Item Name
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                          Serving
-                        </th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
-                          Calories
-                        </th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
-                          Protein
-                        </th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
-                          Carbs
-                        </th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
-                          Fats
-                        </th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
-                          Fibre
-                        </th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 text-slate-800">
-                      {foodItems.map((item) => (
-                        <tr key={item._id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-4 py-3 font-medium text-slate-900">{item.name}</td>
-                          <td className="px-4 py-3 text-slate-600">
-                            {item.servingSize} {item.servingUnit}
-                          </td>
-                          <td className="px-4 py-3 text-right font-mono font-medium">{item.calories} kcal</td>
-                          <td className="px-4 py-3 text-right font-mono">{item.protein} g</td>
-                          <td className="px-4 py-3 text-right font-mono">{item.carbohydrates} g</td>
-                          <td className="px-4 py-3 text-right font-mono">{item.fats} g</td>
-                          <td className="px-4 py-3 text-right font-mono">{item.fibre} g</td>
-                          <td className="px-4 py-3 text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              {hasPermission('manage_nutrition') && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => openEditFoodItem(item._id)}
-                                  aria-label={`Edit ${item.name}`}
-                                >
-                                  <Edit className="w-3.5 h-3.5" />
-                                </Button>
-                              )}
-                              {hasPermission('manage_nutrition') && (
-                                <Button
-                                  variant="destructive"
-                                  size="sm"
-                                  onClick={() => setFoodDeleteTarget(item)}
-                                  aria-label={`Delete ${item.name}`}
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </Button>
-                              )}
-                            </div>
-                          </td>
+                <>
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
+                      <thead className="bg-slate-50/90">
+                        <tr>
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Food Item
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Serving
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Calories
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Protein
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Carbs
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Fats
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Fibre
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Actions
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 text-slate-800">
+                        {foodItems.map((item) => (
+                          <tr key={item._id} className="transition-colors hover:bg-emerald-50/40">
+                            <td className="px-4 py-3 font-semibold text-slate-900">
+                              <div className="break-words">{item.name}</div>
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                              {item.servingSize} {item.servingUnit}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-medium text-emerald-800">
+                              {item.calories} kcal
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-700">
+                              {item.protein} g
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-700">
+                              {item.carbohydrates} g
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-700">
+                              {item.fats} g
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-700">
+                              {item.fibre} g
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-right">
+                              <div className="flex items-center justify-end gap-2">
+                                {hasPermission('manage_nutrition') && (
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => openEditFoodItem(item._id)}
+                                    aria-label={`Edit ${item.name}`}
+                                  >
+                                    <Edit className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </Button>
+                                )}
+                                {hasPermission('manage_nutrition') && (
+                                  <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="sm"
+                                    onClick={() => setFoodDeleteTarget(item)}
+                                    aria-label={`Delete ${item.name}`}
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </Button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
 
                   {foodMeta && (
-                    <div className="border-t border-slate-100 px-4 py-3 bg-slate-50/50 flex items-center justify-between text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 text-xs text-slate-600">
                       <div>
                         Showing{' '}
                         <span className="font-semibold text-slate-900">
-                          {Math.min((foodPage - 1) * foodLimit + 1, foodMeta.total)}
+                          {foodMeta.total === 0 ? 0 : Math.min((foodPage - 1) * foodLimit + 1, foodMeta.total)}
                         </span>{' '}
                         to{' '}
                         <span className="font-semibold text-slate-900">
@@ -818,32 +857,34 @@ export default function NutritionPage() {
                         </span>{' '}
                         of <span className="font-semibold text-slate-900">{foodMeta.total}</span> food items
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <Button
+                          type="button"
                           variant="outline"
                           size="icon-sm"
                           onClick={() => setFoodPage((p) => Math.max(p - 1, 1))}
                           disabled={foodPage === 1}
                           aria-label="Previous page"
                         >
-                          <ChevronLeft className="w-3.5 h-3.5" />
+                          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                         </Button>
-                        <span className="px-2 font-medium">
-                          Page {foodPage} of {foodMeta.totalPages}
+                        <span className="whitespace-nowrap px-2 font-medium text-slate-700">
+                          Page {foodPage} of {foodMeta.totalPages || 1}
                         </span>
                         <Button
+                          type="button"
                           variant="outline"
                           size="icon-sm"
                           onClick={() => setFoodPage((p) => Math.min(p + 1, foodMeta.totalPages))}
                           disabled={foodPage >= foodMeta.totalPages}
                           aria-label="Next page"
                         >
-                          <ChevronRight className="w-3.5 h-3.5" />
+                          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Button>
                       </div>
                     </div>
                   )}
-                </div>
+                </>
               )}
             </CardContent>
           </Card>
@@ -854,21 +895,36 @@ export default function NutritionPage() {
           TAB 2: NUTRITION GUIDELINES
       ────────────────────────────────────────────────────────────────────────── */}
       {activeTab === 'guidelines' && (
-        <div className="space-y-4">
-          <FilterPanel
-            searchQuery={guidelineSearch}
-            onSearchChange={(val) => {
-              setGuidelineSearch(val);
-              setGuidelinePage(1);
-            }}
-            searchPlaceholder="Search guidelines by name..."
-            onResetFilters={() => {
-              setGuidelineSearch('');
-              setGuidelinePage(1);
-            }}
-          />
+        <div className="min-w-0 space-y-4">
+          <div className="min-w-0">
+            <FilterPanel
+              searchQuery={guidelineSearch}
+              onSearchChange={(val) => {
+                setGuidelineSearch(val);
+                setGuidelinePage(1);
+              }}
+              searchPlaceholder="Search guidelines by name..."
+              onResetFilters={() => {
+                setGuidelineSearch('');
+                setGuidelinePage(1);
+              }}
+            />
+          </div>
 
-          <Card>
+          <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                <span>Nutrition Guidelines</span>
+              </div>
+              {!guidelinesLoading && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-0.5 text-xs font-medium whitespace-nowrap text-emerald-900">
+                  <strong className="text-emerald-950">{guidelinesMeta?.total ?? guidelines.length}</strong>{' '}
+                  guideline{(guidelinesMeta?.total ?? guidelines.length) === 1 ? '' : 's'}
+                </span>
+              )}
+            </div>
+
             <CardContent className="p-0">
               {guidelinesLoading ? (
                 <div className="p-6">
@@ -883,105 +939,115 @@ export default function NutritionPage() {
                   onAction={hasPermission('configure_guidelines') ? openCreateGuideline : undefined}
                 />
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm divide-y divide-slate-100">
-                    <thead className="bg-slate-50">
-                      <tr>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                          Guideline Name
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                          Jurisdiction
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                          Grade Group
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                          Meal Type
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                          Nutrient Target Limits
-                        </th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 text-slate-800">
-                      {guidelines.map((g) => (
-                        <tr key={g._id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-4 py-3 font-medium text-slate-900">{g.name}</td>
-                          <td className="px-4 py-3 text-slate-600">{g.jurisdiction}</td>
-                          <td className="px-4 py-3 text-slate-600">{g.gradeGroup}</td>
-                          <td className="px-4 py-3">
-                            <span className="px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700">
-                              {g.mealType}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-xs text-slate-600">
-                            <div className="flex flex-wrap gap-1.5 max-w-md">
-                              {g.limits?.calories && (g.limits.calories.min != null || g.limits.calories.max != null) && (
-                                <span className="bg-slate-100 px-1.5 py-0.5 rounded font-mono">
-                                  Cal: {g.limits.calories.min ?? '0'}–{g.limits.calories.max ?? '∞'}
-                                </span>
-                              )}
-                              {g.limits?.protein && (g.limits.protein.min != null || g.limits.protein.max != null) && (
-                                <span className="bg-slate-100 px-1.5 py-0.5 rounded font-mono">
-                                  Prot: {g.limits.protein.min ?? '0'}–{g.limits.protein.max ?? '∞'}g
-                                </span>
-                              )}
-                              {g.limits?.carbohydrates && (g.limits.carbohydrates.min != null || g.limits.carbohydrates.max != null) && (
-                                <span className="bg-slate-100 px-1.5 py-0.5 rounded font-mono">
-                                  Carb: {g.limits.carbohydrates.min ?? '0'}–{g.limits.carbohydrates.max ?? '∞'}g
-                                </span>
-                              )}
-                              {g.limits?.fats && (g.limits.fats.min != null || g.limits.fats.max != null) && (
-                                <span className="bg-slate-100 px-1.5 py-0.5 rounded font-mono">
-                                  Fat: {g.limits.fats.min ?? '0'}–{g.limits.fats.max ?? '∞'}g
-                                </span>
-                              )}
-                              {g.limits?.fibre && (g.limits.fibre.min != null || g.limits.fibre.max != null) && (
-                                <span className="bg-slate-100 px-1.5 py-0.5 rounded font-mono">
-                                  Fibre: {g.limits.fibre.min ?? '0'}–{g.limits.fibre.max ?? '∞'}g
-                                </span>
-                              )}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              {hasPermission('configure_guidelines') && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => openEditGuideline(g._id)}
-                                  aria-label={`Edit ${g.name}`}
-                                >
-                                  <Edit className="w-3.5 h-3.5" />
-                                </Button>
-                              )}
-                              {hasPermission('configure_guidelines') && (
-                                <Button
-                                  variant="destructive"
-                                  size="sm"
-                                  onClick={() => setGuidelineDeleteTarget(g)}
-                                  aria-label={`Delete ${g.name}`}
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </Button>
-                              )}
-                            </div>
-                          </td>
+                <>
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
+                      <thead className="bg-slate-50/90">
+                        <tr>
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Guideline Name
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Jurisdiction
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Grade Group
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Meal Type
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Nutrient Target Limits
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Actions
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 text-slate-800">
+                        {guidelines.map((g) => (
+                          <tr key={g._id} className="transition-colors hover:bg-emerald-50/40">
+                            <td className="px-4 py-3 font-semibold text-slate-900">
+                              <div className="break-words">{g.name}</div>
+                            </td>
+                            <td className="px-4 py-3 text-slate-600">
+                              <div className="break-words">{g.jurisdiction}</div>
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                              {g.gradeGroup}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3">
+                              <span className="inline-flex rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-emerald-800">
+                                {g.mealType}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 text-xs text-slate-600">
+                              <div className="flex max-w-md flex-wrap gap-1.5">
+                                {g.limits?.calories && (g.limits.calories.min != null || g.limits.calories.max != null) && (
+                                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono whitespace-nowrap">
+                                    Cal: {g.limits.calories.min ?? '0'}–{g.limits.calories.max ?? '∞'}
+                                  </span>
+                                )}
+                                {g.limits?.protein && (g.limits.protein.min != null || g.limits.protein.max != null) && (
+                                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono whitespace-nowrap">
+                                    Prot: {g.limits.protein.min ?? '0'}–{g.limits.protein.max ?? '∞'}g
+                                  </span>
+                                )}
+                                {g.limits?.carbohydrates && (g.limits.carbohydrates.min != null || g.limits.carbohydrates.max != null) && (
+                                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono whitespace-nowrap">
+                                    Carb: {g.limits.carbohydrates.min ?? '0'}–{g.limits.carbohydrates.max ?? '∞'}g
+                                  </span>
+                                )}
+                                {g.limits?.fats && (g.limits.fats.min != null || g.limits.fats.max != null) && (
+                                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono whitespace-nowrap">
+                                    Fat: {g.limits.fats.min ?? '0'}–{g.limits.fats.max ?? '∞'}g
+                                  </span>
+                                )}
+                                {g.limits?.fibre && (g.limits.fibre.min != null || g.limits.fibre.max != null) && (
+                                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono whitespace-nowrap">
+                                    Fibre: {g.limits.fibre.min ?? '0'}–{g.limits.fibre.max ?? '∞'}g
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-right">
+                              <div className="flex items-center justify-end gap-2">
+                                {hasPermission('configure_guidelines') && (
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => openEditGuideline(g._id)}
+                                    aria-label={`Edit ${g.name}`}
+                                  >
+                                    <Edit className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </Button>
+                                )}
+                                {hasPermission('configure_guidelines') && (
+                                  <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="sm"
+                                    onClick={() => setGuidelineDeleteTarget(g)}
+                                    aria-label={`Delete ${g.name}`}
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </Button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
 
                   {guidelinesMeta && (
-                    <div className="border-t border-slate-100 px-4 py-3 bg-slate-50/50 flex items-center justify-between text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 text-xs text-slate-600">
                       <div>
                         Showing{' '}
                         <span className="font-semibold text-slate-900">
-                          {Math.min((guidelinePage - 1) * guidelineLimit + 1, guidelinesMeta.total)}
+                          {guidelinesMeta.total === 0 ? 0 : Math.min((guidelinePage - 1) * guidelineLimit + 1, guidelinesMeta.total)}
                         </span>{' '}
                         to{' '}
                         <span className="font-semibold text-slate-900">
@@ -989,32 +1055,34 @@ export default function NutritionPage() {
                         </span>{' '}
                         of <span className="font-semibold text-slate-900">{guidelinesMeta.total}</span> guidelines
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <Button
+                          type="button"
                           variant="outline"
                           size="icon-sm"
                           onClick={() => setGuidelinePage((p) => Math.max(p - 1, 1))}
                           disabled={guidelinePage === 1}
                           aria-label="Previous page"
                         >
-                          <ChevronLeft className="w-3.5 h-3.5" />
+                          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                         </Button>
-                        <span className="px-2 font-medium">
-                          Page {guidelinePage} of {guidelinesMeta.totalPages}
+                        <span className="whitespace-nowrap px-2 font-medium text-slate-700">
+                          Page {guidelinePage} of {guidelinesMeta.totalPages || 1}
                         </span>
                         <Button
+                          type="button"
                           variant="outline"
                           size="icon-sm"
                           onClick={() => setGuidelinePage((p) => Math.min(p + 1, guidelinesMeta.totalPages))}
                           disabled={guidelinePage >= guidelinesMeta.totalPages}
                           aria-label="Next page"
                         >
-                          <ChevronRight className="w-3.5 h-3.5" />
+                          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Button>
                       </div>
                     </div>
                   )}
-                </div>
+                </>
               )}
             </CardContent>
           </Card>
@@ -1025,22 +1093,22 @@ export default function NutritionPage() {
           TAB 3: MEAL EVALUATOR & COMPLIANCE
       ────────────────────────────────────────────────────────────────────────── */}
       {activeTab === 'evaluate' && (
-        <div className="space-y-6">
-          <Card>
+        <div className="min-w-0 space-y-6">
+          <Card className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
             <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Calculator className="w-5 h-5 text-emerald-600" />
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Calculator className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
                 <span>Meal Evaluation Setup</span>
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="break-words">
                 Select a nutrition guideline and build a meal with food items and servings to check compliance against targets.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
               {/* Guideline Selector */}
-              <div className="space-y-1.5 max-w-md">
+              <div className="max-w-md space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-700">
-                  Target Nutrition Guideline <span className="text-rose-500 ml-0.5">*</span>
+                  Target Nutrition Guideline <span className="ml-0.5 text-rose-500">*</span>
                 </label>
                 <Select
                   value={evalGuidelineId}
@@ -1054,7 +1122,7 @@ export default function NutritionPage() {
                   ))}
                 </Select>
                 {allGuidelines.length === 0 && (
-                  <p className="text-xs text-amber-600">
+                  <p className="text-xs text-amber-700">
                     No guidelines found. Please add a guideline first in the Guidelines tab.
                   </p>
                 )}
@@ -1063,7 +1131,7 @@ export default function NutritionPage() {
               {/* Food Items & Servings List */}
               <div className="space-y-3">
                 <label className="block text-xs font-semibold text-slate-700">
-                  Meal Food Items & Servings <span className="text-rose-500 ml-0.5">*</span>
+                  Meal Food Items &amp; Servings <span className="ml-0.5 text-rose-500">*</span>
                 </label>
 
                 <div className="space-y-2.5">
@@ -1072,9 +1140,9 @@ export default function NutritionPage() {
                     return (
                       <div
                         key={index}
-                        className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-lg"
+                        className="flex min-w-0 flex-col items-stretch gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:flex-row sm:flex-wrap sm:items-center"
                       >
-                        <div className="flex-1">
+                        <div className="min-w-0 flex-1">
                           <Select
                             value={mealItem.foodItemId}
                             onChange={(e) => updateMealItemRow(index, 'foodItemId', e.target.value)}
@@ -1088,7 +1156,7 @@ export default function NutritionPage() {
                           </Select>
                         </div>
 
-                        <div className="flex items-center gap-2 sm:w-56">
+                        <div className="flex min-w-0 items-center gap-2 sm:w-56">
                           <Input
                             type="number"
                             min="0.1"
@@ -1097,7 +1165,7 @@ export default function NutritionPage() {
                             onChange={(e) => updateMealItemRow(index, 'servings', parseFloat(e.target.value) || 0)}
                             placeholder="Servings"
                           />
-                          <span className="text-xs text-slate-500 whitespace-nowrap">
+                          <span className="whitespace-nowrap text-xs text-slate-500">
                             {selectedItemInfo ? `servings (${selectedItemInfo.servingUnit})` : 'servings'}
                           </span>
                         </div>
@@ -1109,9 +1177,9 @@ export default function NutritionPage() {
                             size="icon-sm"
                             onClick={() => removeMealItemRow(index)}
                             aria-label="Remove item"
-                            className="text-slate-400 hover:text-rose-600"
+                            className="shrink-0 self-end text-slate-400 hover:text-rose-600 sm:self-auto"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </Button>
                         )}
                       </div>
@@ -1119,12 +1187,12 @@ export default function NutritionPage() {
                   })}
                 </div>
 
-                <div className="flex items-center justify-between pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    leftIcon={<Plus className="w-3.5 h-3.5" />}
+                    leftIcon={<Plus className="h-3.5 w-3.5" />}
                     onClick={addMealItemRow}
                   >
                     Add Food Item
@@ -1135,7 +1203,7 @@ export default function NutritionPage() {
                     onClick={handleRunEvaluation}
                     isLoading={evaluateMutation.isPending}
                     loadingText="Evaluating…"
-                    leftIcon={<Calculator className="w-4 h-4" />}
+                    leftIcon={<Calculator className="h-4 w-4" />}
                   >
                     Evaluate Meal
                   </Button>
@@ -1146,15 +1214,15 @@ export default function NutritionPage() {
 
           {/* Evaluation Results Section */}
           {evalResult && (
-            <div className="space-y-6 animate-in fade-in duration-300">
+            <div className="min-w-0 space-y-6 animate-in fade-in duration-300">
               {/* Guideline Banner */}
-              <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h3 className="text-sm font-bold text-emerald-950 flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-emerald-700" />
-                    <span>Evaluated against: {evalResult.guideline.name}</span>
+              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/90 to-teal-50/60 p-4 sm:flex-row sm:items-center">
+                <div className="min-w-0">
+                  <h3 className="flex items-center gap-2 text-sm font-bold text-emerald-950">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                    <span className="break-words">Evaluated against: {evalResult.guideline.name}</span>
                   </h3>
-                  <p className="text-xs text-emerald-800 mt-0.5">
+                  <p className="mt-0.5 break-words text-xs text-emerald-800">
                     Jurisdiction: <span className="font-semibold">{evalResult.guideline.jurisdiction}</span> • Grade Group:{' '}
                     <span className="font-semibold">{evalResult.guideline.gradeGroup}</span> • Meal Type:{' '}
                     <span className="font-semibold">{evalResult.guideline.mealType}</span>
@@ -1163,110 +1231,120 @@ export default function NutritionPage() {
               </div>
 
               {/* Compliance Breakdown Table */}
-              <Card>
+              <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-emerald-600" />
-                    <span>Nutrient Compliance & Targets</span>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <Activity className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                    <span>Nutrient Compliance &amp; Targets</span>
                   </CardTitle>
-                  <CardDescription>
+                  <CardDescription className="break-words">
                     Per-serving and total meal nutrients compared against the guideline minimum and maximum constraints.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="p-0">
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm divide-y divide-slate-100">
-                      <thead className="bg-slate-50">
+                    <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
+                      <thead className="bg-slate-50/90">
                         <tr>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                             Nutrient
                           </th>
-                          <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
                             Total in Meal
                           </th>
-                          <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
                             Per Serving (Avg)
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                             Guideline Target
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                             Compliance Status
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                             Explanation
                           </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 text-slate-800">
                         {/* Calories */}
-                        <tr className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-4 py-3 font-semibold text-slate-900">Calories</td>
-                          <td className="px-4 py-3 text-right font-mono font-medium">{evalResult.totals.calories} kcal</td>
-                          <td className="px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.calories} kcal</td>
-                          <td className="px-4 py-3 font-mono text-xs">
+                        <tr className="transition-colors hover:bg-emerald-50/40">
+                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900">Calories</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-medium">{evalResult.totals.calories} kcal</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.calories} kcal</td>
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
                             {evalResult.compliance.calories?.min ?? '0'} – {evalResult.compliance.calories?.max ?? '∞'} kcal
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="whitespace-nowrap px-4 py-3">
                             <ComplianceBadge compliance={evalResult.compliance.calories} />
                           </td>
-                          <td className="px-4 py-3 text-xs text-slate-600">{evalResult.compliance.calories?.message}</td>
+                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-slate-600">
+                            {evalResult.compliance.calories?.message}
+                          </td>
                         </tr>
 
                         {/* Protein */}
-                        <tr className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-4 py-3 font-semibold text-slate-900">Protein</td>
-                          <td className="px-4 py-3 text-right font-mono font-medium">{evalResult.totals.protein} g</td>
-                          <td className="px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.protein} g</td>
-                          <td className="px-4 py-3 font-mono text-xs">
+                        <tr className="transition-colors hover:bg-emerald-50/40">
+                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900">Protein</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-medium">{evalResult.totals.protein} g</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.protein} g</td>
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
                             {evalResult.compliance.protein?.min ?? '0'} – {evalResult.compliance.protein?.max ?? '∞'} g
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="whitespace-nowrap px-4 py-3">
                             <ComplianceBadge compliance={evalResult.compliance.protein} />
                           </td>
-                          <td className="px-4 py-3 text-xs text-slate-600">{evalResult.compliance.protein?.message}</td>
+                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-slate-600">
+                            {evalResult.compliance.protein?.message}
+                          </td>
                         </tr>
 
                         {/* Carbohydrates */}
-                        <tr className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-4 py-3 font-semibold text-slate-900">Carbohydrates</td>
-                          <td className="px-4 py-3 text-right font-mono font-medium">{evalResult.totals.carbohydrates} g</td>
-                          <td className="px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.carbohydrates} g</td>
-                          <td className="px-4 py-3 font-mono text-xs">
+                        <tr className="transition-colors hover:bg-emerald-50/40">
+                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900">Carbohydrates</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-medium">{evalResult.totals.carbohydrates} g</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.carbohydrates} g</td>
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
                             {evalResult.compliance.carbohydrates?.min ?? '0'} – {evalResult.compliance.carbohydrates?.max ?? '∞'} g
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="whitespace-nowrap px-4 py-3">
                             <ComplianceBadge compliance={evalResult.compliance.carbohydrates} />
                           </td>
-                          <td className="px-4 py-3 text-xs text-slate-600">{evalResult.compliance.carbohydrates?.message}</td>
+                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-slate-600">
+                            {evalResult.compliance.carbohydrates?.message}
+                          </td>
                         </tr>
 
                         {/* Fats */}
-                        <tr className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-4 py-3 font-semibold text-slate-900">Fats</td>
-                          <td className="px-4 py-3 text-right font-mono font-medium">{evalResult.totals.fats} g</td>
-                          <td className="px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.fats} g</td>
-                          <td className="px-4 py-3 font-mono text-xs">
+                        <tr className="transition-colors hover:bg-emerald-50/40">
+                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900">Fats</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-medium">{evalResult.totals.fats} g</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.fats} g</td>
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
                             {evalResult.compliance.fats?.min ?? '0'} – {evalResult.compliance.fats?.max ?? '∞'} g
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="whitespace-nowrap px-4 py-3">
                             <ComplianceBadge compliance={evalResult.compliance.fats} />
                           </td>
-                          <td className="px-4 py-3 text-xs text-slate-600">{evalResult.compliance.fats?.message}</td>
+                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-slate-600">
+                            {evalResult.compliance.fats?.message}
+                          </td>
                         </tr>
 
                         {/* Fibre */}
-                        <tr className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-4 py-3 font-semibold text-slate-900">Fibre</td>
-                          <td className="px-4 py-3 text-right font-mono font-medium">{evalResult.totals.fibre} g</td>
-                          <td className="px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.fibre} g</td>
-                          <td className="px-4 py-3 font-mono text-xs">
+                        <tr className="transition-colors hover:bg-emerald-50/40">
+                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900">Fibre</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-medium">{evalResult.totals.fibre} g</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.fibre} g</td>
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
                             {evalResult.compliance.fibre?.min ?? '0'} – {evalResult.compliance.fibre?.max ?? '∞'} g
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="whitespace-nowrap px-4 py-3">
                             <ComplianceBadge compliance={evalResult.compliance.fibre} />
                           </td>
-                          <td className="px-4 py-3 text-xs text-slate-600">{evalResult.compliance.fibre?.message}</td>
+                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-slate-600">
+                            {evalResult.compliance.fibre?.message}
+                          </td>
                         </tr>
                       </tbody>
                     </table>
@@ -1274,55 +1352,59 @@ export default function NutritionPage() {
                 </CardContent>
               </Card>
 
-              {/* ─── Recharts Bar Charts for Calories, Protein, Carbohydrates & Fats ─── */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* ─── Recharts Bar Charts ─── */}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 {/* Calories Chart */}
-                <ChartCard
-                  title="Energy Analysis: Calories (kcal)"
-                  subtitle="Total meal energy compared against minimum and maximum targets"
-                >
-                  <div className="h-64 w-full pt-2">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={caloriesChartData} margin={{ top: 20, right: 30, left: 10, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                        <XAxis dataKey="name" stroke="#64748b" fontSize={12} tickLine={false} />
-                        <YAxis stroke="#64748b" fontSize={12} tickLine={false} unit=" kcal" />
-                        <Tooltip
-                          contentStyle={{ backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-                          formatter={(value) => [`${value} kcal`]}
-                        />
-                        <Legend wrapperStyle={{ paddingTop: '10px' }} />
-                        <Bar dataKey="Actual" fill="#059669" name="Actual Total" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="Min Target" fill="#3b82f6" name="Min Target" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="Max Target" fill="#f59e0b" name="Max Target" radius={[4, 4, 0, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </ChartCard>
+                <div className="min-w-0">
+                  <ChartCard
+                    title="Energy Analysis: Calories (kcal)"
+                    subtitle="Total meal energy compared against minimum and maximum targets"
+                  >
+                    <div className="h-64 w-full min-w-0 pt-2">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={caloriesChartData} margin={{ top: 20, right: 30, left: 10, bottom: 5 }}>
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                          <XAxis dataKey="name" stroke="#64748b" fontSize={12} tickLine={false} />
+                          <YAxis stroke="#64748b" fontSize={12} tickLine={false} unit=" kcal" />
+                          <Tooltip
+                            contentStyle={{ backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #cbd5e1' }}
+                            formatter={(value) => [`${value} kcal`]}
+                          />
+                          <Legend wrapperStyle={{ paddingTop: '10px' }} />
+                          <Bar dataKey="Actual" fill="#059669" name="Actual Total" radius={[6, 6, 0, 0]} />
+                          <Bar dataKey="Min Target" fill="#0d9488" name="Min Target" radius={[6, 6, 0, 0]} />
+                          <Bar dataKey="Max Target" fill="#f59e0b" name="Max Target" radius={[6, 6, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </ChartCard>
+                </div>
 
-                {/* Macronutrients Chart (Protein, Carbs, Fats) */}
-                <ChartCard
-                  title="Macronutrients Breakdown: Protein, Carbs & Fats (g)"
-                  subtitle="Total grams compared against minimum and maximum targets"
-                >
-                  <div className="h-64 w-full pt-2">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={macrosChartData} margin={{ top: 20, right: 30, left: 10, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                        <XAxis dataKey="name" stroke="#64748b" fontSize={12} tickLine={false} />
-                        <YAxis stroke="#64748b" fontSize={12} tickLine={false} unit=" g" />
-                        <Tooltip
-                          contentStyle={{ backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-                          formatter={(value) => [`${value} g`]}
-                        />
-                        <Legend wrapperStyle={{ paddingTop: '10px' }} />
-                        <Bar dataKey="Actual" fill="#059669" name="Actual Total" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="Min Target" fill="#3b82f6" name="Min Target" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="Max Target" fill="#f59e0b" name="Max Target" radius={[4, 4, 0, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </ChartCard>
+                {/* Macronutrients Chart */}
+                <div className="min-w-0">
+                  <ChartCard
+                    title="Macronutrients Breakdown: Protein, Carbs & Fats (g)"
+                    subtitle="Total grams compared against minimum and maximum targets"
+                  >
+                    <div className="h-64 w-full min-w-0 pt-2">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={macrosChartData} margin={{ top: 20, right: 30, left: 10, bottom: 5 }}>
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                          <XAxis dataKey="name" stroke="#64748b" fontSize={12} tickLine={false} />
+                          <YAxis stroke="#64748b" fontSize={12} tickLine={false} unit=" g" />
+                          <Tooltip
+                            contentStyle={{ backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #cbd5e1' }}
+                            formatter={(value) => [`${value} g`]}
+                          />
+                          <Legend wrapperStyle={{ paddingTop: '10px' }} />
+                          <Bar dataKey="Actual" fill="#059669" name="Actual Total" radius={[6, 6, 0, 0]} />
+                          <Bar dataKey="Min Target" fill="#0d9488" name="Min Target" radius={[6, 6, 0, 0]} />
+                          <Bar dataKey="Max Target" fill="#f59e0b" name="Max Target" radius={[6, 6, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </ChartCard>
+                </div>
               </div>
             </div>
           )}
@@ -1344,9 +1426,9 @@ export default function NutritionPage() {
         maxWidth="lg"
       >
         <form onSubmit={handleFoodSubmit(onFoodSubmit)} className="space-y-4">
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <label className="block text-xs font-semibold text-slate-700">
-              Food Item Name <span className="text-rose-500 ml-0.5">*</span>
+              Food Item Name <span className="ml-0.5 text-rose-500">*</span>
             </label>
             <Input
               {...foodRegister('name')}
@@ -1355,10 +1437,10 @@ export default function NutritionPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="min-w-0 space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Serving Size <span className="text-rose-500 ml-0.5">*</span>
+                Serving Size <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
                 type="number"
@@ -1369,9 +1451,9 @@ export default function NutritionPage() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Serving Unit <span className="text-rose-500 ml-0.5">*</span>
+                Serving Unit <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
                 {...foodRegister('servingUnit')}
@@ -1381,10 +1463,10 @@ export default function NutritionPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="min-w-0 space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Calories (kcal) <span className="text-rose-500 ml-0.5">*</span>
+                Calories (kcal) <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
                 type="number"
@@ -1395,9 +1477,9 @@ export default function NutritionPage() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Protein (g) <span className="text-rose-500 ml-0.5">*</span>
+                Protein (g) <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
                 type="number"
@@ -1408,9 +1490,9 @@ export default function NutritionPage() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Carbohydrates (g) <span className="text-rose-500 ml-0.5">*</span>
+                Carbohydrates (g) <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
                 type="number"
@@ -1422,10 +1504,10 @@ export default function NutritionPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="min-w-0 space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Fats (g) <span className="text-rose-500 ml-0.5">*</span>
+                Fats (g) <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
                 type="number"
@@ -1436,9 +1518,9 @@ export default function NutritionPage() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Fibre (g) <span className="text-rose-500 ml-0.5">*</span>
+                Fibre (g) <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
                 type="number"
@@ -1450,7 +1532,7 @@ export default function NutritionPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3">
             <Button type="button" variant="outline" onClick={closeFoodModal}>
               Cancel
             </Button>
@@ -1481,9 +1563,9 @@ export default function NutritionPage() {
         maxWidth="lg"
       >
         <form onSubmit={handleGuidelineSubmit(onGuidelineSubmit)} className="space-y-4">
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <label className="block text-xs font-semibold text-slate-700">
-              Guideline Name <span className="text-rose-500 ml-0.5">*</span>
+              Guideline Name <span className="ml-0.5 text-rose-500">*</span>
             </label>
             <Input
               {...guidelineRegister('name')}
@@ -1492,10 +1574,10 @@ export default function NutritionPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="min-w-0 space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Jurisdiction <span className="text-rose-500 ml-0.5">*</span>
+                Jurisdiction <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
                 {...guidelineRegister('jurisdiction')}
@@ -1504,9 +1586,9 @@ export default function NutritionPage() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Grade Group <span className="text-rose-500 ml-0.5">*</span>
+                Grade Group <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
                 {...guidelineRegister('gradeGroup')}
@@ -1515,9 +1597,9 @@ export default function NutritionPage() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Meal Type <span className="text-rose-500 ml-0.5">*</span>
+                Meal Type <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Select {...guidelineRegister('mealType')} error={guidelineErrors.mealType?.message}>
                 {MEAL_TYPE_OPTIONS.map((opt) => (
@@ -1529,17 +1611,17 @@ export default function NutritionPage() {
             </div>
           </div>
 
-          <div className="pt-2 border-t border-slate-100">
-            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">
+          <div className="border-t border-slate-100 pt-3">
+            <h4 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-900">
               Configurable Nutrient Limits (Min / Max)
             </h4>
-            <p className="text-xs text-slate-500 mb-3">
+            <p className="mb-3 break-words text-xs text-slate-500">
               Leave blank if no minimum or maximum limit applies. Limits are fully configurable and never hardcoded.
             </p>
 
-            <div className="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+            <div className="space-y-3 rounded-2xl border border-emerald-200/70 bg-emerald-50/40 p-4">
               {/* Calories */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 items-center gap-2">
+              <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-3">
                 <span className="text-xs font-semibold text-slate-700">Calories (kcal)</span>
                 <Input
                   type="number"
@@ -1556,7 +1638,7 @@ export default function NutritionPage() {
               </div>
 
               {/* Protein */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 items-center gap-2">
+              <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-3">
                 <span className="text-xs font-semibold text-slate-700">Protein (g)</span>
                 <Input
                   type="number"
@@ -1573,7 +1655,7 @@ export default function NutritionPage() {
               </div>
 
               {/* Carbohydrates */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 items-center gap-2">
+              <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-3">
                 <span className="text-xs font-semibold text-slate-700">Carbohydrates (g)</span>
                 <Input
                   type="number"
@@ -1590,7 +1672,7 @@ export default function NutritionPage() {
               </div>
 
               {/* Fats */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 items-center gap-2">
+              <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-3">
                 <span className="text-xs font-semibold text-slate-700">Fats (g)</span>
                 <Input
                   type="number"
@@ -1607,7 +1689,7 @@ export default function NutritionPage() {
               </div>
 
               {/* Fibre */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 items-center gap-2">
+              <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-3">
                 <span className="text-xs font-semibold text-slate-700">Fibre (g)</span>
                 <Input
                   type="number"
@@ -1625,7 +1707,7 @@ export default function NutritionPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3">
             <Button type="button" variant="outline" onClick={closeGuidelineModal}>
               Cancel
             </Button>

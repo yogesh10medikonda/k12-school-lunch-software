@@ -368,7 +368,7 @@ export default function MenusPage() {
       return 'bg-emerald-50 text-emerald-700 border-emerald-200';
     if (status === 'Completed')
       return 'bg-slate-100 text-slate-700 border-slate-200';
-    return 'bg-amber-50 text-amber-700 border-amber-200';
+    return 'bg-amber-50 text-amber-800 border-amber-200';
   };
 
   // Week days array (Mon-Sun)
@@ -436,97 +436,130 @@ export default function MenusPage() {
   const selectedDayNut = dailyNutrition[selectedDayKey] ?? ZERO_NUTRITION;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Menu Management & Nutrition Calendar
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
-            View weekly, monthly, and yearly meal plans with daily per-student nutrition totals.
-          </p>
-        </div>
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
+      {/* Unified Dark Emerald-Slate Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
+            backgroundSize: '26px 26px',
+          }}
+        />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+              <UtensilsCrossed className="h-3 w-3 shrink-0" aria-hidden="true" />
+              Meal Planning &amp; Nutrition
+            </span>
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+              Menu Management &amp; Nutrition Calendar
+            </h1>
+            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+              View weekly, monthly, and yearly meal plans with daily per-student nutrition totals.
+            </p>
+          </div>
 
-        {canManage && (
-          <Button leftIcon={<Plus className="w-4 h-4" />} onClick={() => openCreateModal()}>
-            Create Meal Plan
-          </Button>
-        )}
+          {canManage && (
+            <Button
+              type="button"
+              leftIcon={<Plus className="h-4 w-4" />}
+              onClick={() => openCreateModal()}
+              className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+            >
+              Create Meal Plan
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Calendar Controls Bar */}
-      <Card>
-        <CardContent className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+      <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-3.5 shadow-sm backdrop-blur-md">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           {/* View Switcher */}
-          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
-            {(['week', 'month', 'year'] as ViewMode[]).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setViewMode(mode)}
-                className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md capitalize transition ${
-                  viewMode === mode
-                    ? 'bg-emerald-700 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {mode}
-              </button>
-            ))}
+          <div
+            role="tablist"
+            aria-label="Calendar view mode"
+            className="inline-flex flex-wrap gap-1.5"
+          >
+            {(['week', 'month', 'year'] as ViewMode[]).map((mode) => {
+              const isActive = viewMode === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setViewMode(mode)}
+                  className={`rounded-xl px-4 py-2 text-xs font-semibold capitalize transition sm:text-sm ${
+                    isActive
+                      ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md shadow-emerald-700/20'
+                      : 'bg-slate-100/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                  }`}
+                >
+                  {mode}
+                </button>
+              );
+            })}
           </div>
 
           {/* Date Navigation */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handlePrev}
-              className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700"
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
               aria-label="Previous period"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
-            <div className="min-w-[190px] text-center font-semibold text-sm text-slate-900 flex items-center justify-center gap-1.5">
-              <CalendarIcon className="w-4 h-4 text-emerald-700" />
-              <span>{headerLabel}</span>
+            <div className="flex min-w-[175px] items-center justify-center gap-1.5 px-1 text-center text-sm font-bold text-slate-900">
+              <CalendarIcon className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+              <span className="break-words">{headerLabel}</span>
             </div>
             <button
               type="button"
               onClick={handleNext}
-              className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700"
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
               aria-label="Next period"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={handleToday}
-              className="ml-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700"
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
             >
               Today
             </button>
           </div>
 
           {/* Summary pill */}
-          <div className="text-xs text-slate-500">
-            Showing <span className="font-semibold text-slate-900">{menus.length}</span> meal plans
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-900">
+            Showing <span className="font-bold text-emerald-950">{menus.length}</span> meal plan
+            {menus.length === 1 ? '' : 's'}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Error banner */}
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
+        <div className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+          <span className="break-words">{error}</span>
         </div>
       )}
 
       {/* Loading state */}
       {loading ? (
-        <Card>
-          <CardContent className="p-12 flex flex-col items-center justify-center text-slate-500 gap-2">
-            <Loader2 className="w-6 h-6 animate-spin text-emerald-700" />
+        <Card className="rounded-3xl border-slate-200/90 shadow-sm">
+          <CardContent className="flex flex-col items-center justify-center gap-2 p-12 text-slate-500">
+            <Loader2 className="h-6 w-6 animate-spin text-emerald-700" aria-hidden="true" />
             <span className="text-sm">Loading meal plans and nutrition totals...</span>
           </CardContent>
         </Card>
@@ -534,7 +567,7 @@ export default function MenusPage() {
         <>
           {/* ================= WEEK VIEW ================= */}
           {viewMode === 'week' && (
-            <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-7">
               {weekDays.map((dayObj) => {
                 const dayKey = localToDateKey(dayObj);
                 const dayMenus = menusByDay[dayKey] ?? [];
@@ -544,16 +577,23 @@ export default function MenusPage() {
                 return (
                   <Card
                     key={dayKey}
-                    className={`flex flex-col justify-between ${
-                      isToday ? 'ring-2 ring-emerald-600' : ''
+                    className={`flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm transition hover:shadow-md ${
+                      isToday ? 'border-emerald-400 ring-2 ring-emerald-500/80' : ''
                     }`}
                   >
-                    <CardContent className="p-3 space-y-3">
+                    <CardContent className="space-y-3 p-3.5">
                       {/* Day Header */}
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                        <div>
-                          <div className="text-[11px] font-medium uppercase text-slate-400">
-                            {dayObj.toLocaleDateString('en-IN', { weekday: 'short' })}
+                      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                              {dayObj.toLocaleDateString('en-IN', { weekday: 'short' })}
+                            </span>
+                            {isToday && (
+                              <span className="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                                Today
+                              </span>
+                            )}
                           </div>
                           <div className="text-sm font-bold text-slate-900">
                             {dayObj.toLocaleDateString('en-IN', {
@@ -567,9 +607,10 @@ export default function MenusPage() {
                             type="button"
                             onClick={() => openCreateModal(dayKey)}
                             title="Add meal to this day"
-                            className="p-1 rounded hover:bg-slate-100 text-slate-500 hover:text-emerald-700"
+                            aria-label={`Add meal for ${dayKey}`}
+                            className="shrink-0 rounded-lg p-1.5 text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-700"
                           >
-                            <Plus className="w-4 h-4" />
+                            <Plus className="h-4 w-4" aria-hidden="true" />
                           </button>
                         )}
                       </div>
@@ -586,14 +627,14 @@ export default function MenusPage() {
                             return (
                               <div
                                 key={m._id}
-                                className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 space-y-1.5"
+                                className="min-w-0 space-y-1.5 rounded-2xl border border-slate-200/90 bg-slate-50/70 p-2.5"
                               >
-                                <div className="flex items-center justify-between gap-1">
-                                  <span className="text-xs font-semibold text-slate-900">
+                                <div className="flex flex-wrap items-center justify-between gap-1">
+                                  <span className="text-xs font-bold text-slate-900">
                                     {m.mealType}
                                   </span>
                                   <span
-                                    className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${statusBadge(
+                                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap ${statusBadge(
                                       m.status
                                     )}`}
                                   >
@@ -607,7 +648,7 @@ export default function MenusPage() {
                                 </div>
 
                                 {m.items.length > 0 && (
-                                  <ul className="text-[11px] text-slate-700 space-y-0.5">
+                                  <ul className="space-y-0.5 text-[11px] text-slate-700">
                                     {m.items.map((it, idx) => {
                                       const fi = foodItemMap.get(String(it.foodItem));
                                       return (
@@ -619,30 +660,32 @@ export default function MenusPage() {
                                   </ul>
                                 )}
 
-                                <div className="text-[11px] font-medium text-emerald-800 pt-1">
+                                <div className="pt-1 font-mono text-[11px] font-semibold text-emerald-800">
                                   {Math.round(mNut.calories)} kcal • {mNut.protein}g P
                                 </div>
 
                                 {canManage && (
-                                  <div className="flex items-center gap-1 pt-1 border-t border-slate-200/70">
+                                  <div className="flex items-center gap-1 border-t border-slate-200/70 pt-1.5">
                                     {m.status === 'Draft' && (
                                       <>
                                         <button
                                           type="button"
                                           disabled={actionBusyId === m._id}
                                           onClick={() => handleStatusAction(m._id, 'publish')}
-                                          className="flex-1 inline-flex items-center justify-center gap-1 text-[11px] py-1 rounded bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-50"
+                                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-700 py-1 text-[11px] font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
                                         >
-                                          <Send className="w-3 h-3" /> Publish
+                                          <Send className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                          Publish
                                         </button>
                                         <button
                                           type="button"
                                           disabled={actionBusyId === m._id}
                                           onClick={() => handleDeleteMenu(m._id)}
-                                          className="p-1 rounded text-slate-400 hover:text-red-600 hover:bg-red-50"
+                                          className="rounded-lg p-1 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                                           title="Delete draft"
+                                          aria-label={`Delete draft ${m.mealType} menu`}
                                         >
-                                          <Trash2 className="w-3.5 h-3.5" />
+                                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                                         </button>
                                       </>
                                     )}
@@ -651,9 +694,10 @@ export default function MenusPage() {
                                         type="button"
                                         disabled={actionBusyId === m._id}
                                         onClick={() => handleStatusAction(m._id, 'complete')}
-                                        className="flex-1 inline-flex items-center justify-center gap-1 text-[11px] py-1 rounded bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-50"
+                                        className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-slate-800 py-1 text-[11px] font-semibold text-white transition hover:bg-slate-900 disabled:opacity-50"
                                       >
-                                        <CheckCircle2 className="w-3 h-3" /> Complete
+                                        <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                        Complete
                                       </button>
                                     )}
                                   </div>
@@ -666,15 +710,17 @@ export default function MenusPage() {
                     </CardContent>
 
                     {/* Daily Nutrition Footer */}
-                    <div className="bg-emerald-50/70 border-t border-emerald-100 p-2.5 rounded-b-xl">
-                      <div className="flex items-center justify-between text-xs font-bold text-emerald-900">
+                    <div className="border-t border-emerald-100 bg-gradient-to-r from-emerald-50/90 to-teal-50/60 p-3">
+                      <div className="flex items-center justify-between gap-1 text-xs font-bold text-emerald-950">
                         <span className="flex items-center gap-1">
-                          <Flame className="w-3.5 h-3.5 text-orange-500" />
+                          <Flame className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden="true" />
                           Daily Total
                         </span>
-                        <span>{Math.round(nut.calories)} kcal</span>
+                        <span className="font-mono whitespace-nowrap">
+                          {Math.round(nut.calories)} kcal
+                        </span>
                       </div>
-                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 mt-1.5 text-[10px] text-slate-700">
+                      <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] font-medium text-slate-700">
                         <span>Protein: {nut.protein}g</span>
                         <span>Carbs: {nut.carbohydrates}g</span>
                         <span>Fats: {nut.fats}g</span>
@@ -689,78 +735,97 @@ export default function MenusPage() {
 
           {/* ================= MONTH VIEW ================= */}
           {viewMode === 'month' && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               {/* Calendar Grid */}
-              <Card className="lg:col-span-2">
-                <CardContent className="p-4">
-                  <div className="grid grid-cols-7 text-center text-xs font-semibold text-slate-500 pb-2 border-b border-slate-100">
-                    {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-                      <div key={d}>{d}</div>
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-7 gap-1.5 mt-2">
-                    {monthGridCells.map((cellDate, idx) => {
-                      if (!cellDate) {
-                        return <div key={`empty-${idx}`} className="h-24 rounded-lg bg-slate-50/50" />;
-                      }
-                      const key = localToDateKey(cellDate);
-                      const dayMenus = menusByDay[key] ?? [];
-                      const nut = dailyNutrition[key] ?? ZERO_NUTRITION;
-                      const isSelected = key === selectedDayKey;
+              <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm lg:col-span-2">
+                <CardContent className="overflow-x-auto p-4 sm:p-5">
+                  <div className="min-w-[460px]">
+                    <div className="grid grid-cols-7 border-b border-slate-100 pb-2 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
+                        <div key={d}>{d}</div>
+                      ))}
+                    </div>
+                    <div className="mt-2 grid grid-cols-7 gap-1.5">
+                      {monthGridCells.map((cellDate, idx) => {
+                        if (!cellDate) {
+                          return (
+                            <div
+                              key={`empty-${idx}`}
+                              className="min-h-[5.5rem] rounded-2xl bg-slate-50/50"
+                            />
+                          );
+                        }
+                        const key = localToDateKey(cellDate);
+                        const dayMenus = menusByDay[key] ?? [];
+                        const nut = dailyNutrition[key] ?? ZERO_NUTRITION;
+                        const isSelected = key === selectedDayKey;
+                        const isToday = key === localToDateKey(new Date());
 
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => setSelectedDayKey(key)}
-                          className={`h-24 p-2 rounded-lg border text-left flex flex-col justify-between transition ${
-                            isSelected
-                              ? 'border-emerald-600 bg-emerald-50/60 ring-1 ring-emerald-600'
-                              : 'border-slate-200 hover:border-emerald-400 bg-white'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between w-full">
-                            <span className="text-xs font-bold text-slate-800">
-                              {cellDate.getDate()}
-                            </span>
-                            {dayMenus.length > 0 && (
-                              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 font-medium">
-                                {dayMenus.length}
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => setSelectedDayKey(key)}
+                            className={`flex min-h-[5.5rem] flex-col justify-between rounded-2xl border p-2 text-left transition ${
+                              isSelected
+                                ? 'border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/50'
+                                : isToday
+                                  ? 'border-emerald-300 bg-emerald-50/30 hover:border-emerald-500'
+                                  : 'border-slate-200/90 bg-white hover:border-emerald-400 hover:bg-emerald-50/20'
+                            }`}
+                          >
+                            <div className="flex w-full items-center justify-between gap-1">
+                              <span
+                                className={`text-xs font-bold ${
+                                  isToday ? 'text-emerald-800' : 'text-slate-800'
+                                }`}
+                              >
+                                {cellDate.getDate()}
                               </span>
-                            )}
-                          </div>
-
-                          {dayMenus.length > 0 ? (
-                            <div className="space-y-0.5 w-full">
-                              <div className="text-[10px] truncate text-slate-600">
-                                {dayMenus.map((m) => m.mealType[0]).join(' • ')}
-                              </div>
-                              <div className="text-[11px] font-semibold text-emerald-800">
-                                {Math.round(nut.calories)} kcal
-                              </div>
+                              {dayMenus.length > 0 && (
+                                <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                                  {dayMenus.length}
+                                </span>
+                              )}
                             </div>
-                          ) : (
-                            <span className="text-[10px] text-slate-300">—</span>
-                          )}
-                        </button>
-                      );
-                    })}
+
+                            {dayMenus.length > 0 ? (
+                              <div className="w-full space-y-0.5">
+                                <div className="truncate text-[10px] font-medium text-slate-600">
+                                  {dayMenus.map((m) => m.mealType[0]).join(' • ')}
+                                </div>
+                                <div className="font-mono text-[11px] font-bold text-emerald-800">
+                                  {Math.round(nut.calories)} kcal
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="text-[10px] text-slate-300">—</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </CardContent>
               </Card>
 
               {/* Selected Day Nutrition & Meals Drawer */}
-              <Card>
-                <CardContent className="p-4 space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div>
-                      <div className="text-xs text-slate-500">Selected Day</div>
-                      <div className="text-base font-bold text-slate-900">{selectedDayKey}</div>
+              <Card className="min-w-0 rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+                <CardContent className="space-y-4 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                        Selected Day
+                      </div>
+                      <div className="break-words text-base font-bold text-slate-900">
+                        {selectedDayKey}
+                      </div>
                     </div>
                     {canManage && (
                       <Button
+                        type="button"
                         size="sm"
-                        leftIcon={<Plus className="w-3.5 h-3.5" />}
+                        leftIcon={<Plus className="h-3.5 w-3.5" />}
                         onClick={() => openCreateModal(selectedDayKey)}
                       >
                         Add Meal
@@ -769,32 +834,33 @@ export default function MenusPage() {
                   </div>
 
                   {/* Daily Nutrition Summary Box */}
-                  <div className="rounded-xl bg-emerald-50 border border-emerald-100 p-3.5 space-y-2">
-                    <div className="text-xs font-bold uppercase tracking-wider text-emerald-900">
+                  <div className="space-y-2.5 rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 to-teal-50/50 p-4">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-900">
+                      <Flame className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden="true" />
                       Daily Nutrition Per Student
                     </div>
                     <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                      <div className="min-w-0 rounded-xl border border-emerald-100 bg-white p-2.5">
                         <div className="text-slate-500">Calories</div>
-                        <div className="text-sm font-bold text-slate-900">
+                        <div className="font-mono text-sm font-bold text-slate-900">
                           {Math.round(selectedDayNut.calories)} kcal
                         </div>
                       </div>
-                      <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                      <div className="min-w-0 rounded-xl border border-emerald-100 bg-white p-2.5">
                         <div className="text-slate-500">Protein</div>
-                        <div className="text-sm font-bold text-slate-900">
+                        <div className="font-mono text-sm font-bold text-slate-900">
                           {selectedDayNut.protein} g
                         </div>
                       </div>
-                      <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                      <div className="min-w-0 rounded-xl border border-emerald-100 bg-white p-2.5">
                         <div className="text-slate-500">Carbohydrates</div>
-                        <div className="text-sm font-bold text-slate-900">
+                        <div className="font-mono text-sm font-bold text-slate-900">
                           {selectedDayNut.carbohydrates} g
                         </div>
                       </div>
-                      <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                      <div className="min-w-0 rounded-xl border border-emerald-100 bg-white p-2.5">
                         <div className="text-slate-500">Fats / Fibre</div>
-                        <div className="text-sm font-bold text-slate-900">
+                        <div className="font-mono text-sm font-bold text-slate-900">
                           {selectedDayNut.fats}g / {selectedDayNut.fibre}g
                         </div>
                       </div>
@@ -803,7 +869,7 @@ export default function MenusPage() {
 
                   {/* Meals for Selected Day */}
                   {selectedDayMenus.length === 0 ? (
-                    <div className="py-8 text-center text-xs text-slate-400">
+                    <div className="rounded-2xl border border-dashed border-slate-200 py-8 text-center text-xs text-slate-400">
                       No meals scheduled for {selectedDayKey}.
                     </div>
                   ) : (
@@ -811,27 +877,27 @@ export default function MenusPage() {
                       {selectedDayMenus.map((m) => (
                         <div
                           key={m._id}
-                          className="rounded-lg border border-slate-200 p-3 space-y-1.5"
+                          className="min-w-0 space-y-1.5 rounded-2xl border border-slate-200/90 bg-slate-50/60 p-3.5"
                         >
-                          <div className="flex items-center justify-between">
-                            <span className="font-semibold text-sm text-slate-900">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-sm font-bold text-slate-900">
                               {m.mealType}
                             </span>
                             <span
-                              className={`text-[11px] px-2 py-0.5 rounded border font-medium ${statusBadge(
+                              className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${statusBadge(
                                 m.status
                               )}`}
                             >
                               {m.status}
                             </span>
                           </div>
-                          <div className="text-xs text-slate-500">
+                          <div className="text-xs font-medium text-slate-500">
                             {m.expectedServings} servings
                           </div>
                           {m.items.map((it, i) => {
                             const fi = foodItemMap.get(String(it.foodItem));
                             return (
-                              <div key={i} className="text-xs text-slate-700">
+                              <div key={i} className="break-words text-xs text-slate-700">
                                 • {fi ? fi.name : 'Food Item'} — {it.servingSize}g
                               </div>
                             );
@@ -847,21 +913,21 @@ export default function MenusPage() {
 
           {/* ================= YEAR VIEW ================= */}
           {viewMode === 'year' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {yearSummary.map((m) => (
                 <Card
                   key={m.name}
-                  className="hover:border-emerald-400 transition cursor-pointer"
+                  className="min-w-0 cursor-pointer rounded-3xl border-slate-200/90 bg-white/95 shadow-sm transition hover:border-emerald-400 hover:shadow-md"
                   onClick={() => {
                     setAnchorDate(new Date(anchorDate.getFullYear(), m.monthIdx, 1));
                     setViewMode('month');
                   }}
                 >
-                  <CardContent className="p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-bold text-slate-900">{m.name}</h3>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">
-                        {m.mealCount} meals
+                  <CardContent className="space-y-3 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-base font-bold text-slate-900">{m.name}</h3>
+                      <span className="rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-emerald-900">
+                        {m.mealCount} meal{m.mealCount === 1 ? '' : 's'}
                       </span>
                     </div>
 
@@ -869,15 +935,17 @@ export default function MenusPage() {
                       {m.plannedDays} active menu day{m.plannedDays === 1 ? '' : 's'}
                     </div>
 
-                    <div className="rounded-lg bg-slate-50 p-2.5 border border-slate-100 space-y-1">
-                      <div className="text-[11px] font-semibold text-slate-600">
+                    <div className="space-y-1.5 rounded-2xl border border-slate-100 bg-slate-50/90 p-3">
+                      <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                         Avg Daily Nutrition
                       </div>
-                      <div className="flex items-center justify-between text-xs font-bold text-emerald-800">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-emerald-800">
                         <span>Calories</span>
-                        <span>{m.avgDaily.calories} kcal</span>
+                        <span className="font-mono whitespace-nowrap">
+                          {m.avgDaily.calories} kcal
+                        </span>
                       </div>
-                      <div className="grid grid-cols-2 gap-1 text-[11px] text-slate-600 pt-1">
+                      <div className="grid grid-cols-2 gap-1 pt-1 text-[11px] text-slate-600">
                         <span>Protein: {m.avgDaily.protein}g</span>
                         <span>Carbs: {m.avgDaily.carbohydrates}g</span>
                         <span>Fats: {m.avgDaily.fats}g</span>
@@ -885,8 +953,9 @@ export default function MenusPage() {
                       </div>
                     </div>
 
-                    <div className="text-[11px] font-medium text-emerald-700 flex items-center gap-1">
-                      <UtensilsCrossed className="w-3 h-3" /> Click to open month calendar →
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+                      <UtensilsCrossed className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Click to open month calendar →</span>
                     </div>
                   </CardContent>
                 </Card>
@@ -898,44 +967,57 @@ export default function MenusPage() {
 
       {/* ================= CREATE MEAL PLAN MODAL ================= */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-              <h2 className="font-bold text-slate-900">Create Meal Plan</h2>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-meal-plan-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+        >
+          <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-2xl">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
+              <h2 id="create-meal-plan-title" className="text-base font-bold text-slate-900">
+                Create Meal Plan
+              </h2>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-700"
+                aria-label="Close modal"
+                className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
               >
-                <X className="w-5 h-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateSubmit} className="p-5 space-y-4">
+            <form
+              onSubmit={handleCreateSubmit}
+              className="flex-1 space-y-4 overflow-y-auto p-6"
+            >
               {formError && (
-                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                <div className="break-words rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700">
                   {formError}
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Date</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">Date</label>
                   <input
                     type="date"
                     required
                     value={formDate}
                     onChange={(e) => setFormDate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Meal Type</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Meal Type
+                  </label>
                   <select
                     value={formMealType}
                     onChange={(e) => setFormMealType(e.target.value as MealType)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                   >
                     {MEAL_ORDER.map((mt) => (
                       <option key={mt} value={mt}>
@@ -946,7 +1028,7 @@ export default function MenusPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
                     Expected Servings
                   </label>
                   <input
@@ -956,22 +1038,22 @@ export default function MenusPage() {
                     required
                     value={formServings}
                     onChange={(e) => setFormServings(Number(e.target.value))}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
               </div>
 
               {/* Food Items */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-medium text-slate-700">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-slate-700">
                     Menu Food Items (for Nutrition Calculation)
                   </label>
                   {foodItems.length > 0 && (
                     <button
                       type="button"
                       onClick={handleAddFormItem}
-                      className="text-xs font-medium text-emerald-700 hover:underline"
+                      className="text-xs font-semibold text-emerald-700 hover:underline"
                     >
                       + Add Food Item
                     </button>
@@ -979,16 +1061,16 @@ export default function MenusPage() {
                 </div>
 
                 {foodItems.length === 0 ? (
-                  <p className="text-xs text-slate-500 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                  <p className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-500">
                     No food items found in Nutrition database yet. You can still save the meal plan
                     now and add food items later.
                   </p>
                 ) : formItems.length === 0 ? (
                   <p className="text-xs text-slate-400">No items added yet.</p>
                 ) : (
-                  <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                  <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
                     {formItems.map((row, idx) => (
-                      <div key={idx} className="flex items-center gap-2">
+                      <div key={idx} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
                         <select
                           value={row.foodItem}
                           onChange={(e) => {
@@ -1005,7 +1087,7 @@ export default function MenusPage() {
                               )
                             );
                           }}
-                          className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                          className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                         >
                           {foodItems.map((fi) => (
                             <option key={fi._id} value={fi._id}>
@@ -1029,7 +1111,7 @@ export default function MenusPage() {
                               )
                             )
                           }
-                          className="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                          className="w-24 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                           placeholder="grams"
                         />
 
@@ -1038,9 +1120,10 @@ export default function MenusPage() {
                           onClick={() =>
                             setFormItems((prev) => prev.filter((_, i) => i !== idx))
                           }
-                          className="p-1.5 text-slate-400 hover:text-red-600"
+                          aria-label="Remove food item"
+                          className="shrink-0 rounded-xl p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     ))}
@@ -1048,7 +1131,7 @@ export default function MenusPage() {
                 )}
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
                 <Button
                   type="button"
                   variant="outline"

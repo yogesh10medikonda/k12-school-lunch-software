@@ -13,7 +13,6 @@ import {
   ArrowDownUp,
   AlertTriangle,
   Clock,
-  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -84,9 +83,9 @@ const MOVEMENT_TYPE_LABELS: Record<string, string> = {
 };
 
 const MOVEMENT_TYPE_COLORS: Record<string, string> = {
-  IN: 'bg-emerald-100 text-emerald-700',
-  OUT: 'bg-rose-100 text-rose-700',
-  ADJUSTMENT: 'bg-amber-100 text-amber-700',
+  IN: 'border border-emerald-200 bg-emerald-50 text-emerald-700',
+  OUT: 'border border-rose-200 bg-rose-50 text-rose-700',
+  ADJUSTMENT: 'border border-amber-200 bg-amber-50 text-amber-800',
 };
 
 const DEFAULT_VALUES: IngredientFormValues = {
@@ -192,7 +191,10 @@ export default function InventoryPage() {
   });
 
   const ingredientQuery = useIngredient(editId || undefined);
-  const movementsQuery = useIngredientMovements(detailIngredient?._id, { page: movementsPage, limit: movementsLimit });
+  const movementsQuery = useIngredientMovements(detailIngredient?._id, {
+    page: movementsPage,
+    limit: movementsLimit,
+  });
   const alertsQuery = useAlerts(7);
 
   const createMutation = useCreateIngredient();
@@ -348,8 +350,7 @@ export default function InventoryPage() {
       await deleteMutation.mutateAsync(id);
     } catch (error) {
       if (error instanceof AppApiError && error.statusCode === 409) {
-        // The hook already shows a toast for 409, but we can also show a confirmation
-        // The backend message already suggests setting to Inactive
+        // The hook already shows a toast for 409.
         return;
       }
       // useDeleteIngredient already shows the toast (404 / network).
@@ -433,52 +434,92 @@ export default function InventoryPage() {
   const lowStockAlerts = alertsQuery.data?.data?.lowStock ?? [];
   const expiredAlerts = alertsQuery.data?.data?.expired ?? [];
   const expiringSoonAlerts = alertsQuery.data?.data?.expiringSoon ?? [];
+  const hasAlerts =
+    lowStockAlerts.length > 0 ||
+    expiredAlerts.length > 0 ||
+    expiringSoonAlerts.length > 0;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Inventory & Ingredient Stock Control
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Real-time stock ledger, non-negative stock movements, and expiry alerts.
-          </p>
-        </div>
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
+      {/* Unified Dark Emerald-Slate Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage:
+              'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
+            backgroundSize: '26px 26px',
+          }}
+        />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+              <PackageOpen className="h-3 w-3 shrink-0" aria-hidden="true" />
+              Stock Ledger &amp; Expiry Control
+            </span>
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+              Inventory &amp; Ingredient Stock Control
+            </h1>
+            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+              Real-time stock ledger, non-negative stock movements, and expiry alerts.
+            </p>
+          </div>
 
-        <div className="flex items-center gap-2.5">
-          {hasPermission('record_stock_movement') && (
-            <Button variant="outline" leftIcon={<ArrowDownUp className="w-4 h-4" />}>
-              Record Movement
-            </Button>
-          )}
-          {hasPermission('manage_inventory') && (
-            <Button leftIcon={<Plus className="w-4 h-4" />} onClick={openCreate}>
-              Add Ingredient
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {hasPermission('record_stock_movement') && (
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 sm:text-sm"
+              >
+                <ArrowDownUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Record Movement</span>
+              </button>
+            )}
+            {hasPermission('manage_inventory') && (
+              <Button
+                type="button"
+                leftIcon={<Plus className="h-4 w-4" />}
+                onClick={openCreate}
+                className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+              >
+                Add Ingredient
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Alerts Section */}
-      {(lowStockAlerts.length > 0 || expiredAlerts.length > 0 || expiringSoonAlerts.length > 0) && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-amber-600" />
-              Inventory Alerts
-            </CardTitle>
+      {hasAlerts && (
+        <Card className="overflow-hidden rounded-3xl border-amber-200/90 bg-gradient-to-br from-amber-50/70 via-white to-rose-50/40 shadow-sm">
+          <CardHeader className="border-b border-amber-100/80 pb-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2 text-base font-bold text-slate-900 sm:text-lg">
+                <span className="inline-flex rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 p-2 text-amber-700 ring-1 ring-amber-200/80">
+                  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </span>
+                Inventory Alerts
+              </CardTitle>
+              <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3 py-0.5 text-xs font-semibold whitespace-nowrap text-amber-800">
+                {lowStockAlerts.length + expiredAlerts.length + expiringSoonAlerts.length} active
+              </span>
+            </div>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 pt-4">
             {lowStockAlerts.length > 0 && (
-              <div>
-                <h4 className="text-xs font-semibold text-slate-700 mb-2 flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-amber-500" />
+              <div className="rounded-2xl border border-amber-200/70 bg-amber-50/60 p-3.5">
+                <h4 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-amber-900">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
                   Low Stock ({lowStockAlerts.length})
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {lowStockAlerts.slice(0, 5).map((ing) => (
-                    <Badge key={ing._id} variant="warning" className="text-xs">
+                    <Badge key={ing._id} variant="warning" className="max-w-full break-words text-xs">
                       {ing.name} ({ing.quantity}{ing.unit}, min: {ing.minStockLevel}{ing.unit})
                     </Badge>
                   ))}
@@ -491,14 +532,14 @@ export default function InventoryPage() {
               </div>
             )}
             {expiredAlerts.length > 0 && (
-              <div>
-                <h4 className="text-xs font-semibold text-slate-700 mb-2 flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-rose-500" />
+              <div className="rounded-2xl border border-rose-200/70 bg-rose-50/60 p-3.5">
+                <h4 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-rose-900">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-rose-500" aria-hidden="true" />
                   Expired ({expiredAlerts.length})
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {expiredAlerts.slice(0, 5).map((ing) => (
-                    <Badge key={ing._id} variant="critical" className="text-xs">
+                    <Badge key={ing._id} variant="critical" className="max-w-full break-words text-xs">
                       {ing.name} (expired {formatDate(ing.expiryDate)})
                     </Badge>
                   ))}
@@ -511,14 +552,14 @@ export default function InventoryPage() {
               </div>
             )}
             {expiringSoonAlerts.length > 0 && (
-              <div>
-                <h4 className="text-xs font-semibold text-slate-700 mb-2 flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-blue-500" />
+              <div className="rounded-2xl border border-sky-200/70 bg-sky-50/60 p-3.5">
+                <h4 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-sky-900">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-sky-500" aria-hidden="true" />
                   Expiring Soon ({expiringSoonAlerts.length})
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {expiringSoonAlerts.slice(0, 5).map((ing) => (
-                    <Badge key={ing._id} variant="primary" className="text-xs">
+                    <Badge key={ing._id} variant="primary" className="max-w-full break-words text-xs">
                       {ing.name} (expires {formatDate(ing.expiryDate)})
                     </Badge>
                   ))}
@@ -534,55 +575,72 @@ export default function InventoryPage() {
         </Card>
       )}
 
-      <FilterPanel
-        searchQuery={filters.search}
-        onSearchChange={(val) => setFiltersAndResetPage({ search: val })}
-        searchPlaceholder="Search by ingredient name..."
-        filters={[
-          {
-            key: 'category',
-            label: 'Category',
-            options: [
-              { label: 'Produce', value: 'Produce' },
-              { label: 'Dairy', value: 'Dairy' },
-              { label: 'Meat', value: 'Meat' },
-              { label: 'Grains', value: 'Grains' },
-              { label: 'Spices', value: 'Spices' },
-              { label: 'Beverages', value: 'Beverages' },
-              { label: 'Other', value: 'Other' },
-            ],
-          },
-          {
-            key: 'status',
-            label: 'Status',
-            options: STATUS_OPTIONS.map((opt) => ({
-              label: opt.label,
-              value: opt.value,
-            })),
-          },
-          {
-            key: 'availability',
-            label: 'Availability',
-            options: AVAILABILITY_OPTIONS.map((opt) => ({
-              label: opt.label,
-              value: opt.value,
-            })),
-          },
-          {
-            key: 'expiry',
-            label: 'Expiry',
-            options: EXPIRY_OPTIONS.map((opt) => ({
-              label: opt.label,
-              value: opt.value,
-            })),
-          },
-        ]}
-        selectedFilters={filters}
-        onFilterChange={handleFilterChange}
-        onResetFilters={handleResetFilters}
-      />
+      {/* Filters */}
+      <div className="min-w-0">
+        <FilterPanel
+          searchQuery={filters.search}
+          onSearchChange={(val) => setFiltersAndResetPage({ search: val })}
+          searchPlaceholder="Search by ingredient name..."
+          filters={[
+            {
+              key: 'category',
+              label: 'Category',
+              options: [
+                { label: 'Produce', value: 'Produce' },
+                { label: 'Dairy', value: 'Dairy' },
+                { label: 'Meat', value: 'Meat' },
+                { label: 'Grains', value: 'Grains' },
+                { label: 'Spices', value: 'Spices' },
+                { label: 'Beverages', value: 'Beverages' },
+                { label: 'Other', value: 'Other' },
+              ],
+            },
+            {
+              key: 'status',
+              label: 'Status',
+              options: STATUS_OPTIONS.map((opt) => ({
+                label: opt.label,
+                value: opt.value,
+              })),
+            },
+            {
+              key: 'availability',
+              label: 'Availability',
+              options: AVAILABILITY_OPTIONS.map((opt) => ({
+                label: opt.label,
+                value: opt.value,
+              })),
+            },
+            {
+              key: 'expiry',
+              label: 'Expiry',
+              options: EXPIRY_OPTIONS.map((opt) => ({
+                label: opt.label,
+                value: opt.value,
+              })),
+            },
+          ]}
+          selectedFilters={filters}
+          onFilterChange={handleFilterChange}
+          onResetFilters={handleResetFilters}
+        />
+      </div>
 
-      <Card>
+      {/* Ingredients Table */}
+      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <PackageOpen className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+            <span>Ingredient Ledger</span>
+          </div>
+          {!listLoading && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-0.5 text-xs font-medium whitespace-nowrap text-emerald-900">
+              <strong className="text-emerald-950">{meta?.total ?? ingredients.length}</strong>{' '}
+              item{(meta?.total ?? ingredients.length) === 1 ? '' : 's'}
+            </span>
+          )}
+        </div>
+
         <CardContent className="p-0">
           {listLoading ? (
             <div className="p-6">
@@ -597,131 +655,127 @@ export default function InventoryPage() {
               onAction={openCreate}
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm divide-y divide-slate-100">
-                <thead className="bg-slate-50">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Name
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Category
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Qty / Unit
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Min Stock
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Expiry Date
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Stock Status
-                    </th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-800">
-                  {ingredients.map((ingredient) => (
-                    <tr
-                      key={ingredient._id}
-                      className="hover:bg-slate-50/80 transition-colors"
-                    >
-                      <td className="px-4 py-3 font-medium">
-                        {ingredient.name}
-                      </td>
-                      <td className="px-4 py-3">{ingredient.category || '—'}</td>
-                      <td className="px-4 py-3 font-mono">
-                        {ingredient.quantity} {ingredient.unit}
-                      </td>
-                      <td className="px-4 py-3 font-mono">
-                        {ingredient.minStockLevel} {ingredient.unit}
-                      </td>
-                      <td className="px-4 py-3">
-                        {ingredient.expiryDate ? (
-                          <>
-                            {formatDate(ingredient.expiryDate)}
-                            {ingredient.expiryStatus && (
-                              <span className="ml-2">
-                                <StatusBadge status={ingredient.expiryStatus} />
-                              </span>
-                            )}
-                          </>
-                        ) : (
-                          <span className="text-slate-400">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={ingredient.stockStatus || 'Out of Stock'} />
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          {hasPermission('record_stock_movement') && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => openStockDialog(ingredient, 'in')}
-                              aria-label={`Stock in ${ingredient.name}`}
-                              leftIcon={<ArrowDownUp className="w-3.5 h-3.5" />}
-                            >
-                              In
-                            </Button>
-                          )}
-                          {hasPermission('record_stock_movement') && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => openStockDialog(ingredient, 'out')}
-                              aria-label={`Stock out ${ingredient.name}`}
-                              leftIcon={<ArrowDownUp className="w-3.5 h-3.5" />}
-                            >
-                              Out
-                            </Button>
-                          )}
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openDetail(ingredient)}
-                            aria-label={`View details ${ingredient.name}`}
-                          >
-                            <Edit className="w-3.5 h-3.5" />
-                          </Button>
-                          {hasPermission('manage_inventory') && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => openEdit(ingredient._id)}
-                              aria-label={`Edit ${ingredient.name}`}
-                            >
-                              <Edit className="w-3.5 h-3.5" />
-                            </Button>
-                          )}
-                          {hasPermission('manage_inventory') && (
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => handleDelete(ingredient._id, ingredient.name)}
-                              aria-label={`Delete ${ingredient.name}`}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
+                  <thead className="bg-slate-50/90">
+                    <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="whitespace-nowrap px-4 py-3 text-left">Name</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left">Category</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left">Qty / Unit</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left">Min Stock</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left">Expiry Date</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left">Stock Status</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-right">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-800">
+                    {ingredients.map((ingredient) => (
+                      <tr
+                        key={ingredient._id}
+                        className="transition-colors hover:bg-emerald-50/40"
+                      >
+                        <td className="px-4 py-3 font-semibold text-slate-900">
+                          <div className="break-words">{ingredient.name}</div>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-slate-700">
+                          {ingredient.category || '—'}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-slate-900">
+                          {ingredient.quantity} {ingredient.unit}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">
+                          {ingredient.minStockLevel} {ingredient.unit}
+                        </td>
+                        <td className="px-4 py-3">
+                          {ingredient.expiryDate ? (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="whitespace-nowrap text-xs text-slate-700">
+                                {formatDate(ingredient.expiryDate)}
+                              </span>
+                              {ingredient.expiryStatus && (
+                                <StatusBadge status={ingredient.expiryStatus} />
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-slate-400">—</span>
+                          )}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <StatusBadge status={ingredient.stockStatus || 'Out of Stock'} />
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            {hasPermission('record_stock_movement') && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => openStockDialog(ingredient, 'in')}
+                                aria-label={`Stock in ${ingredient.name}`}
+                                leftIcon={<ArrowDownUp className="h-3.5 w-3.5" aria-hidden="true" />}
+                              >
+                                In
+                              </Button>
+                            )}
+                            {hasPermission('record_stock_movement') && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => openStockDialog(ingredient, 'out')}
+                                aria-label={`Stock out ${ingredient.name}`}
+                                leftIcon={<ArrowDownUp className="h-3.5 w-3.5" aria-hidden="true" />}
+                              >
+                                Out
+                              </Button>
+                            )}
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openDetail(ingredient)}
+                              aria-label={`View details ${ingredient.name}`}
+                              title="Movement history & details"
+                            >
+                              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                            </Button>
+                            {hasPermission('manage_inventory') && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => openEdit(ingredient._id)}
+                                aria-label={`Edit ${ingredient.name}`}
+                              >
+                                <Edit className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Button>
+                            )}
+                            {hasPermission('manage_inventory') && (
+                              <Button
+                                type="button"
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => handleDelete(ingredient._id, ingredient.name)}
+                                aria-label={`Delete ${ingredient.name}`}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
               {meta && (
-                <div className="border-t border-slate-100 px-4 py-3 bg-slate-50/50 flex items-center justify-between text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 text-xs text-slate-600">
                   <div>
                     Showing{' '}
                     <span className="font-semibold text-slate-900">
-                      {Math.min((page - 1) * limit + 1, meta.total)}
+                      {meta.total === 0 ? 0 : Math.min((page - 1) * limit + 1, meta.total)}
                     </span>{' '}
                     to{' '}
                     <span className="font-semibold text-slate-900">
@@ -729,20 +783,22 @@ export default function InventoryPage() {
                     </span>{' '}
                     of <span className="font-semibold text-slate-900">{meta.total}</span> ingredients
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <Button
+                      type="button"
                       variant="outline"
                       size="icon-sm"
                       onClick={() => setPage((p) => Math.max(p - 1, 1))}
                       disabled={page === 1}
                       aria-label="Previous page"
                     >
-                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>
-                    <span className="px-2 font-medium">
-                      Page {page} of {meta.totalPages}
+                    <span className="whitespace-nowrap px-2 font-medium text-slate-700">
+                      Page {page} of {meta.totalPages || 1}
                     </span>
                     <Button
+                      type="button"
                       variant="outline"
                       size="icon-sm"
                       onClick={() =>
@@ -751,12 +807,12 @@ export default function InventoryPage() {
                       disabled={page >= meta.totalPages}
                       aria-label="Next page"
                     >
-                      <ChevronRight className="w-3.5 h-3.5" />
+                      <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
               )}
-            </div>
+            </>
           )}
         </CardContent>
       </Card>
@@ -774,10 +830,10 @@ export default function InventoryPage() {
         maxWidth="lg"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-700">
-                Ingredient name <span className="text-rose-500 ml-0.5">*</span>
+                Ingredient name <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
                 {...register('name')}
@@ -814,7 +870,7 @@ export default function InventoryPage() {
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Unit <span className="text-rose-500 ml-0.5">*</span>
+                Unit <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Select {...register('unit')} error={errors.unit?.message}>
                 {UNIT_OPTIONS.map((opt) => (
@@ -832,7 +888,7 @@ export default function InventoryPage() {
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Current Quantity <span className="text-rose-500 ml-0.5">*</span>
+                Current Quantity <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
                 {...register('quantity', { valueAsNumber: true })}
@@ -851,7 +907,7 @@ export default function InventoryPage() {
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Minimum Stock Level <span className="text-rose-500 ml-0.5">*</span>
+                Minimum Stock Level <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
                 {...register('minStockLevel', { valueAsNumber: true })}
@@ -900,7 +956,7 @@ export default function InventoryPage() {
               )}
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-700">
                 Status
               </label>
@@ -914,16 +970,14 @@ export default function InventoryPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">
             <Button type="button" variant="outline" onClick={closeModal}>
               Cancel
             </Button>
             <Button
               type="submit"
               isLoading={isSubmitting}
-              loadingText={
-                mode === 'create' ? 'Adding…' : 'Saving…'
-              }
+              loadingText={mode === 'create' ? 'Adding…' : 'Saving…'}
               disabled={isSubmitting}
             >
               {mode === 'create' ? 'Add Ingredient' : 'Save Changes'}
@@ -946,18 +1000,20 @@ export default function InventoryPage() {
       >
         <form onSubmit={stockHandleSubmit(handleStockSubmit)} className="space-y-4">
           {stockDialogIngredient && (
-            <div className="p-3 bg-slate-50 rounded-lg text-xs">
-              <p className="font-medium text-slate-900">{stockDialogIngredient.name}</p>
-              <p className="text-slate-500">
-                Current: {stockDialogIngredient.quantity} {stockDialogIngredient.unit}
-                | Min: {stockDialogIngredient.minStockLevel} {stockDialogIngredient.unit}
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/90 p-3.5 text-xs">
+              <p className="break-words font-bold text-slate-900">
+                {stockDialogIngredient.name}
+              </p>
+              <p className="mt-0.5 font-mono text-slate-600">
+                Current: {stockDialogIngredient.quantity} {stockDialogIngredient.unit} | Min:{' '}
+                {stockDialogIngredient.minStockLevel} {stockDialogIngredient.unit}
               </p>
             </div>
           )}
 
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-slate-700">
-              Quantity <span className="text-rose-500 ml-0.5">*</span>
+              Quantity <span className="ml-0.5 text-rose-500">*</span>
             </label>
             <Input
               {...stockRegister('quantity', { valueAsNumber: true })}
@@ -996,16 +1052,14 @@ export default function InventoryPage() {
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">
             <Button type="button" variant="outline" onClick={closeStockDialog}>
               Cancel
             </Button>
             <Button
               type="submit"
               isLoading={stockSubmitting}
-              loadingText={
-                stockDialogMode === 'in' ? 'Receiving…' : 'Issuing…'
-              }
+              loadingText={stockDialogMode === 'in' ? 'Receiving…' : 'Issuing…'}
               disabled={stockSubmitting}
             >
               {stockDialogMode === 'in' ? 'Receive Stock' : 'Issue Stock'}
@@ -1023,118 +1077,146 @@ export default function InventoryPage() {
         maxWidth="lg"
       >
         {detailIngredient && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-3 bg-slate-50 rounded-lg">
-                <p className="text-xs text-slate-500">Name</p>
-                <p className="font-medium text-slate-900">{detailIngredient.name}</p>
+          <div className="min-w-0 space-y-6">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Name
+                </p>
+                <p className="mt-1 break-words text-sm font-bold text-slate-900">
+                  {detailIngredient.name}
+                </p>
               </div>
-              <div className="p-3 bg-slate-50 rounded-lg">
-                <p className="text-xs text-slate-500">Category</p>
-                <p className="font-medium text-slate-900">{detailIngredient.category || '—'}</p>
+              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Category
+                </p>
+                <p className="mt-1 break-words text-sm font-semibold text-slate-900">
+                  {detailIngredient.category || '—'}
+                </p>
               </div>
-              <div className="p-3 bg-slate-50 rounded-lg">
-                <p className="text-xs text-slate-500">Current Stock</p>
-                <p className="font-mono font-medium text-slate-900">
+              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Current Stock
+                </p>
+                <p className="mt-1 font-mono text-sm font-bold text-slate-900">
                   {detailIngredient.quantity} {detailIngredient.unit}
                 </p>
               </div>
-              <div className="p-3 bg-slate-50 rounded-lg">
-                <p className="text-xs text-slate-500">Min Stock Level</p>
-                <p className="font-mono font-medium text-slate-900">
+              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Min Stock Level
+                </p>
+                <p className="mt-1 font-mono text-sm font-bold text-slate-900">
                   {detailIngredient.minStockLevel} {detailIngredient.unit}
                 </p>
               </div>
-              <div className="p-3 bg-slate-50 rounded-lg sm:col-span-2">
-                <p className="text-xs text-slate-500">Expiry Date</p>
-                <p className="font-medium text-slate-900 flex items-center gap-2">
-                  {detailIngredient.expiryDate ? formatDate(detailIngredient.expiryDate) : '—'}
+              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5 sm:col-span-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Expiry Date
+                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
+                  <span>{detailIngredient.expiryDate ? formatDate(detailIngredient.expiryDate) : '—'}</span>
                   {detailIngredient.expiryStatus && (
                     <StatusBadge status={detailIngredient.expiryStatus} />
                   )}
-                </p>
+                </div>
               </div>
-              <div className="p-3 bg-slate-50 rounded-lg">
-                <p className="text-xs text-slate-500">Stock Status</p>
-                <p className="font-medium text-slate-900">
+              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Stock Status
+                </p>
+                <div className="mt-1.5">
                   <StatusBadge status={detailIngredient.stockStatus || 'Out of Stock'} />
-                </p>
+                </div>
               </div>
-              <div className="p-3 bg-slate-50 rounded-lg">
-                <p className="text-xs text-slate-500">Status</p>
-                <p className="font-medium text-slate-900">
+              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Status
+                </p>
+                <div className="mt-1.5">
                   <StatusBadge status={detailIngredient.status} />
-                </p>
+                </div>
               </div>
-              <div className="p-3 bg-slate-50 rounded-lg sm:col-span-2">
-                <p className="text-xs text-slate-500">Vendor ID</p>
-                <p className="font-mono text-slate-900 text-xs">{detailIngredient.vendor || '—'}</p>
+              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5 sm:col-span-2 lg:col-span-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Vendor ID
+                </p>
+                <p className="mt-1 break-all font-mono text-xs text-slate-800">
+                  {detailIngredient.vendor || '—'}
+                </p>
               </div>
             </div>
 
-            <div className="border-t border-slate-200 pt-4">
-              <h4 className="text-sm font-semibold text-slate-900 mb-3">Stock Movement History</h4>
+            <div className="border-t border-slate-200/80 pt-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h4 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <Clock className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                  Stock Movement History
+                </h4>
+                {movementsQuery.data?.data?.meta && (
+                  <span className="inline-flex rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-emerald-900">
+                    {movementsQuery.data.data.meta.total} record
+                    {movementsQuery.data.data.meta.total === 1 ? '' : 's'}
+                  </span>
+                )}
+              </div>
+
               {movementsQuery.isLoading ? (
-                <div className="p-6">
-                  <TableSkeleton rows={5} columns={6} />
+                <div className="p-4">
+                  <TableSkeleton rows={5} columns={7} />
                 </div>
-              ) : movementsQuery.data?.data?.data?.length === 0 ? (
-                <div className="text-center py-6 text-slate-500 text-sm">
+              ) : !(movementsQuery.data?.data?.data?.length) ? (
+                <div className="rounded-2xl border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500">
                   No stock movements recorded yet.
                 </div>
               ) : (
                 <>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm divide-y divide-slate-100">
-                      <thead className="bg-slate-50">
-                        <tr>
-                          <th className="px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase">
-                            Date
-                          </th>
-                          <th className="px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase">
-                            Type
-                          </th>
-                          <th className="px-4 py-2 text-right text-xs font-semibold text-slate-500 uppercase">
-                            Qty
-                          </th>
-                          <th className="px-4 py-2 text-right text-xs font-semibold text-slate-500 uppercase">
-                            Before
-                          </th>
-                          <th className="px-4 py-2 text-right text-xs font-semibold text-slate-500 uppercase">
-                            After
-                          </th>
-                          <th className="px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase">
-                            Reason
-                          </th>
-                          <th className="px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase">
-                            Reference
-                          </th>
+                  <div className="overflow-x-auto rounded-2xl border border-slate-200/80">
+                    <table className="w-full border-collapse divide-y divide-slate-100 text-left text-xs sm:text-sm">
+                      <thead className="bg-slate-50/90">
+                        <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-2.5 text-left">Date</th>
+                          <th className="whitespace-nowrap px-4 py-2.5 text-left">Type</th>
+                          <th className="whitespace-nowrap px-4 py-2.5 text-right">Qty</th>
+                          <th className="whitespace-nowrap px-4 py-2.5 text-right">Before</th>
+                          <th className="whitespace-nowrap px-4 py-2.5 text-right">After</th>
+                          <th className="whitespace-nowrap px-4 py-2.5 text-left">Reason</th>
+                          <th className="whitespace-nowrap px-4 py-2.5 text-left">Reference</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 text-slate-800">
-                        {movementsQuery.data?.data?.data?.map((movement: StockMovement) => (
-                          <tr key={movement._id} className="hover:bg-slate-50/80">
-                            <td className="px-4 py-2 text-slate-600">
+                      <tbody className="divide-y divide-slate-100 bg-white text-slate-800">
+                        {movementsQuery.data.data.data.map((movement: StockMovement) => (
+                          <tr key={movement._id} className="transition-colors hover:bg-emerald-50/40">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-slate-600">
                               {formatDate(movement.createdAt)}
                             </td>
-                            <td className="px-4 py-2">
+                            <td className="whitespace-nowrap px-4 py-2.5">
                               <span
-                                className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${MOVEMENT_TYPE_COLORS[movement.type] || 'bg-slate-100 text-slate-700'}`}
+                                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                                  MOVEMENT_TYPE_COLORS[movement.type] ||
+                                  'border border-slate-200 bg-slate-100 text-slate-700'
+                                }`}
                               >
                                 {MOVEMENT_TYPE_LABELS[movement.type] || movement.type}
                               </span>
                             </td>
-                            <td className="px-4 py-2 text-right font-mono">
-                              {movement.type === 'OUT' ? '-' : '+'}{movement.quantity} {detailIngredient.unit}
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono font-semibold text-slate-900">
+                              {movement.type === 'OUT' ? '-' : '+'}
+                              {movement.quantity} {detailIngredient.unit}
                             </td>
-                            <td className="px-4 py-2 text-right font-mono text-slate-500">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono text-slate-500">
                               {movement.quantityBefore} {detailIngredient.unit}
                             </td>
-                            <td className="px-4 py-2 text-right font-mono font-medium">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono font-bold text-slate-900">
                               {movement.quantityAfter} {detailIngredient.unit}
                             </td>
-                            <td className="px-4 py-2 text-slate-600">{movement.reason || '—'}</td>
-                            <td className="px-4 py-2 text-slate-600">{movement.reference || '—'}</td>
+                            <td className="px-4 py-2.5 text-slate-600">
+                              <div className="break-words">{movement.reason || '—'}</div>
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-slate-600">
+                              {movement.reference || '—'}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -1142,41 +1224,57 @@ export default function InventoryPage() {
                   </div>
 
                   {movementsQuery.data?.data?.meta && (
-                    <div className="border-t border-slate-100 px-4 py-3 bg-slate-50/50 flex items-center justify-between text-xs text-slate-600 mt-4">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3 text-xs text-slate-600">
                       <div>
                         Showing{' '}
                         <span className="font-semibold text-slate-900">
-                          {Math.min((movementsPage - 1) * movementsLimit + 1, movementsQuery.data.data.meta.total)}
+                          {movementsQuery.data.data.meta.total === 0
+                            ? 0
+                            : Math.min(
+                                (movementsPage - 1) * movementsLimit + 1,
+                                movementsQuery.data.data.meta.total
+                              )}
                         </span>{' '}
                         to{' '}
                         <span className="font-semibold text-slate-900">
-                          {Math.min(movementsPage * movementsLimit, movementsQuery.data.data.meta.total)}
+                          {Math.min(
+                            movementsPage * movementsLimit,
+                            movementsQuery.data.data.meta.total
+                          )}
                         </span>{' '}
-                        of <span className="font-semibold text-slate-900">{movementsQuery.data.data.meta.total}</span> movements
+                        of{' '}
+                        <span className="font-semibold text-slate-900">
+                          {movementsQuery.data.data.meta.total}
+                        </span>{' '}
+                        movements
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <Button
+                          type="button"
                           variant="outline"
                           size="icon-sm"
                           onClick={() => setMovementsPage((p) => Math.max(p - 1, 1))}
                           disabled={movementsPage === 1}
                           aria-label="Previous page"
                         >
-                          <ChevronLeft className="w-3.5 h-3.5" />
+                          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                         </Button>
-                        <span className="px-2 font-medium">
-                          Page {movementsPage} of {movementsQuery.data.data.meta.totalPages}
+                        <span className="whitespace-nowrap px-2 font-medium text-slate-700">
+                          Page {movementsPage} of {movementsQuery.data.data.meta.totalPages || 1}
                         </span>
                         <Button
+                          type="button"
                           variant="outline"
                           size="icon-sm"
                           onClick={() =>
-                            setMovementsPage((p) => Math.min(p + 1, movementsQuery.data!.data!.meta.totalPages))
+                            setMovementsPage((p) =>
+                              Math.min(p + 1, movementsQuery.data!.data!.meta.totalPages)
+                            )
                           }
                           disabled={movementsPage >= movementsQuery.data.data.meta.totalPages}
                           aria-label="Next page"
                         >
-                          <ChevronRight className="w-3.5 h-3.5" />
+                          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Button>
                       </div>
                     </div>

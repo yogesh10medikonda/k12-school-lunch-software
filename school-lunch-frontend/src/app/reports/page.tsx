@@ -125,65 +125,146 @@ export default function ReportsPage() {
     URL.revokeObjectURL(url);
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Daily, Monthly & Yearly Reports
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Executive program summary and period-by-period breakdown of meals, waste, and procurement.
-          </p>
-        </div>
+  const summaryCards = summary
+    ? [
+        {
+          label: 'REGISTERED STUDENTS',
+          value: summary.totalStudents.toLocaleString('en-IN'),
+          sub: `${summary.allergyStudents} with allergy alerts`,
+          subClass: 'text-slate-500',
+          icon: Users,
+          accent:
+            'text-emerald-700 bg-gradient-to-br from-emerald-50 to-teal-100/80 ring-1 ring-emerald-200/70',
+        },
+        {
+          label: 'INVENTORY ITEMS',
+          value: summary.totalIngredients.toLocaleString('en-IN'),
+          sub: `${summary.lowStockCount} low stock • ${summary.expiringCount} expiring`,
+          subClass: 'text-amber-700',
+          icon: PackageOpen,
+          accent:
+            'text-teal-700 bg-gradient-to-br from-teal-50 to-emerald-100/80 ring-1 ring-teal-200/70',
+        },
+        {
+          label: 'MEALS & SERVINGS',
+          value: summary.totalServingsPlanned.toLocaleString('en-IN'),
+          sub: `Across ${summary.totalMenus} planned menus`,
+          subClass: 'text-slate-500',
+          icon: UtensilsCrossed,
+          accent:
+            'text-emerald-700 bg-gradient-to-br from-emerald-50 to-green-100/80 ring-1 ring-emerald-200/70',
+        },
+        {
+          label: 'FOOD WASTE',
+          value: `${summary.overallWasteRate}%`,
+          sub: `${summary.totalWasted} units (₹${summary.totalWasteCost.toLocaleString('en-IN')})`,
+          subClass: 'text-rose-700',
+          icon: Trash2,
+          accent:
+            'text-rose-700 bg-gradient-to-br from-rose-50 to-pink-100/70 ring-1 ring-rose-200/70',
+        },
+        {
+          label: 'PROCUREMENT SPEND',
+          value: `₹${summary.totalPOSpend.toLocaleString('en-IN')}`,
+          sub: `${summary.totalPurchaseOrders} POs (${summary.pendingPOCount} open)`,
+          subClass: 'text-slate-500',
+          icon: Receipt,
+          accent:
+            'text-sky-700 bg-gradient-to-br from-sky-50 to-cyan-100/70 ring-1 ring-sky-200/70',
+        },
+      ]
+    : [];
 
-        {canExport && (
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              leftIcon={<Printer className="w-4 h-4" />}
-              onClick={() => window.print()}
-            >
-              Print Report
-            </Button>
-            <Button
-              leftIcon={<Download className="w-4 h-4" />}
-              onClick={handleExportCSV}
-              disabled={breakdown.length === 0}
-            >
-              Export CSV
-            </Button>
+  return (
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
+      {/* Unified Dark Emerald-Slate Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
+            backgroundSize: '26px 26px',
+          }}
+        />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+              <BarChart3 className="h-3 w-3 shrink-0" aria-hidden="true" />
+              Analytics &amp; Reporting
+            </span>
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+              Daily, Monthly &amp; Yearly Reports
+            </h1>
+            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+              Executive program summary and period-by-period breakdown of meals, waste, and procurement.
+            </p>
           </div>
-        )}
+
+          {canExport && (
+            <div className="flex flex-wrap items-center gap-2.5 print:hidden">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 sm:text-sm"
+              >
+                <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Print Report</span>
+              </button>
+              <Button
+                type="button"
+                leftIcon={<Download className="h-4 w-4" />}
+                onClick={handleExportCSV}
+                disabled={breakdown.length === 0}
+                className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+              >
+                Export CSV
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Period Filter Bar */}
-      <Card>
-        <CardContent className="p-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
-            {(['daily', 'monthly', 'yearly'] as ReportPeriod[]).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => setPeriod(p)}
-                className={`px-4 py-1.5 text-xs sm:text-sm font-medium rounded-md capitalize transition ${
-                  period === p
-                    ? 'bg-emerald-700 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {p} Report
-              </button>
-            ))}
+      <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-3.5 shadow-sm backdrop-blur-md print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="Report period"
+            className="inline-flex flex-wrap gap-1.5"
+          >
+            {(['daily', 'monthly', 'yearly'] as ReportPeriod[]).map((p) => {
+              const isSelected = period === p;
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setPeriod(p)}
+                  className={`rounded-xl px-4 py-2 text-xs font-semibold capitalize transition sm:text-sm ${
+                    isSelected
+                      ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md shadow-emerald-700/20'
+                      : 'bg-slate-100/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                  }`}
+                >
+                  {p} Report
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {period === 'daily' && (
               <select
+                aria-label="Select month"
                 value={month}
                 onChange={(e) => setMonth(Number(e.target.value))}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:text-sm"
               >
                 {MONTHS.map((mName, idx) => (
                   <option key={mName} value={idx + 1}>
@@ -194,9 +275,10 @@ export default function ReportsPage() {
             )}
 
             <select
+              aria-label="Select year"
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:text-sm"
             >
               {[now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1].map((y) => (
                 <option key={y} value={y}>
@@ -205,20 +287,20 @@ export default function ReportsPage() {
               ))}
             </select>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4" />
-          <span>{error}</span>
+        <div className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+          <span className="break-words">{error}</span>
         </div>
       )}
 
       {loading ? (
-        <Card>
-          <CardContent className="p-12 flex justify-center items-center text-slate-500">
-            <Loader2 className="w-5 h-5 animate-spin mr-2 text-emerald-700" />
+        <Card className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+          <CardContent className="flex items-center justify-center p-12 text-sm text-slate-500">
+            <Loader2 className="mr-2 h-5 w-5 animate-spin text-emerald-700" aria-hidden="true" />
             Generating report summary...
           </CardContent>
         </Card>
@@ -227,144 +309,119 @@ export default function ReportsPage() {
           {/* Overall Program Executive Summary */}
           {summary && (
             <div className="space-y-3">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+              <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-500">
                 Overall Program Summary
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <Card>
-                  <CardContent className="p-4 space-y-1">
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span>REGISTERED STUDENTS</span>
-                      <Users className="w-4 h-4 text-emerald-700" />
-                    </div>
-                    <div className="text-2xl font-bold text-slate-900">
-                      {summary.totalStudents}
-                    </div>
-                    <div className="text-xs text-slate-500">
-                      {summary.allergyStudents} with allergy alerts
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="p-4 space-y-1">
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span>INVENTORY ITEMS</span>
-                      <PackageOpen className="w-4 h-4 text-emerald-700" />
-                    </div>
-                    <div className="text-2xl font-bold text-slate-900">
-                      {summary.totalIngredients}
-                    </div>
-                    <div className="text-xs text-amber-700">
-                      {summary.lowStockCount} low stock • {summary.expiringCount} expiring
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="p-4 space-y-1">
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span>MEALS & SERVINGS</span>
-                      <UtensilsCrossed className="w-4 h-4 text-emerald-700" />
-                    </div>
-                    <div className="text-2xl font-bold text-slate-900">
-                      {summary.totalServingsPlanned.toLocaleString('en-IN')}
-                    </div>
-                    <div className="text-xs text-slate-500">
-                      Across {summary.totalMenus} planned menus
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="p-4 space-y-1">
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span>FOOD WASTE</span>
-                      <Trash2 className="w-4 h-4 text-red-600" />
-                    </div>
-                    <div className="text-2xl font-bold text-slate-900">
-                      {summary.overallWasteRate}%
-                    </div>
-                    <div className="text-xs text-red-600">
-                      {summary.totalWasted} units (₹{summary.totalWasteCost.toLocaleString('en-IN')})
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="p-4 space-y-1">
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span>PROCUREMENT SPEND</span>
-                      <Receipt className="w-4 h-4 text-emerald-700" />
-                    </div>
-                    <div className="text-2xl font-bold text-slate-900">
-                      ₹{summary.totalPOSpend.toLocaleString('en-IN')}
-                    </div>
-                    <div className="text-xs text-slate-500">
-                      {summary.totalPurchaseOrders} POs ({summary.pendingPOCount} open)
-                    </div>
-                  </CardContent>
-                </Card>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                {summaryCards.map(({ label, value, sub, subClass, icon: Icon, accent }) => (
+                  <Card
+                    key={label}
+                    className="rounded-3xl border-slate-200/90 bg-white/90 shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md"
+                  >
+                    <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 text-[11px] font-bold tracking-wider text-slate-500">
+                          {label}
+                        </div>
+                        <div className={`shrink-0 rounded-xl p-2 ${accent}`}>
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="break-words text-[clamp(1.25rem,2vw,1.6rem)] font-extrabold tracking-tight text-slate-900">
+                          {value}
+                        </div>
+                        <div className={`break-words text-xs font-medium ${subClass}`}>{sub}</div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
             </div>
           )}
 
           {/* Period Breakdown Table */}
-          <Card>
-            <CardContent className="p-0 overflow-x-auto">
-              <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-                <div className="flex items-center gap-2 font-bold text-sm text-slate-900">
-                  <BarChart3 className="w-4 h-4 text-emerald-700" />
-                  <span className="capitalize">{period} Operational Breakdown</span>
-                </div>
-                <span className="text-xs text-slate-500">{breakdown.length} period records</span>
+          <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <BarChart3 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                <span className="capitalize">{period} Operational Breakdown</span>
               </div>
+              <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-0.5 text-xs font-semibold whitespace-nowrap text-emerald-900">
+                {breakdown.length} period record{breakdown.length === 1 ? '' : 's'}
+              </span>
+            </div>
 
+            <CardContent className="overflow-x-auto p-0">
               {breakdown.length === 0 ? (
                 <div className="p-12 text-center text-sm text-slate-500">
                   No menu, waste, or purchase order records found for this {period} period.
                 </div>
               ) : (
-                <table className="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
-                      <th className="py-3 px-4">
+                <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
+                  <thead className="bg-slate-50/90">
+                    <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="whitespace-nowrap px-4 py-3">
                         {period === 'daily' ? 'Date' : period === 'monthly' ? 'Month' : 'Year'}
                       </th>
-                      <th className="py-3 px-4">Menus</th>
-                      <th className="py-3 px-4">Planned Servings</th>
-                      <th className="py-3 px-4">Food Prepared</th>
-                      <th className="py-3 px-4">Food Wasted</th>
-                      <th className="py-3 px-4">Waste %</th>
-                      <th className="py-3 px-4">Waste Loss (₹)</th>
-                      <th className="py-3 px-4">Purchase Orders</th>
-                      <th className="py-3 px-4">PO Spend (₹)</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-right">Menus</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-right">Planned Servings</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-right">Food Prepared</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-right">Food Wasted</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-center">Waste %</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-right">Waste Loss (₹)</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-right">Purchase Orders</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-right">PO Spend (₹)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {breakdown.map((row) => (
-                      <tr key={row.periodKey} className="hover:bg-slate-50/60">
-                        <td className="py-3 px-4 font-bold text-slate-900">{row.periodKey}</td>
-                        <td className="py-3 px-4 text-slate-700">{row.menusCount}</td>
-                        <td className="py-3 px-4 text-slate-700">
-                          {row.servingsPlanned.toLocaleString('en-IN')}
-                        </td>
-                        <td className="py-3 px-4 text-slate-700">{row.preparedQty}</td>
-                        <td className="py-3 px-4 font-medium text-red-600">{row.wastedQty}</td>
-                        <td className="py-3 px-4">
-                          <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
-                            {row.wasteRate}%
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-slate-700">
-                          ₹{row.wasteCost.toLocaleString('en-IN')}
-                        </td>
-                        <td className="py-3 px-4 text-slate-700">{row.poCount}</td>
-                        <td className="py-3 px-4 font-semibold text-emerald-800">
-                          ₹{row.poSpend.toLocaleString('en-IN')}
-                        </td>
-                      </tr>
-                    ))}
+                  <tbody className="divide-y divide-slate-100 text-slate-800">
+                    {breakdown.map((row) => {
+                      const wasteBadgeClass =
+                        row.wasteRate > 5
+                          ? 'border-rose-200 bg-rose-50 text-rose-700'
+                          : row.wasteRate > 0
+                            ? 'border-amber-200 bg-amber-50 text-amber-800'
+                            : 'border-emerald-200 bg-emerald-50 text-emerald-700';
+
+                      return (
+                        <tr
+                          key={row.periodKey}
+                          className="transition-colors hover:bg-emerald-50/40"
+                        >
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-bold text-slate-900">
+                            {row.periodKey}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs text-slate-700">
+                            {row.menusCount}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs text-slate-700">
+                            {row.servingsPlanned.toLocaleString('en-IN')}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs text-slate-700">
+                            {row.preparedQty}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs font-semibold text-rose-700">
+                            {row.wastedQty}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-center">
+                            <span
+                              className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${wasteBadgeClass}`}
+                            >
+                              {row.wasteRate}%
+                            </span>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs text-slate-700">
+                            ₹{row.wasteCost.toLocaleString('en-IN')}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs text-slate-700">
+                            {row.poCount}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs font-bold text-emerald-800">
+                            ₹{row.poSpend.toLocaleString('en-IN')}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               )}

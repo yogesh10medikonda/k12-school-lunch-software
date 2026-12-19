@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -53,6 +52,8 @@ interface PurchaseOrderRecord {
   totalAmount: number;
   notes?: string;
 }
+
+const STATUS_TABS = ['', 'Pending', 'Ordered', 'Received', 'Cancelled'] as const;
 
 export default function PurchaseOrdersPage() {
   const { hasPermission } = useRole();
@@ -182,10 +183,7 @@ export default function PurchaseOrdersPage() {
     }
   };
 
-  const handleUpdateStatus = async (
-    id: string,
-    status: POStatus
-  ) => {
+  const handleUpdateStatus = async (id: string, status: POStatus) => {
     setBusyId(id);
 
     try {
@@ -197,9 +195,7 @@ export default function PurchaseOrdersPage() {
       await loadAll();
     } catch (err: unknown) {
       alert(
-        err instanceof Error
-          ? err.message
-          : 'Failed to update status'
+        err instanceof Error ? err.message : 'Failed to update status'
       );
     } finally {
       setBusyId(null);
@@ -218,9 +214,7 @@ export default function PurchaseOrdersPage() {
 
       await loadAll();
     } catch (err: unknown) {
-      alert(
-        err instanceof Error ? err.message : 'Failed to delete'
-      );
+      alert(err instanceof Error ? err.message : 'Failed to delete');
     } finally {
       setBusyId(null);
     }
@@ -229,153 +223,207 @@ export default function PurchaseOrdersPage() {
   const badgeStyle = (status: POStatus) => {
     switch (status) {
       case 'Received':
-        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        return 'border-emerald-200 bg-emerald-50 text-emerald-700';
       case 'Ordered':
-        return 'bg-blue-50 text-blue-700 border-blue-200';
+        return 'border-sky-200 bg-sky-50 text-sky-700';
       case 'Cancelled':
-        return 'bg-red-50 text-red-700 border-red-200';
+        return 'border-rose-200 bg-rose-50 text-rose-700';
+      case 'Draft':
+        return 'border-slate-200 bg-slate-100 text-slate-700';
       default:
-        return 'bg-amber-50 text-amber-700 border-amber-200';
+        return 'border-amber-200 bg-amber-50 text-amber-800';
     }
   };
 
   const modalTotal = lineItems.reduce(
     (sum, it) =>
       sum +
-      (Number(it.quantityOrdered) || 0) *
-        (Number(it.unitPrice) || 0),
+      (Number(it.quantityOrdered) || 0) * (Number(it.unitPrice) || 0),
     0
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Purchase Orders & Receiving
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Order low-stock ingredients from vendors and automatically replenish inventory upon receipt.
-          </p>
-        </div>
-
-        {canCreate && (
-          <div className="flex flex-wrap items-center gap-2">
-            {lowStockIngredients.length > 0 && (
-              <Button
-                variant="outline"
-                leftIcon={<Sparkles className="w-4 h-4 text-amber-600" />}
-                onClick={() => openModal(true)}
-              >
-                Order {lowStockIngredients.length} Low-Stock Items
-              </Button>
-            )}
-
-            <Button
-              leftIcon={<Plus className="w-4 h-4" />}
-              onClick={() => openModal(false)}
-            >
-              Create Purchase Order
-            </Button>
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
+      {/* Unified Dark Emerald-Slate Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
+            backgroundSize: '26px 26px',
+          }}
+        />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+              <Receipt className="h-3 w-3 shrink-0" aria-hidden="true" />
+              Procurement &amp; Receiving
+            </span>
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+              Purchase Orders &amp; Receiving
+            </h1>
+            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+              Order low-stock ingredients from vendors and automatically replenish inventory upon receipt.
+            </p>
           </div>
-        )}
+
+          {canCreate && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {lowStockIngredients.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => openModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/30 bg-amber-400/15 px-4 py-2 text-xs font-semibold text-amber-100 backdrop-blur-sm transition hover:bg-amber-400/25 sm:text-sm"
+                >
+                  <Sparkles className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+                  <span>Order {lowStockIngredients.length} Low-Stock Items</span>
+                </button>
+              )}
+
+              <Button
+                type="button"
+                leftIcon={<Plus className="h-4 w-4" />}
+                onClick={() => openModal(false)}
+                className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+              >
+                Create Purchase Order
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-2">
-        {(['', 'Pending', 'Ordered', 'Received', 'Cancelled'] as const).map(
-          (st) => (
-            <button
-              key={st || 'ALL'}
-              type="button"
-              onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
-                statusFilter === st
-                  ? 'bg-emerald-700 text-white border-emerald-700'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              {st || 'All Orders'}
-            </button>
-          )
-        )}
+      {/* Status Filter Pill Bar */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-3 shadow-sm backdrop-blur-md">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="Filter purchase orders by status"
+            className="inline-flex flex-wrap gap-1.5"
+          >
+            {STATUS_TABS.map((st) => {
+              const isSelected = statusFilter === st;
+              return (
+                <button
+                  key={st || 'ALL'}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setStatusFilter(st)}
+                  className={`rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                    isSelected
+                      ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md shadow-emerald-700/20'
+                      : 'bg-slate-100/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                  }`}
+                >
+                  {st || 'All Orders'}
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-medium whitespace-nowrap text-emerald-900">
+            Showing <strong className="text-emerald-950">{orders.length}</strong> order
+            {orders.length === 1 ? '' : 's'}
+          </span>
+        </div>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4" />
-          <span>{error}</span>
+        <div className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+          <span className="break-words">{error}</span>
         </div>
       )}
 
       {/* Orders List */}
-      <Card>
-        <CardContent className="p-0 overflow-x-auto">
+      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <Receipt className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+            <span>Purchase Order Log</span>
+          </div>
+          {lowStockIngredients.length > 0 && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-0.5 text-xs font-semibold whitespace-nowrap text-amber-800">
+              {lowStockIngredients.length} low-stock item
+              {lowStockIngredients.length === 1 ? '' : 's'}
+            </span>
+          )}
+        </div>
+
+        <CardContent className="overflow-x-auto p-0">
           {loading ? (
-            <div className="p-10 flex justify-center text-slate-500">
-              <Loader2 className="w-5 h-5 animate-spin mr-2" />
+            <div className="flex items-center justify-center p-12 text-sm text-slate-500">
+              <Loader2 className="mr-2 h-5 w-5 animate-spin text-emerald-700" aria-hidden="true" />
               Loading purchase orders...
             </div>
           ) : orders.length === 0 ? (
             <div className="p-12 text-center text-sm text-slate-500">
               No purchase orders found. Click{' '}
-              <strong>Create Purchase Order</strong> to order ingredients.
+              <strong className="text-slate-800">Create Purchase Order</strong> to order ingredients.
             </div>
           ) : (
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
-                  <th className="py-3 px-4">PO #</th>
-                  <th className="py-3 px-4">Vendor</th>
-                  <th className="py-3 px-4">Order Date</th>
-                  <th className="py-3 px-4">Items Ordered</th>
-                  <th className="py-3 px-4">Total (₹)</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+            <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
+              <thead className="bg-slate-50/90">
+                <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <th className="whitespace-nowrap px-4 py-3">PO #</th>
+                  <th className="whitespace-nowrap px-4 py-3">Vendor</th>
+                  <th className="whitespace-nowrap px-4 py-3">Order Date</th>
+                  <th className="whitespace-nowrap px-4 py-3">Items Ordered</th>
+                  <th className="whitespace-nowrap px-4 py-3">Total (₹)</th>
+                  <th className="whitespace-nowrap px-4 py-3">Status</th>
+                  <th className="whitespace-nowrap px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 text-slate-800">
                 {orders.map((po) => (
                   <tr
                     key={po._id}
-                    className="hover:bg-slate-50/60"
+                    className="transition-colors hover:bg-emerald-50/40"
                   >
-                    <td className="py-3 px-4 font-bold text-slate-900">
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-bold text-slate-900">
                       {po.poNumber}
                     </td>
 
-                    <td className="py-3 px-4 text-slate-800">
-                      {po.vendor?.name || 'Vendor'}
+                    <td className="px-4 py-3 font-medium text-slate-900">
+                      <div className="break-words">{po.vendor?.name || 'Vendor'}</div>
                     </td>
 
-                    <td className="py-3 px-4 text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">
                       {new Date(po.orderDate).toISOString().slice(0, 10)}
                     </td>
 
-                    <td className="py-3 px-4 text-xs text-slate-700 space-y-0.5">
+                    <td className="space-y-0.5 px-4 py-3 text-xs text-slate-700">
                       {po.items.map((it, idx) => {
                         const ingName =
-                          typeof it.ingredient === 'object' &&
-                          it.ingredient
+                          typeof it.ingredient === 'object' && it.ingredient
                             ? it.ingredient.name
                             : 'Ingredient';
 
                         return (
-                          <div key={idx}>
-                            • {ingName}: {it.quantityOrdered} {it.unit}
+                          <div key={idx} className="break-words">
+                            • {ingName}:{' '}
+                            <span className="font-mono font-medium text-slate-900">
+                              {it.quantityOrdered} {it.unit}
+                            </span>
                           </div>
                         );
                       })}
                     </td>
 
-                    <td className="py-3 px-4 font-semibold text-slate-900">
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-bold text-slate-900">
                       ₹{po.totalAmount.toLocaleString('en-IN')}
                     </td>
 
-                    <td className="py-3 px-4">
+                    <td className="whitespace-nowrap px-4 py-3">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${badgeStyle(
+                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badgeStyle(
                           po.status
                         )}`}
                       >
@@ -383,34 +431,29 @@ export default function PurchaseOrdersPage() {
                       </span>
                     </td>
 
-                    <td className="py-3 px-4 text-right">
+                    <td className="whitespace-nowrap px-4 py-3 text-right">
                       {canCreate && (
-                        <div className="inline-flex items-center gap-1.5">
+                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                           {po.status === 'Pending' && (
                             <button
                               type="button"
                               disabled={busyId === po._id}
-                              onClick={() =>
-                                handleUpdateStatus(po._id, 'Ordered')
-                              }
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 text-white text-xs hover:bg-blue-700 disabled:opacity-50"
+                              onClick={() => handleUpdateStatus(po._id, 'Ordered')}
+                              className="inline-flex items-center gap-1 rounded-xl bg-sky-600 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition hover:bg-sky-700 disabled:opacity-50"
                             >
-                              <Truck className="w-3.5 h-3.5" />
+                              <Truck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                               Mark Ordered
                             </button>
                           )}
 
-                          {(po.status === 'Pending' ||
-                            po.status === 'Ordered') && (
+                          {(po.status === 'Pending' || po.status === 'Ordered') && (
                             <button
                               type="button"
                               disabled={busyId === po._id}
-                              onClick={() =>
-                                handleUpdateStatus(po._id, 'Received')
-                              }
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-700 text-white text-xs hover:bg-emerald-800 disabled:opacity-50"
+                              onClick={() => handleUpdateStatus(po._id, 'Received')}
+                              className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition hover:bg-emerald-800 disabled:opacity-50"
                             >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                               Receive Stock
                             </button>
                           )}
@@ -420,10 +463,11 @@ export default function PurchaseOrdersPage() {
                               type="button"
                               disabled={busyId === po._id}
                               onClick={() => handleDelete(po._id)}
-                              className="p-1 text-slate-400 hover:text-red-600"
+                              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
                               title="Delete PO"
+                              aria-label={`Delete purchase order ${po.poNumber}`}
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </button>
                           )}
                         </div>
@@ -439,32 +483,38 @@ export default function PurchaseOrdersPage() {
 
       {/* Create PO Modal */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-2xl w-full shadow-xl border border-slate-200 overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-              <h2 className="font-bold text-slate-900">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-po-modal-title"
+        >
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+              <h2 id="create-po-modal-title" className="text-base font-bold text-slate-900">
                 Create Purchase Order
               </h2>
 
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="text-slate-400"
+                aria-label="Close modal"
+                className="rounded-xl p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
               >
-                <X className="w-5 h-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
-            <form onSubmit={handleCreate} className="p-5 space-y-4">
+            <form onSubmit={handleCreate} className="space-y-4 p-6">
               {formError && (
-                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                <div className="rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
                   {formError}
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700">
                     Vendor
                   </label>
 
@@ -472,7 +522,7 @@ export default function PurchaseOrdersPage() {
                     required
                     value={vendorId}
                     onChange={(e) => setVendorId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   >
                     <option value="">Select vendor...</option>
                     {vendors.map((v) => (
@@ -483,26 +533,24 @@ export default function PurchaseOrdersPage() {
                   </select>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700">
                     Expected Delivery
                   </label>
 
                   <input
                     type="date"
                     value={expectedDelivery}
-                    onChange={(e) =>
-                      setExpectedDelivery(e.target.value)
-                    }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    onChange={(e) => setExpectedDelivery(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
               </div>
 
               {/* Line Items */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-medium text-slate-700">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-slate-700">
                     Order Items
                   </label>
 
@@ -520,20 +568,21 @@ export default function PurchaseOrdersPage() {
                           },
                         ])
                       }
-                      className="text-xs font-medium text-emerald-700 hover:underline"
+                      className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
                     >
                       + Add Ingredient
                     </button>
                   )}
                 </div>
 
-                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
                   {lineItems.map((row, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-12 gap-2 items-center"
+                      className="grid grid-cols-1 items-center gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-2.5 sm:grid-cols-12 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
                     >
                       <select
+                        aria-label={`Ingredient for line item ${idx + 1}`}
                         value={row.ingredient}
                         onChange={(e) => {
                           const ing = ingredients.find(
@@ -552,7 +601,7 @@ export default function PurchaseOrdersPage() {
                             )
                           );
                         }}
-                        className="col-span-5 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:col-span-5"
                       >
                         {ingredients.map((ing) => (
                           <option key={ing._id} value={ing._id}>
@@ -565,6 +614,7 @@ export default function PurchaseOrdersPage() {
                         type="number"
                         min={1}
                         step="any"
+                        aria-label={`Quantity ordered for line item ${idx + 1}`}
                         placeholder="Qty"
                         value={row.quantityOrdered}
                         onChange={(e) =>
@@ -579,16 +629,17 @@ export default function PurchaseOrdersPage() {
                             )
                           )
                         }
-                        className="col-span-3 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:col-span-3"
                       />
 
-                      <div className="col-span-3 flex items-center gap-1">
-                        <span className="text-xs text-slate-400">₹</span>
+                      <div className="flex items-center gap-1.5 sm:col-span-3">
+                        <span className="text-xs font-medium text-slate-400">₹</span>
 
                         <input
                           type="number"
                           min={0}
                           step="any"
+                          aria-label={`Unit price for line item ${idx + 1}`}
                           placeholder="Price/unit"
                           value={row.unitPrice}
                           onChange={(e) =>
@@ -603,32 +654,38 @@ export default function PurchaseOrdersPage() {
                               )
                             )
                           }
-                          className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                         />
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setLineItems((prev) =>
-                            prev.filter((_, i) => i !== idx)
-                          )
-                        }
-                        className="col-span-1 text-slate-400 hover:text-red-600"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <div className="flex justify-end sm:col-span-1 sm:justify-center">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setLineItems((prev) =>
+                              prev.filter((_, i) => i !== idx)
+                            )
+                          }
+                          aria-label={`Remove line item ${idx + 1}`}
+                          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                 <div className="text-sm font-bold text-slate-900">
-                  Order Total: ₹{modalTotal.toLocaleString('en-IN')}
+                  Order Total:{' '}
+                  <span className="font-mono text-emerald-800">
+                    ₹{modalTotal.toLocaleString('en-IN')}
+                  </span>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
                     variant="outline"

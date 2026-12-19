@@ -279,48 +279,89 @@ export default function VendorsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Vendor Directory & Price Comparisons
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Maintain suppliers, contracts, price-per-unit comparisons, and catalogs.
-          </p>
-        </div>
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
+      {/* Unified Dark Emerald-Slate Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
+            backgroundSize: '26px 26px',
+          }}
+        />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+              <Building2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+              Procurement &amp; Suppliers
+            </span>
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+              Vendor Directory &amp; Price Comparisons
+            </h1>
+            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+              Maintain suppliers, contracts, price-per-unit comparisons, and catalogs.
+            </p>
+          </div>
 
-        {hasPermission('manage_vendors') && (
-          <Button leftIcon={<Plus className="w-4 h-4" />} onClick={openCreate}>
-            Add Supplier
-          </Button>
-        )}
+          {hasPermission('manage_vendors') && (
+            <Button
+              type="button"
+              leftIcon={<Plus className="h-4 w-4" />}
+              onClick={openCreate}
+              className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+            >
+              Add Supplier
+            </Button>
+          )}
+        </div>
       </div>
 
-      <FilterPanel
-        searchQuery={filters.search}
-        onSearchChange={(val) => setFiltersAndResetPage({ search: val })}
-        searchPlaceholder="Search by vendor name or contact person..."
-        filters={[
-          {
-            key: 'status',
-            label: 'Status',
-            options: STATUS_OPTIONS.map((opt) => ({
-              label: opt.label,
-              value: opt.value,
-            })),
-          },
-        ]}
-        selectedFilters={filters}
-        onFilterChange={handleFilterChange}
-        onResetFilters={handleResetFilters}
-      />
+      {/* Filters */}
+      <div className="min-w-0">
+        <FilterPanel
+          searchQuery={filters.search}
+          onSearchChange={(val) => setFiltersAndResetPage({ search: val })}
+          searchPlaceholder="Search by vendor name or contact person..."
+          filters={[
+            {
+              key: 'status',
+              label: 'Status',
+              options: STATUS_OPTIONS.map((opt) => ({
+                label: opt.label,
+                value: opt.value,
+              })),
+            },
+          ]}
+          selectedFilters={filters}
+          onFilterChange={handleFilterChange}
+          onResetFilters={handleResetFilters}
+        />
+      </div>
 
-      <Card>
+      {/* Vendors Directory Table */}
+      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <Building2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+            <span>Supplier Directory</span>
+          </div>
+          {!listLoading && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-0.5 text-xs font-medium whitespace-nowrap text-emerald-900">
+              <strong className="text-emerald-950">{meta?.total ?? vendors.length}</strong>{' '}
+              supplier{(meta?.total ?? vendors.length) === 1 ? '' : 's'}
+            </span>
+          )}
+        </div>
+
         <CardContent className="p-0">
           {listLoading ? (
             <div className="p-6">
-              <TableSkeleton rows={6} columns={6} />
+              <TableSkeleton rows={6} columns={7} />
             </div>
           ) : isEmpty ? (
             <EmptyState
@@ -331,98 +372,101 @@ export default function VendorsPage() {
               onAction={openCreate}
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm divide-y divide-slate-100">
-                <thead className="bg-slate-50">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Vendor Name
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Contact Person
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Contact Info
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Address
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Rating
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                      Status
-                    </th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-800">
-                  {vendors.map((vendor) => (
-                    <tr
-                      key={vendor._id}
-                      className="hover:bg-slate-50/80 transition-colors"
-                    >
-                      <td className="px-4 py-3 font-medium">
-                        {vendor.name}
-                      </td>
-                      <td className="px-4 py-3">{vendor.contactPerson || '—'}</td>
-                      <td className="px-4 py-3">
-                        <div>{vendor.email || '—'}</div>
-                        {vendor.phone && (
-                          <div className="text-xs text-slate-400">{vendor.phone}</div>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">{vendor.address || '—'}</td>
-                      <td className="px-4 py-3">
-                        {vendor.rating ? (
-                          <span className="inline-flex items-center gap-1 font-medium text-amber-700">
-                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-                            {vendor.rating} / 5
-                          </span>
-                        ) : (
-                          <span className="text-slate-400">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={vendor.status} />
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          {hasPermission('manage_vendors') && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => openEdit(vendor._id)}
-                              aria-label={`Edit ${vendor.name}`}
-                            >
-                              <Edit className="w-3.5 h-3.5" />
-                            </Button>
-                          )}
-                          {hasPermission('manage_vendors') && (
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => handleDelete(vendor._id, vendor.name)}
-                              aria-label={`Delete ${vendor.name}`}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
+                  <thead className="bg-slate-50/90">
+                    <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="whitespace-nowrap px-4 py-3">Vendor Name</th>
+                      <th className="whitespace-nowrap px-4 py-3">Contact Person</th>
+                      <th className="whitespace-nowrap px-4 py-3">Contact Info</th>
+                      <th className="whitespace-nowrap px-4 py-3">Address</th>
+                      <th className="whitespace-nowrap px-4 py-3">Rating</th>
+                      <th className="whitespace-nowrap px-4 py-3">Status</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-right">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-800">
+                    {vendors.map((vendor) => (
+                      <tr
+                        key={vendor._id}
+                        className="transition-colors hover:bg-emerald-50/40"
+                      >
+                        <td className="px-4 py-3 font-semibold text-slate-900">
+                          <div className="break-words">{vendor.name}</div>
+                        </td>
+                        <td className="px-4 py-3 text-slate-700">
+                          <div className="break-words">{vendor.contactPerson || '—'}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="break-all text-slate-800">
+                            {vendor.email || '—'}
+                          </div>
+                          {vendor.phone && (
+                            <div className="font-mono text-xs text-slate-500">
+                              {vendor.phone}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-slate-700">
+                          <div className="max-w-xs break-words text-xs sm:text-sm">
+                            {vendor.address || '—'}
+                          </div>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3">
+                          {vendor.rating ? (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                              <Star
+                                className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500"
+                                aria-hidden="true"
+                              />
+                              {vendor.rating} / 5
+                            </span>
+                          ) : (
+                            <span className="text-slate-400">—</span>
+                          )}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <StatusBadge status={vendor.status} />
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            {hasPermission('manage_vendors') && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => openEdit(vendor._id)}
+                                aria-label={`Edit ${vendor.name}`}
+                              >
+                                <Edit className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Button>
+                            )}
+                            {hasPermission('manage_vendors') && (
+                              <Button
+                                type="button"
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => handleDelete(vendor._id, vendor.name)}
+                                aria-label={`Delete ${vendor.name}`}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
               {meta && (
-                <div className="border-t border-slate-100 px-4 py-3 bg-slate-50/50 flex items-center justify-between text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 text-xs text-slate-600">
                   <div>
                     Showing{' '}
                     <span className="font-semibold text-slate-900">
-                      {Math.min((page - 1) * limit + 1, meta.total)}
+                      {meta.total === 0 ? 0 : Math.min((page - 1) * limit + 1, meta.total)}
                     </span>{' '}
                     to{' '}
                     <span className="font-semibold text-slate-900">
@@ -430,20 +474,22 @@ export default function VendorsPage() {
                     </span>{' '}
                     of <span className="font-semibold text-slate-900">{meta.total}</span> vendors
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <Button
+                      type="button"
                       variant="outline"
                       size="icon-sm"
                       onClick={() => setPage((p) => Math.max(p - 1, 1))}
                       disabled={page === 1}
                       aria-label="Previous page"
                     >
-                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>
-                    <span className="px-2 font-medium">
-                      Page {page} of {meta.totalPages}
+                    <span className="whitespace-nowrap px-2 font-medium text-slate-700">
+                      Page {page} of {meta.totalPages || 1}
                     </span>
                     <Button
+                      type="button"
                       variant="outline"
                       size="icon-sm"
                       onClick={() =>
@@ -452,12 +498,12 @@ export default function VendorsPage() {
                       disabled={page >= meta.totalPages}
                       aria-label="Next page"
                     >
-                      <ChevronRight className="w-3.5 h-3.5" />
+                      <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
               )}
-            </div>
+            </>
           )}
         </CardContent>
       </Card>
@@ -474,10 +520,10 @@ export default function VendorsPage() {
         maxWidth="lg"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-700">
-                Vendor name <span className="text-rose-500 ml-0.5">*</span>
+                Vendor name <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
                 {...register('name')}
@@ -604,16 +650,14 @@ export default function VendorsPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">
             <Button type="button" variant="outline" onClick={closeModal}>
               Cancel
             </Button>
             <Button
               type="submit"
               isLoading={isSubmitting}
-              loadingText={
-                mode === 'create' ? 'Adding…' : 'Saving…'
-              }
+              loadingText={mode === 'create' ? 'Adding…' : 'Saving…'}
               disabled={isSubmitting}
             >
               {mode === 'create' ? 'Add Supplier' : 'Save Changes'}

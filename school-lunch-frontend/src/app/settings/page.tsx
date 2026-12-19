@@ -7,6 +7,9 @@ import {
   CheckCircle2,
   Database,
   AlertTriangle,
+  Loader2,
+  KeyRound,
+  Sparkles,
 } from 'lucide-react';
 
 import { useRole, UserRole } from '@/lib/auth/roles';
@@ -19,6 +22,17 @@ const STAFF_ROLES: UserRole[] = [
   'Inventory Manager',
   'Kitchen Staff',
 ];
+
+const ROLE_ACCENTS: Record<UserRole, string> = {
+  Administrator:
+    'text-emerald-700 bg-gradient-to-br from-emerald-50 to-teal-100/80 ring-1 ring-emerald-200/70',
+  Nutritionist:
+    'text-teal-700 bg-gradient-to-br from-teal-50 to-cyan-100/80 ring-1 ring-teal-200/70',
+  'Inventory Manager':
+    'text-sky-700 bg-gradient-to-br from-sky-50 to-indigo-100/70 ring-1 ring-sky-200/70',
+  'Kitchen Staff':
+    'text-amber-700 bg-gradient-to-br from-amber-50 to-orange-100/70 ring-1 ring-amber-200/70',
+};
 
 type StaffDraft = {
   name: string;
@@ -473,46 +487,84 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
-
-      {/* PAGE HEADER */}
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-6 w-6 text-emerald-700" />
-
-          <h1 className="text-2xl font-bold text-slate-900">
-            Settings
-          </h1>
-        </div>
-
-        <p className="text-sm text-slate-600">
-          Manage school staff accounts, roles and application settings.
-        </p>
-
-        <p className="text-xs text-slate-500">
-          Signed in as: {currentUser?.name ?? 'School User'}
-        </p>
-      </div>
-
-      {/* SAMPLE SCHOOL DATASET CARD */}
-      <Card className="border-emerald-200 bg-emerald-50/60">
-        <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-bold text-slate-900">
-              Sample School Dataset
-            </h2>
-
-            <p className="text-xs text-slate-600">
-              Populate allergy-flagged students, low-stock & expiring inventory, scheduled menus, open purchase orders, and waste logs.
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
+      {/* Unified Dark Emerald-Slate Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage:
+              'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
+            backgroundSize: '26px 26px',
+          }}
+        />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+              <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
+              Access Control &amp; Configuration
+            </span>
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+              Settings
+            </h1>
+            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+              Manage school staff accounts, roles, login PINs, and application sample data.
             </p>
           </div>
 
-          <Button onClick={handleLoadSampleData} disabled={seeding}>
-            {seeding
-              ? 'Populating...'
-              : seedDone
-                ? 'Sample Data Loaded!'
-                : 'Load Sample Data'}
+          <div className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs text-emerald-100 backdrop-blur-sm">
+            <KeyRound className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+            <span className="break-words">
+              Signed in as:{' '}
+              <strong className="font-semibold text-white">
+                {currentUser?.name ?? 'School User'}
+              </strong>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* SAMPLE SCHOOL DATASET CARD */}
+      <Card className="rounded-3xl border-emerald-200/90 bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 shadow-sm">
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+          <div className="flex min-w-0 flex-1 items-start gap-3.5">
+            <div className="shrink-0 rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-100 p-2.5 text-emerald-800 ring-1 ring-emerald-200/80">
+              <Sparkles className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <h2 className="break-words text-sm font-bold text-slate-900 sm:text-base">
+                Sample School Dataset
+              </h2>
+              <p className="max-w-2xl break-words text-xs leading-relaxed text-slate-600 sm:text-sm">
+                Populate allergy-flagged students, low-stock &amp; expiring inventory, scheduled menus, open purchase orders, and food-waste logs.
+              </p>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            onClick={handleLoadSampleData}
+            disabled={seeding}
+            className="shrink-0 bg-emerald-700 font-semibold text-white shadow-sm hover:bg-emerald-800"
+          >
+            {seeding ? (
+              <span className="inline-flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                Populating...
+              </span>
+            ) : seedDone ? (
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                Sample Data Loaded!
+              </span>
+            ) : (
+              'Load Sample Data'
+            )}
           </Button>
         </CardContent>
       </Card>
@@ -520,21 +572,21 @@ export default function SettingsPage() {
       {/* SAMPLE DATA RESULT */}
       {(seedError || seedDone) && (
         <Card
-          className={
+          className={`rounded-3xl shadow-sm ${
             seedDone
-              ? 'border-emerald-200 bg-emerald-50'
-              : 'border-amber-200 bg-amber-50'
-          }
+              ? 'border-emerald-200 bg-emerald-50/90'
+              : 'border-amber-200 bg-amber-50/90'
+          }`}
         >
-          <CardContent className="p-4 space-y-2">
-            <div className="flex items-center gap-2">
+          <CardContent className="space-y-3 p-5">
+            <div className="flex flex-wrap items-center gap-2">
               {seedDone ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-700" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
               ) : (
-                <AlertTriangle className="h-5 w-5 text-amber-700" />
+                <AlertTriangle className="h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
               )}
 
-              <p className="text-sm font-semibold">
+              <p className="break-words text-sm font-bold text-slate-900">
                 {seedDone
                   ? 'All operational modules populated successfully!'
                   : 'Some sample records could not be created.'}
@@ -542,25 +594,31 @@ export default function SettingsPage() {
             </div>
 
             {seedError && (
-              <p className="text-xs text-amber-800">
+              <p className="break-words text-xs font-medium text-amber-800">
                 {seedError}
               </p>
             )}
 
             {seedResults.length > 0 && (
-              <ul className="space-y-1 text-xs">
+              <ul className="max-h-60 space-y-1.5 overflow-y-auto rounded-2xl border border-slate-200/70 bg-white/80 p-3 text-xs">
                 {seedResults.map((result) => (
                   <li
                     key={result.resource}
-                    className="flex items-center gap-2"
+                    className="flex items-start gap-2 text-slate-700"
                   >
                     {result.success ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
+                      <CheckCircle2
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700"
+                        aria-hidden="true"
+                      />
                     ) : (
-                      <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />
+                      <AlertTriangle
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600"
+                        aria-hidden="true"
+                      />
                     )}
 
-                    <span>
+                    <span className="min-w-0 break-words">
                       {result.resource}
                       {!result.success && result.message
                         ? ` — ${result.message}`
@@ -574,21 +632,26 @@ export default function SettingsPage() {
         </Card>
       )}
 
-      {/* STAFF ROLE MANAGEMENT */}
-      <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-emerald-700" />
-
-          <h2 className="text-lg font-bold text-slate-900">
-            Staff Accounts & Permissions
-          </h2>
+      {/* STAFF ROLE MANAGEMENT HEADER */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <div className="min-w-0 space-y-1">
+          <div className="flex items-center gap-2">
+            <Users className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <h2 className="break-words text-base font-bold text-slate-900 sm:text-lg">
+              Staff Accounts &amp; Permissions
+            </h2>
+          </div>
+          <p className="break-words text-xs text-slate-600 sm:text-sm">
+            Configure the login details and numeric PIN for each school staff role.
+          </p>
         </div>
 
-        <p className="text-sm text-slate-600">
-          Configure the login details for each school staff role.
-        </p>
+        <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold whitespace-nowrap text-emerald-900">
+          {STAFF_ROLES.length} roles
+        </span>
       </div>
 
+      {/* STAFF ROLE CARDS */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {STAFF_ROLES.map((role) => {
           const profile = usersByRole?.[role] as
@@ -601,28 +664,31 @@ export default function SettingsPage() {
             | undefined;
 
           return (
-            <Card key={role} className="border-slate-200">
-              <CardContent className="space-y-4 p-5">
-
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900">
+            <Card
+              key={role}
+              className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm transition-all duration-200 hover:border-emerald-400 hover:shadow-md"
+            >
+              <CardContent className="space-y-4 p-5 sm:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="break-words text-base font-bold text-slate-900">
                       {role}
                     </h3>
-
-                    <p className="text-xs text-slate-500">
+                    <span className="inline-flex rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
                       {profile?.badgeText ?? 'Staff account'}
-                    </p>
+                    </span>
                   </div>
 
-                  <ShieldCheck className="h-5 w-5 text-emerald-700" />
+                  <div className={`shrink-0 rounded-2xl p-2.5 ${ROLE_ACCENTS[role]}`}>
+                    <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                  </div>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="space-y-1">
+                <div className="space-y-3.5">
+                  <div className="space-y-1.5">
                     <label
                       htmlFor={`name-${role}`}
-                      className="text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-slate-700"
                     >
                       Staff Name
                     </label>
@@ -632,21 +698,17 @@ export default function SettingsPage() {
                       type="text"
                       value={drafts[role].name}
                       onChange={(event) =>
-                        handleDraftChange(
-                          role,
-                          'name',
-                          event.target.value
-                        )
+                        handleDraftChange(role, 'name', event.target.value)
                       }
                       placeholder="Enter staff name"
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
 
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <label
                       htmlFor={`email-${role}`}
-                      className="text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-slate-700"
                     >
                       Email Address
                     </label>
@@ -656,21 +718,17 @@ export default function SettingsPage() {
                       type="email"
                       value={drafts[role].email}
                       onChange={(event) =>
-                        handleDraftChange(
-                          role,
-                          'email',
-                          event.target.value
-                        )
+                        handleDraftChange(role, 'email', event.target.value)
                       }
                       placeholder="Enter email address"
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
 
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <label
                       htmlFor={`pin-${role}`}
-                      className="text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-slate-700"
                     >
                       Login PIN
                     </label>
@@ -689,15 +747,15 @@ export default function SettingsPage() {
                         )
                       }
                       placeholder="Enter login PIN"
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-mono text-sm tracking-widest text-slate-900 placeholder:font-sans placeholder:tracking-normal placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                   {savedRole === role ? (
-                    <span className="flex items-center gap-1 text-xs font-medium text-emerald-700">
-                      <CheckCircle2 className="h-4 w-4" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       Saved successfully
                     </span>
                   ) : (
@@ -707,13 +765,21 @@ export default function SettingsPage() {
                   )}
 
                   <Button
+                    type="button"
                     onClick={() => handleSaveRole(role)}
                     disabled={savingRole !== null}
+                    className="bg-emerald-700 font-semibold text-white hover:bg-emerald-800"
                   >
-                    {savingRole === role ? 'Saving...' : 'Save Role'}
+                    {savingRole === role ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        Saving...
+                      </span>
+                    ) : (
+                      'Save Role'
+                    )}
                   </Button>
                 </div>
-
               </CardContent>
             </Card>
           );
@@ -721,19 +787,14 @@ export default function SettingsPage() {
       </div>
 
       {/* FOOTER INFORMATION */}
-      <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-        <div className="flex items-start gap-2">
-          <Database className="mt-0.5 h-4 w-4 text-slate-500" />
-
-          <p className="text-xs leading-5 text-slate-600">
-            Sample records are sent to your configured backend API.
-            Loading sample data does not delete existing records.
-            Check each module after loading to confirm the records
-            were saved successfully.
+      <div className="rounded-2xl border border-slate-200/90 bg-slate-50/90 p-4">
+        <div className="flex items-start gap-2.5">
+          <Database className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+          <p className="break-words text-xs leading-5 text-slate-600">
+            Sample records are sent to your configured backend API. Loading sample data does not delete existing records. Check each module after loading to confirm the records were saved successfully.
           </p>
         </div>
       </div>
-
     </div>
   );
 }

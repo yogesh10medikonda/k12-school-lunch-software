@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -11,6 +10,8 @@ import {
   Edit,
   ChevronLeft,
   ChevronRight,
+  Search,
+  ShieldAlert,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -64,6 +65,13 @@ const STATUS_OPTIONS = [
   { label: 'Active', value: 'Active' },
   { label: 'Inactive', value: 'Inactive' },
 ];
+
+const MEAL_BADGE_STYLES: Record<string, string> = {
+  free: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+  reduced: 'border-amber-200 bg-amber-50 text-amber-800',
+  paid: 'border-sky-200 bg-sky-50 text-sky-800',
+  not_eligible: 'border-slate-200 bg-slate-100 text-slate-600',
+};
 
 const DEFAULT_VALUES: StudentFormValues = {
   name: '',
@@ -392,42 +400,70 @@ export default function StudentsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Student Management
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Maintain student rosters, allergy alerts, and meal eligibility programs.
-          </p>
-        </div>
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
+      {/* Unified Dark Emerald-Slate Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage:
+              'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
+            backgroundSize: '26px 26px',
+          }}
+        />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+              <Users className="h-3 w-3 shrink-0" aria-hidden="true" />
+              Student Roster &amp; Dietary Safety
+            </span>
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+              Student Management
+            </h1>
+            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+              Maintain student rosters, allergy alerts, and meal eligibility programs.
+            </p>
+          </div>
 
-        {hasPermission('manage_students') && (
-          <Button
-            leftIcon={<Plus className="w-4 h-4" />}
-            onClick={openCreate}
-          >
-            Register Student
-          </Button>
-        )}
+          {hasPermission('manage_students') && (
+            <Button
+              type="button"
+              leftIcon={<Plus className="h-4 w-4" />}
+              onClick={openCreate}
+              className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+            >
+              Register Student
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Administrator Quick Lookup */}
       {isAdmin && (
-        <Card className="border-emerald-200 bg-gradient-to-r from-emerald-50/80 via-white to-teal-50/60">
-          <CardContent className="p-4 sm:p-5 space-y-4">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                Administrator Only • Direct Student Lookup
-              </span>
-              <h2 className="text-sm font-bold text-slate-900">
-                Search Student by ID & Class
-              </h2>
+        <Card className="rounded-3xl border-emerald-200/90 bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 shadow-sm">
+          <CardContent className="space-y-4 p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex min-w-0 items-start gap-3">
+                <div className="shrink-0 rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-100 p-2.5 text-emerald-800 ring-1 ring-emerald-200/80">
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <div className="min-w-0 space-y-0.5">
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                    Administrator Only • Direct Student Lookup
+                  </span>
+                  <h2 className="break-words text-sm font-bold text-slate-900 sm:text-base">
+                    Search Student by ID &amp; Class
+                  </h2>
+                </div>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Input
                 value={lookupStudentId}
                 onChange={(event) => {
@@ -440,7 +476,7 @@ export default function StudentsPage() {
                   });
                 }}
                 placeholder="Enter Student ID (e.g. STU-1001)"
-                className="sm:col-span-2 bg-white"
+                className="bg-white sm:col-span-2"
               />
 
               <Select
@@ -454,6 +490,7 @@ export default function StudentsPage() {
                     class: classValue,
                   });
                 }}
+                className="bg-white"
               >
                 <option value="all">All Classes</option>
                 {CLASS_OPTIONS.map((classValue) => (
@@ -472,54 +509,63 @@ export default function StudentsPage() {
                   setInspectedStudent(null);
                   handleResetFilters();
                 }}
+                className="bg-white"
               >
                 Clear Lookup
               </Button>
             </div>
 
             {lookupStudentId.trim() && !inspectedStudent && (
-              <p className="text-xs text-amber-700">
+              <p className="rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs font-medium text-amber-800">
                 No matching student found. Check the student ID or selected class.
               </p>
             )}
 
             {inspectedStudent && (
-              <div className="rounded-xl border border-emerald-200 bg-white p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-                <div>
-                  <div className="text-slate-400">Student Name & ID</div>
-                  <div className="font-bold text-slate-900 text-sm">
-                    {inspectedStudent.name} ({inspectedStudent.studentId})
+              <div className="grid grid-cols-1 gap-4 rounded-2xl border border-emerald-200/90 bg-white p-4 text-xs shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+                <div className="min-w-0 space-y-1">
+                  <div className="font-medium text-slate-400">Student Name &amp; ID</div>
+                  <div className="break-words text-sm font-bold text-slate-900">
+                    {inspectedStudent.name}
                   </div>
+                  <span className="inline-block rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                    {inspectedStudent.studentId}
+                  </span>
                 </div>
 
-                <div>
-                  <div className="text-slate-400">Grade & Class</div>
+                <div className="min-w-0 space-y-1">
+                  <div className="font-medium text-slate-400">Grade &amp; Class</div>
                   <div className="font-semibold text-slate-800">
-                    Grade {inspectedStudent.grade} • Class{' '}
-                    {inspectedStudent['class']}
+                    Grade {inspectedStudent.grade} • Class {inspectedStudent['class']}
                   </div>
-                  <div className="text-slate-600 mt-1">
+                  <div className="text-slate-600 capitalize">
                     Meal eligibility:{' '}
                     {inspectedStudent.mealEligibility.replace('_', ' ')}
                   </div>
                 </div>
 
-                <div>
-                  <div className="text-slate-400">Allergies & Dietary</div>
-                  <div className="font-semibold text-rose-700">
-                    Allergies:{' '}
-                    {(inspectedStudent.allergies || []).join(', ') || 'None'}
+                <div className="min-w-0 space-y-1">
+                  <div className="font-medium text-slate-400">Allergies &amp; Dietary</div>
+                  <div className="flex flex-wrap items-center gap-1 font-semibold text-rose-700">
+                    {(inspectedStudent.allergies || []).length > 0 && (
+                      <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    )}
+                    <span className="break-words">
+                      Allergies:{' '}
+                      {(inspectedStudent.allergies || []).join(', ') || 'None'}
+                    </span>
                   </div>
-                  <div className="text-slate-600">
+                  <div className="break-words text-slate-600">
                     Diet:{' '}
                     {(inspectedStudent.dietaryRestrictions || []).join(', ') ||
                       'Standard'}
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
                   <StatusBadge status={inspectedStudent.status} />
                   <Button
+                    type="button"
                     size="sm"
                     variant="outline"
                     onClick={() => openEdit(inspectedStudent._id)}
@@ -534,55 +580,70 @@ export default function StudentsPage() {
       )}
 
       {/* Filters */}
-      <FilterPanel
-        searchQuery={filters.search}
-        onSearchChange={(value) =>
-          setFiltersAndResetPage({ search: value })
-        }
-        searchPlaceholder="Search by student name or ID..."
-        filters={[
-          {
-            key: 'grade',
-            label: 'Grade',
-            options: GRADE_OPTIONS.map((value) => ({
-              label: `Grade ${value}`,
-              value,
-            })),
-          },
-          {
-            key: 'class',
-            label: 'Class',
-            options: CLASS_OPTIONS.map((value) => ({
-              label: `Class ${value}`,
-              value,
-            })),
-          },
-          {
-            key: 'status',
-            label: 'Status',
-            options: STATUS_OPTIONS.map((option) => ({
-              label: option.label,
-              value: option.value,
-            })),
-          },
-          {
-            key: 'dietary',
-            label: 'Dietary Flag',
-            options: [
-              { label: 'Vegetarian', value: 'veg' },
-              { label: 'Gluten Free', value: 'gluten' },
-              { label: 'Dairy Free', value: 'dairy' },
-              { label: 'Nut Allergy', value: 'nuts' },
-            ],
-          },
-        ]}
-        selectedFilters={filters}
-        onFilterChange={handleFilterChange}
-        onResetFilters={handleResetFilters}
-      />
+      <div className="min-w-0">
+        <FilterPanel
+          searchQuery={filters.search}
+          onSearchChange={(value) =>
+            setFiltersAndResetPage({ search: value })
+          }
+          searchPlaceholder="Search by student name or ID..."
+          filters={[
+            {
+              key: 'grade',
+              label: 'Grade',
+              options: GRADE_OPTIONS.map((value) => ({
+                label: `Grade ${value}`,
+                value,
+              })),
+            },
+            {
+              key: 'class',
+              label: 'Class',
+              options: CLASS_OPTIONS.map((value) => ({
+                label: `Class ${value}`,
+                value,
+              })),
+            },
+            {
+              key: 'status',
+              label: 'Status',
+              options: STATUS_OPTIONS.map((option) => ({
+                label: option.label,
+                value: option.value,
+              })),
+            },
+            {
+              key: 'dietary',
+              label: 'Dietary Flag',
+              options: [
+                { label: 'Vegetarian', value: 'veg' },
+                { label: 'Gluten Free', value: 'gluten' },
+                { label: 'Dairy Free', value: 'dairy' },
+                { label: 'Nut Allergy', value: 'nuts' },
+              ],
+            },
+          ]}
+          selectedFilters={filters}
+          onFilterChange={handleFilterChange}
+          onResetFilters={handleResetFilters}
+        />
+      </div>
 
       {/* Students Table */}
-      <Card>
+      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <Users className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+            <span>Student Roster</span>
+          </div>
+          {!listLoading && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-0.5 text-xs font-medium whitespace-nowrap text-emerald-900">
+              <strong className="text-emerald-950">{meta?.total ?? students.length}</strong>{' '}
+              student{(meta?.total ?? students.length) === 1 ? '' : 's'}
+            </span>
+          )}
+        </div>
+
         <CardContent className="p-0">
           {listLoading ? (
             <div className="p-6">
@@ -597,85 +658,96 @@ export default function StudentsPage() {
               onAction={openCreate}
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm divide-y divide-slate-100">
-                <thead className="bg-slate-50">
-                  <tr>
-                    {[
-                      'Name',
-                      'Student ID',
-                      'Grade',
-                      'Class',
-                      'Meal Eligibility',
-                      'Status',
-                      'Actions',
-                    ].map((heading) => (
-                      <th
-                        key={heading}
-                        className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase"
-                      >
-                        {heading}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-slate-100 text-slate-800">
-                  {students.map((student) => (
-                    <tr
-                      key={student._id}
-                      className="hover:bg-slate-50/80 transition-colors"
-                    >
-                      <td className="px-4 py-3 font-medium">
-                        {student.name}
-                      </td>
-                      <td className="px-4 py-3">{student.studentId}</td>
-                      <td className="px-4 py-3">{student.grade}</td>
-                      <td className="px-4 py-3">{student['class']}</td>
-                      <td className="px-4 py-3">
-                        {student.mealEligibility.replace('_', ' ')}
-                      </td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={student.status} />
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          {hasPermission('manage_students') && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => openEdit(student._id)}
-                              aria-label={`Edit ${student.name}`}
-                            >
-                              <Edit className="w-3.5 h-3.5" />
-                            </Button>
-                          )}
-
-                          {hasPermission('manage_students') && (
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() =>
-                                handleDelete(student._id, student.name)
-                              }
-                              aria-label={`Delete ${student.name}`}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
+                  <thead className="bg-slate-50/90">
+                    <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="whitespace-nowrap px-4 py-3 text-left">Name</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left">Student ID</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left">Grade</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left">Class</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left">Meal Eligibility</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left">Status</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-right">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+
+                  <tbody className="divide-y divide-slate-100 text-slate-800">
+                    {students.map((student) => {
+                      const mealBadgeClass =
+                        MEAL_BADGE_STYLES[student.mealEligibility] ??
+                        'border-slate-200 bg-slate-100 text-slate-700';
+
+                      return (
+                        <tr
+                          key={student._id}
+                          className="transition-colors hover:bg-emerald-50/40"
+                        >
+                          <td className="px-4 py-3 font-semibold text-slate-900">
+                            <div className="break-words">{student.name}</div>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-slate-700">
+                            {student.studentId}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-slate-700">
+                            {student.grade}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-slate-700">
+                            {student['class']}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3">
+                            <span
+                              className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${mealBadgeClass}`}
+                            >
+                              {student.mealEligibility.replace('_', ' ')}
+                            </span>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3">
+                            <StatusBadge status={student.status} />
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              {hasPermission('manage_students') && (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => openEdit(student._id)}
+                                  aria-label={`Edit ${student.name}`}
+                                >
+                                  <Edit className="h-3.5 w-3.5" aria-hidden="true" />
+                                </Button>
+                              )}
+
+                              {hasPermission('manage_students') && (
+                                <Button
+                                  type="button"
+                                  variant="destructive"
+                                  size="sm"
+                                  onClick={() =>
+                                    handleDelete(student._id, student.name)
+                                  }
+                                  aria-label={`Delete ${student.name}`}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                </Button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
 
               {meta && (
-                <div className="border-t border-slate-100 px-4 py-3 bg-slate-50/50 flex items-center justify-between text-xs text-slate-600 gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 text-xs text-slate-600">
                   <div>
                     Showing{' '}
                     <span className="font-semibold text-slate-900">
-                      {Math.min((page - 1) * limit + 1, meta.total)}
+                      {meta.total === 0 ? 0 : Math.min((page - 1) * limit + 1, meta.total)}
                     </span>{' '}
                     to{' '}
                     <span className="font-semibold text-slate-900">
@@ -688,8 +760,9 @@ export default function StudentsPage() {
                     students
                   </div>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <Button
+                      type="button"
                       variant="outline"
                       size="icon-sm"
                       onClick={() =>
@@ -698,14 +771,15 @@ export default function StudentsPage() {
                       disabled={page === 1}
                       aria-label="Previous page"
                     >
-                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>
 
-                    <span className="px-2 font-medium">
-                      Page {page} of {meta.totalPages}
+                    <span className="whitespace-nowrap px-2 font-medium text-slate-700">
+                      Page {page} of {meta.totalPages || 1}
                     </span>
 
                     <Button
+                      type="button"
                       variant="outline"
                       size="icon-sm"
                       onClick={() =>
@@ -716,12 +790,12 @@ export default function StudentsPage() {
                       disabled={page >= meta.totalPages}
                       aria-label="Next page"
                     >
-                      <ChevronRight className="w-3.5 h-3.5" />
+                      <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
               )}
-            </div>
+            </>
           )}
         </CardContent>
       </Card>
@@ -739,7 +813,7 @@ export default function StudentsPage() {
         maxWidth="lg"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
                 Full name <span className="text-rose-500">*</span>
@@ -893,7 +967,7 @@ export default function StudentsPage() {
             </Select>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">
             <Button type="button" variant="outline" onClick={closeModal}>
               Cancel
             </Button>

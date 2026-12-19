@@ -171,126 +171,167 @@ export default function FoodWastePage() {
     }
   };
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Food Waste & Leftover Tracking
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Track every food wasted per day, meal, quantity, reason, and cost impact.
-          </p>
-        </div>
+  const kpis = [
+    {
+      label: 'TOTAL WASTED',
+      value: `${totalWasted} units`,
+      icon: Trash2,
+      accent:
+        'text-rose-700 bg-gradient-to-br from-rose-50 to-pink-100/70 ring-1 ring-rose-200/70',
+    },
+    {
+      label: 'WASTE RATE',
+      value: `${wastePct}%`,
+      icon: Percent,
+      accent:
+        'text-amber-700 bg-gradient-to-br from-amber-50 to-orange-100/70 ring-1 ring-amber-200/70',
+    },
+    {
+      label: 'TOTAL PREPARED',
+      value: `${totalPrepared} units`,
+      icon: Scale,
+      accent:
+        'text-teal-700 bg-gradient-to-br from-teal-50 to-emerald-100/80 ring-1 ring-teal-200/70',
+    },
+    {
+      label: 'ESTIMATED LOSS',
+      value: `₹${totalCost.toLocaleString('en-IN')}`,
+      icon: IndianRupee,
+      accent:
+        'text-emerald-700 bg-gradient-to-br from-emerald-50 to-green-100/80 ring-1 ring-emerald-200/70',
+    },
+  ];
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5">
-            <Calendar className="w-4 h-4 text-slate-400" />
-            <input
-              type="date"
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
-              className="text-xs text-slate-700 outline-none"
-            />
-            {dateFilter && (
-              <button
-                type="button"
-                onClick={() => setDateFilter('')}
-                className="text-xs text-slate-400 hover:text-slate-700"
-              >
-                Clear
-              </button>
-            )}
+  return (
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
+      {/* Unified Dark Emerald-Slate Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
+            backgroundSize: '26px 26px',
+          }}
+        />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+              <Trash2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+              Waste Reduction &amp; Yield
+            </span>
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+              Food Waste &amp; Leftover Tracking
+            </h1>
+            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+              Track every food wasted per day, meal, quantity, reason, and cost impact.
+            </p>
           </div>
 
           {canRecord && (
-            <Button leftIcon={<Plus className="w-4 h-4" />} onClick={() => setIsOpen(true)}>
+            <Button
+              type="button"
+              leftIcon={<Plus className="h-4 w-4" />}
+              onClick={() => setIsOpen(true)}
+              className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+            >
               Log Meal Waste
             </Button>
           )}
         </div>
       </div>
 
+      {/* Date Filter Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white/90 px-4 py-3 shadow-sm backdrop-blur-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-1.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20">
+            <Calendar className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+            <input
+              type="date"
+              aria-label="Filter waste records by date"
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value)}
+              className="bg-transparent text-xs font-medium text-slate-800 outline-none sm:text-sm"
+            />
+          </div>
+
+          {dateFilter && (
+            <button
+              type="button"
+              onClick={() => setDateFilter('')}
+              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
+            >
+              Clear filter
+            </button>
+          )}
+        </div>
+
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-900">
+          Showing <span className="font-bold text-emerald-950">{records.length}</span> log
+          {records.length === 1 ? '' : 's'}
+        </div>
+      </div>
+
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-red-50 text-red-600">
-              <Trash2 className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-medium text-slate-500">TOTAL WASTED</div>
-              <div className="text-xl font-bold text-slate-900">{totalWasted} units</div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600">
-              <Percent className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-medium text-slate-500">WASTE RATE</div>
-              <div className="text-xl font-bold text-slate-900">{wastePct}%</div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-slate-100 text-slate-700">
-              <Scale className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-medium text-slate-500">TOTAL PREPARED</div>
-              <div className="text-xl font-bold text-slate-900">{totalPrepared} units</div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-700">
-              <IndianRupee className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-medium text-slate-500">ESTIMATED LOSS</div>
-              <div className="text-xl font-bold text-slate-900">₹{totalCost.toLocaleString('en-IN')}</div>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {kpis.map(({ label, value, icon: Icon, accent }) => (
+          <Card
+            key={label}
+            className="rounded-3xl border-slate-200/90 bg-white/90 shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md"
+          >
+            <CardContent className="flex items-center justify-between gap-3 p-5">
+              <div className="min-w-0 space-y-1">
+                <div className="break-words text-[11px] font-bold tracking-wider text-slate-500">
+                  {label}
+                </div>
+                <div className="break-words text-[clamp(1.25rem,2.2vw,1.6rem)] font-extrabold tracking-tight text-slate-900">
+                  {value}
+                </div>
+              </div>
+              <div className={`shrink-0 rounded-2xl p-2.5 ${accent}`}>
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4" />
-          <span>{error}</span>
+        <div className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+          <span className="break-words">{error}</span>
         </div>
       )}
 
-           <WasteAnalyticsPanel />
+      <WasteAnalyticsPanel />
 
       {/* Daily Summary Strip */}
       {dailyTotals.length > 0 && (
-        <Card>
-          <CardContent className="p-4 space-y-3">
+        <Card className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+          <CardContent className="space-y-4 p-5">
             <h2 className="text-sm font-bold text-slate-900">Daily Waste Summary</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {dailyTotals.slice(0, 8).map((d) => (
                 <div
                   key={d.date}
-                  className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1"
+                  className="min-w-0 space-y-1.5 rounded-2xl border border-slate-200/90 bg-slate-50/70 p-3.5 transition hover:border-emerald-300 hover:bg-emerald-50/30"
                 >
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-900">
-                    <span>{d.date}</span>
-                    <span className="text-red-600">{d.wastedQty} wasted</span>
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-bold text-slate-900">
+                    <span className="font-mono">{d.date}</span>
+                    <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-rose-700 ring-1 ring-rose-200/70">
+                      {d.wastedQty} wasted
+                    </span>
                   </div>
-                  <div className="text-[11px] text-slate-600 truncate">
+                  <div className="truncate text-[11px] text-slate-600">
                     Foods: {d.foods.join(', ')}
                   </div>
-                  <div className="text-[11px] text-slate-500">
-                    {d.entries} log{d.entries === 1 ? '' : 's'} • ₹{d.cost.toLocaleString('en-IN')} loss
+                  <div className="text-[11px] font-medium text-slate-500">
+                    {d.entries} log{d.entries === 1 ? '' : 's'} • ₹
+                    {d.cost.toLocaleString('en-IN')} loss
                   </div>
                 </div>
               ))}
@@ -300,75 +341,89 @@ export default function FoodWastePage() {
       )}
 
       {/* Detailed Waste Table */}
-      <Card>
-        <CardContent className="p-0 overflow-x-auto">
+      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+        <CardContent className="overflow-x-auto p-0">
           {loading ? (
-            <div className="p-10 flex justify-center text-slate-500">
-              <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading food waste logs...
+            <div className="flex items-center justify-center p-12 text-sm text-slate-500">
+              <Loader2 className="mr-2 h-5 w-5 animate-spin text-emerald-700" aria-hidden="true" />
+              Loading food waste logs...
             </div>
           ) : records.length === 0 ? (
             <div className="p-12 text-center text-sm text-slate-500">
-              No food waste entries recorded yet. Click <strong>Log Meal Waste</strong> to record what food was wasted.
+              No food waste entries recorded yet. Click{' '}
+              <strong className="text-slate-800">Log Meal Waste</strong> to record what food was
+              wasted.
             </div>
           ) : (
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
-                  <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-4">Meal</th>
-                  <th className="py-3 px-4">Food Item</th>
-                  <th className="py-3 px-4">Prepared</th>
-                  <th className="py-3 px-4">Served</th>
-                  <th className="py-3 px-4">Wasted</th>
-                  <th className="py-3 px-4">Waste %</th>
-                  <th className="py-3 px-4">Reason</th>
-                  <th className="py-3 px-4">Loss (₹)</th>
-                  <th className="py-3 px-4 text-right">Action</th>
+            <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
+              <thead className="bg-slate-50/90">
+                <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <th className="whitespace-nowrap px-4 py-3">Date</th>
+                  <th className="whitespace-nowrap px-4 py-3">Meal</th>
+                  <th className="whitespace-nowrap px-4 py-3">Food Item</th>
+                  <th className="whitespace-nowrap px-4 py-3">Prepared</th>
+                  <th className="whitespace-nowrap px-4 py-3">Served</th>
+                  <th className="whitespace-nowrap px-4 py-3">Wasted</th>
+                  <th className="whitespace-nowrap px-4 py-3">Waste %</th>
+                  <th className="whitespace-nowrap px-4 py-3">Reason</th>
+                  <th className="whitespace-nowrap px-4 py-3">Loss (₹)</th>
+                  <th className="whitespace-nowrap px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 text-slate-800">
                 {records.map((r) => {
                   const pct =
                     r.preparedQty > 0
                       ? Math.round((r.wastedQty / r.preparedQty) * 1000) / 10
                       : 0;
                   return (
-                    <tr key={r._id} className="hover:bg-slate-50/60">
-                      <td className="py-3 px-4 font-medium text-slate-900">
+                    <tr key={r._id} className="transition-colors hover:bg-emerald-50/40">
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-slate-900">
                         {new Date(r.date).toISOString().slice(0, 10)}
                       </td>
-                      <td className="py-3 px-4 text-slate-700">{r.mealType}</td>
-                      <td className="py-3 px-4 font-semibold text-slate-900">
-                        {r.foodName}
+                      <td className="whitespace-nowrap px-4 py-3">
+                        <span className="rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                          {r.mealType}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 font-semibold text-slate-900">
+                        <div className="break-words">{r.foodName}</div>
                         {r.notes && (
-                          <div className="text-xs font-normal text-slate-400">{r.notes}</div>
+                          <div className="break-words text-xs font-normal text-slate-400">
+                            {r.notes}
+                          </div>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">
                         {r.preparedQty} {r.unit}
                       </td>
-                      <td className="py-3 px-4 text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">
                         {r.servedQty} {r.unit}
                       </td>
-                      <td className="py-3 px-4 font-semibold text-red-600">
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-bold text-rose-700">
                         {r.wastedQty} {r.unit}
                       </td>
-                      <td className="py-3 px-4">
-                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700">
+                      <td className="whitespace-nowrap px-4 py-3">
+                        <span className="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
                           {pct}%
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-slate-700">{r.reason}</td>
-                      <td className="py-3 px-4 text-slate-700">₹{r.estimatedCost || 0}</td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="whitespace-nowrap px-4 py-3 text-xs font-medium text-slate-700">
+                        {r.reason}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-medium text-slate-800">
+                        ₹{(r.estimatedCost || 0).toLocaleString('en-IN')}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 text-right">
                         {canRecord && (
                           <button
                             type="button"
                             onClick={() => handleDelete(r._id)}
-                            className="p-1 text-slate-400 hover:text-red-600"
+                            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                             title="Delete entry"
+                            aria-label={`Delete waste entry for ${r.foodName}`}
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
                         )}
                       </td>
@@ -383,39 +438,51 @@ export default function FoodWastePage() {
 
       {/* Log Waste Modal */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-              <h2 className="font-bold text-slate-900">Log Food Waste</h2>
-              <button type="button" onClick={() => setIsOpen(false)} className="text-slate-400">
-                <X className="w-5 h-5" />
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="log-waste-modal-title"
+        >
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+              <h2 id="log-waste-modal-title" className="text-base font-bold text-slate-900">
+                Log Food Waste
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close modal"
+                className="rounded-xl p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5 space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4 p-6">
               {formError && (
-                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                <div className="rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
                   {formError}
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Date</label>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700">Date</label>
                   <input
                     type="date"
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Meal Type</label>
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700">Meal Type</label>
                   <select
                     value={mealType}
                     onChange={(e) => setMealType(e.target.value as MealType)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   >
                     <option value="Breakfast">Breakfast</option>
                     <option value="Lunch">Lunch</option>
@@ -424,9 +491,9 @@ export default function FoodWastePage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-2">
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="space-y-1 sm:col-span-2">
+                  <label className="block text-xs font-semibold text-slate-700">
                     Food Item Wasted
                   </label>
                   <input
@@ -435,15 +502,15 @@ export default function FoodWastePage() {
                     placeholder="e.g., Steamed Rice, Dal Tadka"
                     value={foodName}
                     onChange={(e) => setFoodName(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Unit</label>
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700">Unit</label>
                   <select
                     value={unit}
                     onChange={(e) => setUnit(e.target.value as WasteUnit)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   >
                     <option value="servings">servings</option>
                     <option value="g">g (grams)</option>
@@ -453,9 +520,9 @@ export default function FoodWastePage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Prepared</label>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700">Prepared</label>
                   <input
                     type="number"
                     min={0.1}
@@ -463,11 +530,11 @@ export default function FoodWastePage() {
                     required
                     value={preparedQty}
                     onChange={(e) => setPreparedQty(Number(e.target.value))}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Served</label>
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700">Served</label>
                   <input
                     type="number"
                     min={0}
@@ -475,11 +542,11 @@ export default function FoodWastePage() {
                     required
                     value={servedQty}
                     onChange={(e) => setServedQty(Number(e.target.value))}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Wasted</label>
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700">Wasted</label>
                   <input
                     type="number"
                     min={0.1}
@@ -487,18 +554,18 @@ export default function FoodWastePage() {
                     required
                     value={wastedQty}
                     onChange={(e) => setWastedQty(Number(e.target.value))}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Reason</label>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700">Reason</label>
                   <select
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   >
                     {REASONS.map((r) => (
                       <option key={r} value={r}>
@@ -507,8 +574,8 @@ export default function FoodWastePage() {
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700">
                     Estimated Cost (₹)
                   </label>
                   <input
@@ -517,23 +584,23 @@ export default function FoodWastePage() {
                     step="any"
                     value={estimatedCost}
                     onChange={(e) => setEstimatedCost(Number(e.target.value))}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Notes</label>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-slate-700">Notes</label>
                 <input
                   type="text"
                   placeholder="Optional details..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-3">
                 <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
                   Cancel
                 </Button>
@@ -548,4 +615,3 @@ export default function FoodWastePage() {
     </div>
   );
 }
-
