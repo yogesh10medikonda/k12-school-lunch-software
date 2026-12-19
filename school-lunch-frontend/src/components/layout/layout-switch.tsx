@@ -1,16 +1,31 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { AppLayout } from '@/components/layout/app-layout';
+// keep your existing AppShell import here
+
+const PUBLIC_PATHS = [
+  '/',
+  '/about',
+  '/services',
+  '/blog',
+  '/careers',
+  '/clients',
+  '/testimonials',
+  '/faqs',
+  '/contact',
+  '/privacy-terms',
+  '/login',
+  '/onboarding',
+];
 
 export function LayoutSwitch({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isPublic =
-    pathname === '/' ||
-    pathname.startsWith('/onboarding') ||
-    pathname.startsWith('/login');
+  const isPublicPage =
+    PUBLIC_PATHS.includes(pathname) || pathname.startsWith('/blog/');
 
-  if (isPublic) return <>{children}</>;
-  return <AppLayout>{children}</AppLayout>;
-}
+  if (isPublicPage) {
+    return <>{children}</>;
+  }
+
+  // keep your existing return (<AppShell>{children}</AppShell> etc.) below
