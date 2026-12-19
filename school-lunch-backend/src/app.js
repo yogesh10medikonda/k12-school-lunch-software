@@ -1,5 +1,6 @@
 
 import 'dotenv/config';
+
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
@@ -23,6 +24,7 @@ import foodWasteRoutes from './modules/food-waste/foodWaste.routes.js';
 import purchaseOrderRoutes from './modules/purchase-orders/purchaseOrder.routes.js';
 import reportRoutes from './modules/reports/report.routes.js';
 import aiRoutes from './modules/ai/ai.routes.js';
+import cmsRoutes from './modules/cms/cms.routes.js';
 
 const app = express();
 
@@ -32,7 +34,7 @@ app.set('trust proxy', 1);
 // Security middleware
 app.use(helmet());
 
-// CORS — supports comma-separated origins + safe defaults
+// CORS configuration
 const defaultOrigins = [
   'https://www.nutrikitchen.cv',
   'https://nutrikitchen.cv',
@@ -52,6 +54,7 @@ const corsOptions = {
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
+
     return callback(new Error(`CORS blocked for origin: ${origin}`));
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -100,6 +103,11 @@ app.get('/api/health', (_req, res) => {
 
 // Public onboarding route
 app.use('/api/onboarding', onboardingRoutes);
+
+// Public + Admin CMS routes
+// Public endpoints remain accessible without login.
+// Admin authentication is enforced inside cms.routes.js.
+app.use('/api/cms', cmsRoutes);
 
 // Protected application routes
 app.use('/api/students', authenticate, studentRoutes);
