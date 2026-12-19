@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -33,7 +34,9 @@ export default function PublicShell({ children }) {
               <span className="font-bold text-lg tracking-tight text-slate-900">
                 Nutri<span className="text-emerald-600">Kitchen</span>
               </span>
-              <p className="text-[10px] font-medium text-slate-500 -mt-0.5">K-12 Lunch Suite</p>
+              <p className="text-[10px] font-medium text-slate-500 -mt-0.5">
+                K-12 Lunch Suite
+              </p>
             </div>
           </Link>
 
@@ -43,6 +46,7 @@ export default function PublicShell({ children }) {
                 link.href === '/'
                   ? pathname === '/'
                   : pathname.startsWith(link.href);
+
               return (
                 <Link
                   key={link.href}
@@ -67,10 +71,10 @@ export default function PublicShell({ children }) {
               Get Started
             </Link>
             <Link
-              href="/dashboard"
+              href="/login"
               className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 transition"
             >
-              Dashboard
+              Staff Login
             </Link>
           </div>
 
@@ -95,12 +99,19 @@ export default function PublicShell({ children }) {
                 {link.label}
               </Link>
             ))}
+
             <div className="pt-2 flex gap-2">
-              <Link href="/onboarding" className="flex-1 text-center rounded-lg border border-slate-200 py-2 text-sm font-medium">
+              <Link
+                href="/onboarding"
+                className="flex-1 text-center rounded-lg border border-slate-200 py-2 text-sm font-medium"
+              >
                 Get Started
               </Link>
-              <Link href="/dashboard" className="flex-1 text-center rounded-lg bg-emerald-600 py-2 text-sm font-semibold text-white">
-                Dashboard
+              <Link
+                href="/login"
+                className="flex-1 text-center rounded-lg bg-emerald-600 py-2 text-sm font-semibold text-white"
+              >
+                Staff Login
               </Link>
             </div>
           </div>
@@ -117,13 +128,18 @@ export default function PublicShell({ children }) {
               Nutri<span className="text-emerald-400">Kitchen</span>
             </p>
             <p className="text-sm text-slate-400 leading-relaxed">
-              Smart K-12 school lunch, nutrition compliance, waste analytics, and predictive inventory platform.
+              Smart K-12 school lunch, nutrition compliance, waste analytics,
+              and predictive inventory platform.
             </p>
-            <p className="text-xs text-slate-500">care@nutrikitchen.cv</p>
+            <p className="text-xs text-slate-500">
+              care@nutrikitchen.cv
+            </p>
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-white mb-3">Company</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-white mb-3">
+              Company
+            </p>
             <ul className="space-y-2 text-sm">
               <li><Link href="/about" className="hover:text-emerald-400">About Us</Link></li>
               <li><Link href="/careers" className="hover:text-emerald-400">Careers</Link></li>
@@ -133,7 +149,9 @@ export default function PublicShell({ children }) {
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-white mb-3">Product</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-white mb-3">
+              Product
+            </p>
             <ul className="space-y-2 text-sm">
               <li><Link href="/services" className="hover:text-emerald-400">Services & Products</Link></li>
               <li><Link href="/blog" className="hover:text-emerald-400">Blog & Insights</Link></li>
@@ -143,14 +161,17 @@ export default function PublicShell({ children }) {
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-white mb-3">Support & Legal</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-white mb-3">
+              Support & Legal
+            </p>
             <ul className="space-y-2 text-sm">
               <li><Link href="/contact" className="hover:text-emerald-400">Contact Us</Link></li>
               <li><Link href="/privacy-terms" className="hover:text-emerald-400">Privacy & Terms</Link></li>
-              <li><Link href="/dashboard" className="hover:text-emerald-400">Admin Dashboard</Link></li>
+              <li><Link href="/login" className="hover:text-emerald-400">Staff Login</Link></li>
             </ul>
           </div>
         </div>
+
         <div className="border-t border-slate-800 py-5 px-4 text-center text-xs text-slate-500">
           © {new Date().getFullYear()} NutriKitchen · Ricoz Private Limited. All rights reserved.
         </div>
