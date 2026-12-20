@@ -133,7 +133,7 @@ export default function CmsPageView({ page, fallbackTitle }) {
                 Have questions for our team?
               </h2>
               <p className="mt-2.5 text-sm sm:text-base text-slate-300">
-                Reach out to NutriKitchen · Ricoz Private Limited for onboarding
+                Reach out to NutriKitchen &middot; Ricoz Innovation (FIRSTRICOZ PRIVATE LIMITED) for onboarding
                 guidance, compliance setup or partnership enquiries.
               </p>
               <div className="mt-7 flex flex-wrap justify-center gap-3">

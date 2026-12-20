@@ -178,7 +178,7 @@ const EMPTY_TEMPLATES: Record<CollectionTab, CmsFormState> = {
     content: '',
     coverImageUrl: '',
     category: 'Insights',
-    author: 'Ricoz Private Limited',
+    author: 'Ricoz Innovation',
     status: 'published',
   },
   careers: {

@@ -38,6 +38,7 @@ import {
 import type {
   Student,
   StudentInput,
+  StudentMeta,
   StudentStatus,
 } from '@/features/students/types';
 
@@ -172,8 +173,14 @@ export default function StudentsPage() {
   const updateMutation = useUpdateStudent();
   const deleteMutation = useDeleteStudent();
 
-  const students: Student[] = listData?.data?.data ?? [];
-  const meta = listData?.data?.meta;
+  const students: Student[] = React.useMemo(() => {
+    const raw = listData?.data;
+    if (Array.isArray(raw)) return raw as unknown as Student[];
+    return raw?.data ?? [];
+  }, [listData]);
+  const meta =
+    (listData as unknown as { meta?: StudentMeta })?.meta ??
+    listData?.data?.meta;
 
   // Full lookup list, separate from the paginated table.
   const [allLookupStudents, setAllLookupStudents] =
@@ -647,7 +654,7 @@ export default function StudentsPage() {
         <CardContent className="p-0">
           {listLoading ? (
             <div className="p-6">
-              <TableSkeleton rows={6} columns={7} />
+              <TableSkeleton rows={6} columns={8} />
             </div>
           ) : isEmpty ? (
             <EmptyState
@@ -668,6 +675,7 @@ export default function StudentsPage() {
                       <th className="whitespace-nowrap px-4 py-3 text-left">Grade</th>
                       <th className="whitespace-nowrap px-4 py-3 text-left">Class</th>
                       <th className="whitespace-nowrap px-4 py-3 text-left">Meal Eligibility</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left">Dietary / Allergies</th>
                       <th className="whitespace-nowrap px-4 py-3 text-left">Status</th>
                       <th className="whitespace-nowrap px-4 py-3 text-right">Actions</th>
                     </tr>
@@ -702,6 +710,20 @@ export default function StudentsPage() {
                             >
                               {student.mealEligibility.replace('_', ' ')}
                             </span>
+                          </td>
+                          <td className="max-w-[220px] px-4 py-3 text-xs text-slate-600">
+                            {(student.allergies || []).length > 0 && (
+                              <div className="break-words font-semibold text-rose-700">
+                                Allergies: {(student.allergies || []).join(', ')}
+                              </div>
+                            )}
+                            <div className="break-words">
+                              {(student.dietaryRestrictions || []).length > 0
+                                ? (student.dietaryRestrictions || []).join(', ')
+                                : (student.allergies || []).length > 0
+                                  ? 'No other restrictions'
+                                  : 'Standard'}
+                            </div>
                           </td>
                           <td className="whitespace-nowrap px-4 py-3">
                             <StatusBadge status={student.status} />

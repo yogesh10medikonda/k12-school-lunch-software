@@ -286,6 +286,26 @@ export default function PublicShell({ children }) {
                 <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>care@nutrikitchen.cv</span>
               </a>
+
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-400">
+                <a
+                  href="https://ricoz.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition hover:text-emerald-400"
+                >
+                  ricoz.in
+                </a>
+                <span aria-hidden="true">&middot;</span>
+                <a
+                  href="https://innovation.ricoz.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition hover:text-emerald-400"
+                >
+                  innovation.ricoz.in
+                </a>
+              </div>
             </div>
 
             {/* Company Column */}
@@ -359,10 +379,15 @@ export default function PublicShell({ children }) {
 
           {/* Copyright */}
           <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-center text-xs text-slate-400 sm:flex-row sm:text-left">
-            <p>
-              &copy; <span suppressHydrationWarning>{new Date().getFullYear()}</span>{' '}
-              NutriKitchen · Ricoz Private Limited. All rights reserved.
-            </p>
+            <div className="space-y-1">
+              <p>
+                &copy; <span suppressHydrationWarning>{new Date().getFullYear()}</span>{' '}
+                NutriKitchen &middot; Ricoz Innovation (FIRSTRICOZ PRIVATE LIMITED). All rights reserved.
+              </p>
+              <p className="text-[11px] text-slate-400">
+                CIN: U72900DL2021PTC384199 &middot; Lodha Signet 1, Unit 815, Premier Colony Ground, Manpada, Kalyan, Thane &ndash; 421204
+              </p>
+            </div>
 
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Link

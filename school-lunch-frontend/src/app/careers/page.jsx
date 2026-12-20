@@ -109,10 +109,10 @@ export default function CareersPage() {
               <p className="mt-1.5 text-sm text-slate-600">
                 Check back soon or share your profile via{' '}
                 <a
-                  href="mailto:care@nutrikitchen.cv"
+                  href="mailto:hr@nutrikitchen.cv"
                   className="font-semibold text-emerald-700 underline underline-offset-2 break-all"
                 >
-                  care@nutrikitchen.cv
+                  hr@nutrikitchen.cv
                 </a>
                 .
               </p>
@@ -240,7 +240,7 @@ export default function CareersPage() {
                     Phone
                   </label>
                   <input
-                    placeholder="+91 90000 00000"
+                    placeholder="Optional contact number"
                     value={form.phone}
                     onChange={(e) =>
                       setForm({ ...form, phone: e.target.value })

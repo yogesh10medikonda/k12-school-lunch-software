@@ -5,10 +5,10 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
+  Globe,
   Loader2,
   Mail,
   MapPin,
-  Phone,
   Send,
 } from 'lucide-react';
 import PublicShell from '@/components/PublicShell';
@@ -23,6 +23,17 @@ const EMPTY_FORM = {
   subject: '',
   message: '',
 };
+
+const DEPARTMENTS = [
+  { code: 'HOT', label: 'Technology Department', email: 'tech@nutrikitchen.cv' },
+  { code: 'HOP', label: 'People / HR Department', email: 'hr@nutrikitchen.cv' },
+  { code: 'HOO', label: 'Operations Department', email: 'care@nutrikitchen.cv' },
+  { code: 'HOM', label: 'Marketing Department', email: 'marketing@nutrikitchen.cv' },
+  { code: 'HOD', label: 'Head Office Department', email: 'feedback@nutrikitchen.cv' },
+];
+
+const REGISTERED_ADDRESS =
+  'Lodha Signet 1, Unit 815, Premier Colony Ground, Manpada, Kalyan, Thane \u2013 421204';
 
 const INPUT_CLASS =
   'mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10';
@@ -64,28 +75,20 @@ export default function ContactPage() {
   }
 
   const contactEmail = info?.meta?.email || 'care@nutrikitchen.cv';
-  const contactPhone = info?.meta?.phone || '+91 90000 00000';
-  const contactAddress =
-    info?.meta?.address || 'Amaravati, Andhra Pradesh, India';
-  const supportHours = info?.meta?.supportHours || 'Mon – Sat, 9 AM – 6 PM IST';
+  const contactAddress = info?.meta?.address || REGISTERED_ADDRESS;
+  const supportHours = info?.meta?.supportHours || 'Mon - Sat, 9 AM - 6 PM IST';
 
   const details = [
     {
       icon: Mail,
-      label: 'Email',
+      label: 'Operations Email',
       value: contactEmail,
       href: `mailto:${contactEmail}`,
       breakAll: true,
     },
     {
-      icon: Phone,
-      label: 'Phone',
-      value: contactPhone,
-      href: `tel:${contactPhone.replace(/[^\d+]/g, '')}`,
-    },
-    {
       icon: MapPin,
-      label: 'Address',
+      label: 'Registered Office',
       value: contactAddress,
     },
     {
@@ -142,21 +145,76 @@ export default function ContactPage() {
               ))}
             </div>
 
+            {/* Department Directory */}
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Department Emails
+              </p>
+              <ul className="mt-3 space-y-2.5 text-sm">
+                {DEPARTMENTS.map((dept) => (
+                  <li
+                    key={dept.code}
+                    className="flex flex-wrap items-center justify-between gap-1 border-b border-slate-100 pb-2 last:border-b-0 last:pb-0"
+                  >
+                    <span className="font-medium text-slate-700">
+                      {dept.label}{' '}
+                      <span className="text-xs font-semibold text-slate-400">
+                        ({dept.code})
+                      </span>
+                    </span>
+                    <a
+                      href={`mailto:${dept.email}`}
+                      className="break-all text-xs font-semibold text-emerald-700 hover:underline"
+                    >
+                      {dept.email}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Company Information Card */}
             <div className="rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-lg">
               <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">
-                NutriKitchen · Ricoz Private Limited
+                NutriKitchen &middot; Ricoz Innovation
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                Enquiries submitted here are routed directly to our support team
-                for onboarding, partnerships and product assistance.
+              <p className="mt-2 text-sm font-semibold text-white">
+                FIRSTRICOZ PRIVATE LIMITED
               </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                CIN: U72900DL2021PTC384199
+                <br />
+                CEO: Mr. Rajesh Kumar &middot; CHRO: Ms. Alka Singh
+                <br />
+                {REGISTERED_ADDRESS}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-semibold text-emerald-300">
+                <a
+                  href="https://ricoz.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:underline"
+                >
+                  <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                  ricoz.in
+                </a>
+                <a
+                  href="https://innovation.ricoz.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:underline"
+                >
+                  <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                  innovation.ricoz.in
+                </a>
+              </div>
             </div>
           </div>
 
           {/* Enquiry Form Column */}
           <form
             onSubmit={handleSubmit}
-            className="min-w-0 rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xl shadow-slate-900/5 lg:col-span-7"
+            className="min-w-0 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8 lg:col-span-7"
           >
             <h2 className="text-xl font-bold text-slate-900">
               Send us a message
@@ -196,7 +254,7 @@ export default function ContactPage() {
                   Phone (optional)
                 </label>
                 <input
-                  placeholder="+91 90000 00000"
+                  placeholder="Optional callback number"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   className={INPUT_CLASS}
