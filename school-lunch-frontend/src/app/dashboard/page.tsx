@@ -1,3 +1,4 @@
+// src/app/dashboard/page.tsx
 'use client';
 
 import * as React from 'react';
@@ -46,6 +47,7 @@ interface ExpiringIngredient {
   _id: string;
   name: string;
   quantity: number;
+  minStockLevel?: number;
   minQuantity?: number;
   unit: string;
   expiryDate?: string | null;
@@ -64,6 +66,7 @@ interface StudentItem {
 
 interface MenuItem {
   _id: string;
+  expectedServings?: number;
   servings?: number;
   plannedServings?: number;
 }
@@ -77,181 +80,346 @@ interface PurchaseOrderItem {
 
 interface FoodWasteItem {
   _id: string;
+  preparedQty?: number;
   preparedQuantity?: number;
+  wastedQty?: number;
   wastedQuantity?: number;
 }
 
-function parseValidDate(value?: string | null): Date | null {
+type FeedKey = 'summary' | 'inventory' | 'students' | 'menus' | 'purchaseOrders' | 'foodWaste';
+
+interface ApiMetaResponse<T> {
+  data?: T;
+  meta?: { total?: number };
+}
+
+function formatDateKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function parseExpiryDate(value?: string | null): { date: Date; key: string } | null {
   if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
+  const trimmed = value.trim();
+  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})(?:T00:00:00(?:\.000)?Z)?$/.exec(trimmed);
+  if (dateOnlyMatch) {
+    const [, y, m, d] = dateOnlyMatch;
+    // Treat calendar dates and UTC-midnight dates as end-of-day locally so items expiring today aren't flagged expired in IST.
+    const localEndOfDay = new Date(Number(y), Number(m) - 1, Number(d), 23, 59, 59, 999);
+    if (Number.isNaN(localEndOfDay.getTime())) return null;
+    return { date: localEndOfDay, key: `${y}-${m}-${d}` };
+  }
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return { date: parsed, key: formatDateKey(parsed) };
+}
+
+function hasStudentAllergy(student: StudentItem): boolean {
+  const single = student.allergy?.trim().toLowerCase();
+  if (single && single !== 'none') return true;
+  if (Array.isArray(student.allergies)) {
+    return student.allergies.some((entry) => {
+      const cleaned = String(entry ?? '').trim().toLowerCase();
+      return cleaned !== '' && cleaned !== 'none';
+    });
+  }
+  return false;
+}
+
+function getMetaTotal<T>(res: ApiMetaResponse<T[]> | undefined, fallbackLen: number): number {
+  return typeof res?.meta?.total === 'number' ? res.meta.total : fallbackLen;
+}
+
+function isForbiddenError(reason: unknown): boolean {
+  if (!reason || typeof reason !== 'object') return false;
+  const err = reason as { statusCode?: number; status?: number };
+  return err.statusCode === 403 || err.status === 403;
+}
+
+function formatPercent(value: number): string {
+  const safe = Number.isFinite(value) ? Math.max(0, value) : 0;
+  return Number.isInteger(safe) ? `${safe}%` : `${safe.toFixed(1)}%`;
 }
 
 export default function DashboardPage() {
   const { activeRole, currentUser, hasPermission } = useRole();
 
+  const canViewStudents = hasPermission('view_students');
+  const canViewInventory = hasPermission('view_inventory');
+  const canViewMenus = hasPermission('view_menus');
+  const canViewPO = hasPermission('view_purchase_orders');
+  const canViewWaste = hasPermission('view_food_waste');
+  const canViewReports = hasPermission('view_reports');
+
   const [stats, setStats] = React.useState<DashboardSummary | null>(null);
   const [expiringSoon, setExpiringSoon] = React.useState<ExpiringDisplayItem[]>([]);
+  const [inventoryCapped, setInventoryCapped] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [refreshing, setRefreshing] = React.useState(false);
   const [loadError, setLoadError] = React.useState<string | null>(null);
+  const [partialWarning, setPartialWarning] = React.useState<string | null>(null);
+  const [lastUpdated, setLastUpdated] = React.useState<string | null>(null);
 
   const mountedRef = React.useRef(true);
   const requestIdRef = React.useRef(0);
 
-  const loadDashboard = React.useCallback(async (isRefresh = false) => {
-    const requestId = ++requestIdRef.current;
-    if (isRefresh) {
-      setRefreshing(true);
-    } else {
-      setLoading(true);
-    }
-    setLoadError(null);
-
-    try {
-      const results = await Promise.allSettled([
-        apiClient<{ summary?: DashboardSummary } & Partial<DashboardSummary>>(
-          '/reports/summary?period=yearly'
-        ),
-        apiClient<ExpiringIngredient[]>('/inventory?limit=100'),
-        apiClient<StudentItem[]>('/students?limit=100'),
-        apiClient<MenuItem[]>('/menus?limit=100'),
-        apiClient<PurchaseOrderItem[]>('/purchase-orders?limit=100'),
-        apiClient<FoodWasteItem[]>('/food-waste?limit=100'),
-      ]);
-
-      if (!mountedRef.current || requestId !== requestIdRef.current) return;
-
-      const allFailed = results.every((r) => r.status === 'rejected');
-      if (allFailed) {
-        setLoadError('Unable to reach the lunch management server. Check your connection and try again.');
-        return;
+  const loadDashboard = React.useCallback(
+    async (isRefresh = false) => {
+      const requestId = ++requestIdRef.current;
+      if (isRefresh) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
       }
+      setLoadError(null);
+      setPartialWarning(null);
 
-      const [repResult, invResult, stuResult, menuResult, poResult, wasteResult] = results;
+      try {
+        const tasks: Array<{ key: FeedKey; label: string; promise: Promise<unknown> }> = [
+          {
+            key: 'summary',
+            label: 'Summary',
+            promise: apiClient<{ summary?: DashboardSummary } & Partial<DashboardSummary>>(
+              '/reports/summary?period=yearly'
+            ),
+          },
+        ];
 
-      const nowMs = Date.now();
-      const twoDaysOutMs = nowMs + 48 * 60 * 60 * 1000;
-      const sevenDaysOutMs = nowMs + 7 * 24 * 60 * 60 * 1000;
+        if (canViewInventory || canViewMenus) {
+          tasks.push({
+            key: 'inventory',
+            label: 'Inventory',
+            promise: apiClient<ExpiringIngredient[]>('/inventory?limit=100'),
+          });
+        }
+        if (canViewStudents) {
+          tasks.push({
+            key: 'students',
+            label: 'Students',
+            promise: apiClient<StudentItem[]>('/students?limit=100'),
+          });
+        }
+        if (canViewMenus) {
+          tasks.push({
+            key: 'menus',
+            label: 'Menus',
+            promise: apiClient<MenuItem[]>('/menus?limit=100'),
+          });
+        }
+        if (canViewPO) {
+          tasks.push({
+            key: 'purchaseOrders',
+            label: 'Purchase Orders',
+            promise: apiClient<PurchaseOrderItem[]>('/purchase-orders?limit=100'),
+          });
+        }
+        if (canViewWaste) {
+          tasks.push({
+            key: 'foodWaste',
+            label: 'Food Waste',
+            promise: apiClient<FoodWasteItem[]>('/food-waste?limit=100'),
+          });
+        }
 
-      const invList =
-        invResult.status === 'fulfilled' && Array.isArray(invResult.value.data)
-          ? invResult.value.data
-          : [];
+        const settled = await Promise.allSettled(tasks.map((t) => t.promise));
+        if (!mountedRef.current || requestId !== requestIdRef.current) return;
 
-      const urgent: ExpiringDisplayItem[] = invList
-        .map((item) => ({ item, parsed: parseValidDate(item.expiryDate) }))
-        .filter(({ parsed }) => parsed !== null && parsed.getTime() <= twoDaysOutMs)
-        .sort((a, b) => a.parsed!.getTime() - b.parsed!.getTime())
-        .map(({ item, parsed }) => {
-          const dateStr = parsed!.toISOString().slice(0, 10);
-          const isExpired = parsed!.getTime() < nowMs;
-          return {
-            ...item,
-            expLabel: isExpired ? `Expired: ${dateStr}` : `Exp: ${dateStr}`,
-            isExpired,
-          };
+        const allFailed = settled.every((r) => r.status === 'rejected');
+        if (allFailed) {
+          setLoadError(
+            'Unable to reach the lunch management server. Check your connection and try again.'
+          );
+          return;
+        }
+
+        const byKey: Partial<Record<FeedKey, PromiseSettledResult<unknown>>> = {};
+        const failedLabels: string[] = [];
+
+        tasks.forEach((task, idx) => {
+          const result = settled[idx];
+          byKey[task.key] = result;
+          if (result.status === 'rejected' && !isForbiddenError(result.reason)) {
+            failedLabels.push(task.label);
+          }
         });
 
-      setExpiringSoon(urgent);
+        if (failedLabels.length > 0) {
+          setPartialWarning(
+            `Some live feeds could not be refreshed (${failedLabels.join(', ')}). Showing available data.`
+          );
+        }
 
-      const rawSummary =
-        repResult.status === 'fulfilled'
-          ? repResult.value.data?.summary ??
-            (typeof repResult.value.data?.totalStudents === 'number'
-              ? (repResult.value.data as DashboardSummary)
-              : null)
-          : null;
+        const repResult = byKey.summary as
+          | PromiseSettledResult<ApiMetaResponse<{ summary?: DashboardSummary } & Partial<DashboardSummary>>>
+          | undefined;
+        const invResult = byKey.inventory as
+          | PromiseSettledResult<ApiMetaResponse<ExpiringIngredient[]>>
+          | undefined;
+        const stuResult = byKey.students as
+          | PromiseSettledResult<ApiMetaResponse<StudentItem[]>>
+          | undefined;
+        const menuResult = byKey.menus as
+          | PromiseSettledResult<ApiMetaResponse<MenuItem[]>>
+          | undefined;
+        const poResult = byKey.purchaseOrders as
+          | PromiseSettledResult<ApiMetaResponse<PurchaseOrderItem[]>>
+          | undefined;
+        const wasteResult = byKey.foodWaste as
+          | PromiseSettledResult<ApiMetaResponse<FoodWasteItem[]>>
+          | undefined;
 
-      const stuList =
-        stuResult.status === 'fulfilled' && Array.isArray(stuResult.value.data)
-          ? stuResult.value.data
-          : [];
-      const totalStudentsFromMeta =
-        stuResult.status === 'fulfilled' &&
-        typeof (stuResult.value as { meta?: { total?: number } }).meta?.total === 'number'
-          ? (stuResult.value as { meta?: { total?: number } }).meta!.total!
-          : stuList.length;
+        const nowMs = Date.now();
+        const todayKey = formatDateKey(new Date(nowMs));
+        const tomorrowKey = formatDateKey(new Date(nowMs + 24 * 60 * 60 * 1000));
+        const twoDaysOutMs = nowMs + 48 * 60 * 60 * 1000;
+        const sevenDaysOutMs = nowMs + 7 * 24 * 60 * 60 * 1000;
 
-      const menuList =
-        menuResult.status === 'fulfilled' && Array.isArray(menuResult.value.data)
-          ? menuResult.value.data
-          : [];
+        const invFulfilled = invResult?.status === 'fulfilled';
+        const invList =
+          invFulfilled && Array.isArray(invResult.value.data) ? invResult.value.data : [];
+        const invTotal = invFulfilled ? getMetaTotal(invResult.value, invList.length) : 0;
 
-      const poList =
-        poResult.status === 'fulfilled' && Array.isArray(poResult.value.data)
-          ? poResult.value.data
-          : [];
+        if (invFulfilled) {
+          const urgent: ExpiringDisplayItem[] = invList
+            .map((item) => ({ item, parsed: parseExpiryDate(item.expiryDate) }))
+            .filter(({ parsed }) => parsed !== null && parsed.date.getTime() <= twoDaysOutMs)
+            .sort((a, b) => a.parsed!.date.getTime() - b.parsed!.date.getTime())
+            .map(({ item, parsed }) => {
+              const isExpired = parsed!.date.getTime() < nowMs;
+              let expLabel = `Exp: ${parsed!.key}`;
+              if (isExpired) expLabel = `Expired: ${parsed!.key}`;
+              else if (parsed!.key === todayKey) expLabel = 'Expires today';
+              else if (parsed!.key === tomorrowKey) expLabel = `Tomorrow (${parsed!.key})`;
 
-      const wasteList =
-        wasteResult.status === 'fulfilled' && Array.isArray(wasteResult.value.data)
-          ? wasteResult.value.data
-          : [];
+              return {
+                ...item,
+                expLabel,
+                isExpired,
+              };
+            });
 
-      const fallbackAllergyCount = stuList.filter(
-        (s) =>
-          (s.allergy && s.allergy.toLowerCase() !== 'none') ||
-          (Array.isArray(s.allergies) && s.allergies.length > 0)
-      ).length;
+          setExpiringSoon(urgent);
+          setInventoryCapped(invTotal > invList.length);
+        }
 
-      const fallbackLowStock = invList.filter(
-        (i) => typeof i.minQuantity === 'number' && i.quantity <= i.minQuantity
-      ).length;
+        const rawSummary =
+          repResult?.status === 'fulfilled'
+            ? repResult.value.data?.summary ??
+              (typeof repResult.value.data?.totalStudents === 'number'
+                ? (repResult.value.data as DashboardSummary)
+                : null)
+            : null;
 
-      const fallbackExpiring7d = invList.filter((i) => {
-        const parsed = parseValidDate(i.expiryDate);
-        return parsed !== null && parsed.getTime() <= sevenDaysOutMs;
-      }).length;
+        const stuFulfilled = stuResult?.status === 'fulfilled';
+        const stuList =
+          stuFulfilled && Array.isArray(stuResult.value.data) ? stuResult.value.data : [];
+        const totalStudentsFromMeta = stuFulfilled ? getMetaTotal(stuResult.value, stuList.length) : 0;
 
-      const fallbackServings = menuList.reduce(
-        (acc, m) => acc + (m.servings ?? m.plannedServings ?? 0),
-        0
-      );
+        const menuFulfilled = menuResult?.status === 'fulfilled';
+        const menuList =
+          menuFulfilled && Array.isArray(menuResult.value.data) ? menuResult.value.data : [];
+        const totalMenusFromMeta = menuFulfilled ? getMetaTotal(menuResult.value, menuList.length) : 0;
 
-      const fallbackPendingPO = poList.filter((po) =>
-        ['pending', 'ordered', 'in transit', 'in-transit'].includes(
-          (po.status ?? '').toLowerCase()
-        )
-      ).length;
+        const poFulfilled = poResult?.status === 'fulfilled';
+        const poList =
+          poFulfilled && Array.isArray(poResult.value.data) ? poResult.value.data : [];
 
-      const fallbackPOSpend = poList.reduce(
-        (acc, po) => acc + (po.totalAmount ?? po.totalCost ?? 0),
-        0
-      );
+        const wasteFulfilled = wasteResult?.status === 'fulfilled';
+        const wasteList =
+          wasteFulfilled && Array.isArray(wasteResult.value.data) ? wasteResult.value.data : [];
 
-      const totalPrepared = wasteList.reduce(
-        (acc, w) => acc + (w.preparedQuantity ?? 0),
-        0
-      );
-      const fallbackWasted = wasteList.reduce(
-        (acc, w) => acc + (w.wastedQuantity ?? 0),
-        0
-      );
-      const fallbackWasteRate =
-        totalPrepared > 0
-          ? Math.round((fallbackWasted / totalPrepared) * 1000) / 10
-          : 0;
+        const fallbackAllergyCount = stuList.filter(hasStudentAllergy).length;
 
-      setStats({
-        totalStudents: rawSummary?.totalStudents || totalStudentsFromMeta,
-        allergyStudents: rawSummary?.allergyStudents || fallbackAllergyCount,
-        totalIngredients: rawSummary?.totalIngredients || invList.length,
-        lowStockCount: rawSummary?.lowStockCount ?? fallbackLowStock,
-        expiringCount: rawSummary?.expiringCount ?? fallbackExpiring7d,
-        totalMenus: rawSummary?.totalMenus || menuList.length,
-        totalServingsPlanned: rawSummary?.totalServingsPlanned || fallbackServings,
-        totalWasted: rawSummary?.totalWasted ?? fallbackWasted,
-        overallWasteRate: rawSummary?.overallWasteRate ?? fallbackWasteRate,
-        pendingPOCount: rawSummary?.pendingPOCount ?? fallbackPendingPO,
-        totalPOSpend: rawSummary?.totalPOSpend || fallbackPOSpend,
-      });
-    } finally {
-      if (mountedRef.current && requestId === requestIdRef.current) {
-        setLoading(false);
-        setRefreshing(false);
+        const fallbackLowStock = invList.filter((i) => {
+          const minLevel = i.minStockLevel ?? i.minQuantity;
+          return typeof minLevel === 'number' && i.quantity <= minLevel;
+        }).length;
+
+        const fallbackExpiring7d = invList.filter((i) => {
+          const parsed = parseExpiryDate(i.expiryDate);
+          return parsed !== null && parsed.date.getTime() <= sevenDaysOutMs;
+        }).length;
+
+        const fallbackServings = menuList.reduce(
+          (acc, m) => acc + (m.expectedServings ?? m.servings ?? m.plannedServings ?? 0),
+          0
+        );
+
+        const fallbackPendingPO = poList.filter((po) =>
+          ['pending', 'ordered', 'in transit', 'in-transit'].includes(
+            (po.status ?? '').toLowerCase()
+          )
+        ).length;
+
+        const fallbackPOSpend = poList.reduce(
+          (acc, po) => acc + (po.totalAmount ?? po.totalCost ?? 0),
+          0
+        );
+
+        const totalPrepared = wasteList.reduce(
+          (acc, w) => acc + (w.preparedQty ?? w.preparedQuantity ?? 0),
+          0
+        );
+        const fallbackWasted = wasteList.reduce(
+          (acc, w) => acc + (w.wastedQty ?? w.wastedQuantity ?? 0),
+          0
+        );
+        const fallbackWasteRate =
+          totalPrepared > 0 ? Math.round((fallbackWasted / totalPrepared) * 1000) / 10 : 0;
+
+        setStats((prev) => ({
+          totalStudents:
+            rawSummary?.totalStudents ??
+            (stuFulfilled ? totalStudentsFromMeta : prev?.totalStudents ?? 0),
+          allergyStudents:
+            rawSummary?.allergyStudents ??
+            (stuFulfilled ? fallbackAllergyCount : prev?.allergyStudents ?? 0),
+          totalIngredients:
+            rawSummary?.totalIngredients ??
+            (invFulfilled ? invTotal : prev?.totalIngredients ?? 0),
+          lowStockCount:
+            rawSummary?.lowStockCount ??
+            (invFulfilled ? fallbackLowStock : prev?.lowStockCount ?? 0),
+          expiringCount:
+            rawSummary?.expiringCount ??
+            (invFulfilled ? fallbackExpiring7d : prev?.expiringCount ?? 0),
+          totalMenus:
+            rawSummary?.totalMenus ??
+            (menuFulfilled ? totalMenusFromMeta : prev?.totalMenus ?? 0),
+          totalServingsPlanned:
+            rawSummary?.totalServingsPlanned ??
+            (menuFulfilled ? fallbackServings : prev?.totalServingsPlanned ?? 0),
+          totalWasted:
+            rawSummary?.totalWasted ??
+            (wasteFulfilled ? fallbackWasted : prev?.totalWasted ?? 0),
+          overallWasteRate:
+            rawSummary?.overallWasteRate ??
+            (wasteFulfilled ? fallbackWasteRate : prev?.overallWasteRate ?? 0),
+          pendingPOCount:
+            rawSummary?.pendingPOCount ??
+            (poFulfilled ? fallbackPendingPO : prev?.pendingPOCount ?? 0),
+          totalPOSpend:
+            rawSummary?.totalPOSpend ??
+            (poFulfilled ? fallbackPOSpend : prev?.totalPOSpend ?? 0),
+        }));
+
+        setLastUpdated(
+          new Date(nowMs).toLocaleTimeString('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+          })
+        );
+      } finally {
+        if (mountedRef.current && requestId === requestIdRef.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
-    }
-  }, []);
+    },
+    [canViewInventory, canViewMenus, canViewPO, canViewStudents, canViewWaste]
+  );
 
   React.useEffect(() => {
     mountedRef.current = true;
@@ -259,7 +427,7 @@ export default function DashboardPage() {
     return () => {
       mountedRef.current = false;
     };
-  }, [loadDashboard]);
+  }, [loadDashboard, activeRole]);
 
   const wasteRate = Math.max(0, stats?.overallWasteRate ?? 0);
   const wasteBarWidth = Math.min(100, wasteRate);
@@ -289,16 +457,16 @@ export default function DashboardPage() {
   const cards = [
     {
       label: 'REGISTERED STUDENTS',
-      value: hasPermission('view_students')
+      value: canViewStudents
         ? (stats?.totalStudents ?? 0).toLocaleString('en-IN')
         : 'Restricted',
-      sub: hasPermission('view_students')
+      sub: canViewStudents
         ? `${(stats?.allergyStudents ?? 0).toLocaleString('en-IN')} with allergy safeguards`
         : 'Admin access only',
       icon: Users,
       accent:
         'text-emerald-700 bg-gradient-to-br from-emerald-50 to-teal-100/80 ring-1 ring-emerald-200/70',
-      href: hasPermission('view_students') ? '/students' : '/dashboard',
+      href: canViewStudents ? '/students' : '/dashboard',
     },
     {
       label: 'INVENTORY ITEMS',
@@ -307,7 +475,7 @@ export default function DashboardPage() {
       icon: Package,
       accent:
         'text-teal-700 bg-gradient-to-br from-teal-50 to-emerald-100/80 ring-1 ring-teal-200/70',
-      href: hasPermission('view_inventory') ? '/inventory' : '/dashboard',
+      href: canViewInventory ? '/inventory' : '/dashboard',
     },
     {
       label: 'LOW STOCK ALERTS',
@@ -316,11 +484,7 @@ export default function DashboardPage() {
       icon: AlertTriangle,
       accent:
         'text-amber-700 bg-gradient-to-br from-amber-50 to-orange-100/70 ring-1 ring-amber-200/70',
-      href: hasPermission('view_purchase_orders')
-        ? '/purchase-orders'
-        : hasPermission('view_inventory')
-          ? '/inventory'
-          : '/dashboard',
+      href: canViewPO ? '/purchase-orders' : canViewInventory ? '/inventory' : '/dashboard',
     },
     {
       label: 'EXPIRING IN 7 DAYS',
@@ -329,7 +493,7 @@ export default function DashboardPage() {
       icon: Clock,
       accent:
         'text-rose-700 bg-gradient-to-br from-rose-50 to-pink-100/70 ring-1 ring-rose-200/70',
-      href: hasPermission('view_inventory') ? '/inventory' : '/dashboard',
+      href: canViewInventory ? '/inventory' : '/dashboard',
     },
     {
       label: 'PLANNED MENUS',
@@ -338,7 +502,7 @@ export default function DashboardPage() {
       icon: UtensilsCrossed,
       accent:
         'text-emerald-700 bg-gradient-to-br from-emerald-50 to-green-100/80 ring-1 ring-emerald-200/70',
-      href: hasPermission('view_menus') ? '/menus' : '/dashboard',
+      href: canViewMenus ? '/menus' : '/dashboard',
     },
     {
       label: 'OPEN PURCHASE ORDERS',
@@ -347,16 +511,16 @@ export default function DashboardPage() {
       icon: Receipt,
       accent:
         'text-sky-700 bg-gradient-to-br from-sky-50 to-cyan-100/70 ring-1 ring-sky-200/70',
-      href: hasPermission('view_purchase_orders') ? '/purchase-orders' : '/dashboard',
+      href: canViewPO ? '/purchase-orders' : '/dashboard',
     },
     {
       label: 'FOOD WASTE RATE',
-      value: `${wasteRate}%`,
+      value: formatPercent(wasteRate),
       sub: `${(stats?.totalWasted ?? 0).toLocaleString('en-IN')} units wasted`,
       icon: Trash2,
       accent:
         'text-red-700 bg-gradient-to-br from-red-50 to-rose-100/70 ring-1 ring-red-200/70',
-      href: hasPermission('view_food_waste') ? '/food-waste' : '/dashboard',
+      href: canViewWaste ? '/food-waste' : '/dashboard',
     },
     {
       label: 'PROCUREMENT SPEND',
@@ -365,11 +529,14 @@ export default function DashboardPage() {
       icon: IndianRupee,
       accent:
         'text-indigo-700 bg-gradient-to-br from-indigo-50 to-violet-100/70 ring-1 ring-indigo-200/70',
-      href: hasPermission('view_reports') ? '/reports' : '/dashboard',
+      href: canViewReports ? '/reports' : '/dashboard',
     },
   ];
 
   const remainingUrgentCount = Math.max(0, expiringSoon.length - 8);
+  const displayName = currentUser?.name ?? 'School Staff';
+  const schoolName = currentUser?.schoolName ?? 'NutriKitchen';
+  const badgeText = currentUser?.badgeText ?? 'Active Session';
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
@@ -408,28 +575,36 @@ export default function DashboardPage() {
 
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-5">
           <div className="min-w-0 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
-              <Sprout className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
-              <span>Emerald Botanical Kitchen • {activeRole}</span>
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+                <Sprout className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
+                <span>NutriKitchen • {activeRole}</span>
+              </span>
+
+              {lastUpdated && (
+                <span className="text-[11px] font-medium text-emerald-200/80 tabular-nums">
+                  Updated {lastUpdated}
+                </span>
+              )}
+            </div>
 
             <h1 className="break-words text-[clamp(1.4rem,3vw,2.1rem)] font-extrabold tracking-tight">
-              Welcome back, {currentUser.name}
+              Welcome back, {displayName}
             </h1>
 
             <p className="flex flex-wrap items-center gap-1.5 break-words text-xs text-slate-300 sm:text-sm">
               <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
               <span>
-                {currentUser.schoolName} — {currentUser.badgeText}
+                {schoolName} — {badgeText}
               </span>
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {hasPermission('view_menus') && (
+            {canViewMenus && (
               <Link
                 href="/menus"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none"
               >
                 <UtensilsCrossed className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Open Menu Calendar</span>
@@ -438,13 +613,13 @@ export default function DashboardPage() {
 
             <button
               type="button"
-              onClick={() => loadDashboard(true)}
+              onClick={() => loadDashboard(stats !== null)}
               disabled={loading || refreshing}
               aria-label="Refresh dashboard metrics"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
             >
               <RefreshCw
-                className={`h-3.5 w-3.5 shrink-0 ${refreshing ? 'animate-spin' : ''}`}
+                className={`h-3.5 w-3.5 shrink-0 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`}
                 aria-hidden="true"
               />
               <span>{refreshing ? 'Refreshing…' : 'Refresh'}</span>
@@ -452,7 +627,7 @@ export default function DashboardPage() {
 
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none"
             >
               Switch Staff Role
             </Link>
@@ -460,7 +635,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Load Failure Banner */}
+      {/* Full Load Failure Banner */}
       {loadError && (
         <div
           role="alert"
@@ -475,6 +650,27 @@ export default function DashboardPage() {
             onClick={() => loadDashboard(stats !== null)}
             disabled={loading || refreshing}
             className="shrink-0 rounded-xl border border-rose-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-rose-800 transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-60"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Partial Feed Warning Banner */}
+      {!loadError && partialWarning && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+            <span className="break-words">{partialWarning}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => loadDashboard(stats !== null)}
+            disabled={loading || refreshing}
+            className="shrink-0 rounded-xl border border-amber-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-60"
           >
             Retry
           </button>
@@ -502,10 +698,10 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {hasPermission('view_menus') && (
+            {canViewMenus && (
               <Link
                 href="/menus"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 motion-reduce:transition-none"
               >
                 <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Plan Menu With These</span>
@@ -522,15 +718,13 @@ export default function DashboardPage() {
                 <div className="min-w-0">
                   <div className="break-words font-bold text-slate-900">{item.name}</div>
                   <div className="text-[11px] text-slate-500 tabular-nums">
-                    Available: {item.quantity} {item.unit}
+                    Available: {item.quantity.toLocaleString('en-IN')} {item.unit}
                   </div>
                 </div>
 
                 <span
                   className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-semibold tabular-nums ${
-                    item.isExpired
-                      ? 'bg-rose-600 text-white'
-                      : 'bg-rose-100 text-rose-800'
+                    item.isExpired ? 'bg-rose-600 text-white' : 'bg-rose-100 text-rose-800'
                   }`}
                 >
                   {item.expLabel}
@@ -539,14 +733,21 @@ export default function DashboardPage() {
             ))}
           </div>
 
-          {remainingUrgentCount > 0 && hasPermission('view_inventory') && (
-            <div className="pt-1 text-right">
+          {(remainingUrgentCount > 0 || inventoryCapped) && canViewInventory && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-amber-900">
+              <span>
+                {inventoryCapped
+                  ? 'Checking expiry within the first 100 inventory items.'
+                  : ''}
+              </span>
               <Link
                 href="/inventory"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-amber-900 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-md"
+                className="ml-auto inline-flex items-center gap-1 rounded-md font-semibold text-amber-900 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               >
                 <span>
-                  +{remainingUrgentCount} more urgent item{remainingUrgentCount === 1 ? '' : 's'} in Inventory
+                  {remainingUrgentCount > 0
+                    ? `+${remainingUrgentCount} more urgent item${remainingUrgentCount === 1 ? '' : 's'} in Inventory`
+                    : 'View all inventory'}
                 </span>
                 <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
               </Link>
@@ -557,8 +758,14 @@ export default function DashboardPage() {
 
       {/* Frosted-Glass KPI Grid */}
       {loading ? (
-        <div className="flex items-center justify-center rounded-3xl border border-slate-200/80 bg-white/80 p-12 text-sm text-slate-500">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-emerald-700" aria-hidden="true" />
+        <div
+          aria-live="polite"
+          className="flex items-center justify-center rounded-3xl border border-slate-200/80 bg-white/80 p-12 text-sm text-slate-500"
+        >
+          <Loader2
+            className="mr-2 h-5 w-5 animate-spin text-emerald-700 motion-reduce:animate-none"
+            aria-hidden="true"
+          />
           Loading live operational metrics...
         </div>
       ) : (
@@ -571,7 +778,7 @@ export default function DashboardPage() {
                   className={`h-full min-w-0 rounded-3xl border-slate-200/90 bg-white/90 shadow-sm backdrop-blur-md transition-all duration-200 motion-reduce:transition-none ${
                     isNavigable
                       ? 'hover:-translate-y-0.5 hover:border-emerald-500 hover:bg-white hover:shadow-lg motion-reduce:hover:translate-y-0'
-                      : 'opacity-90'
+                      : 'cursor-default opacity-90'
                   }`}
                 >
                   <CardContent className="flex min-w-0 items-start justify-between gap-3 p-5">
@@ -587,7 +794,10 @@ export default function DashboardPage() {
                       <div className="flex items-center gap-1 pt-0.5 text-xs text-slate-500">
                         <span className="break-words">{sub}</span>
                         {isNavigable && (
-                          <ArrowRight className="h-3 w-3 shrink-0 text-emerald-600" aria-hidden="true" />
+                          <ArrowRight
+                            className="h-3 w-3 shrink-0 text-emerald-600"
+                            aria-hidden="true"
+                          />
                         )}
                       </div>
                     </div>
@@ -619,7 +829,7 @@ export default function DashboardPage() {
             })}
           </div>
 
-          {/* Botanical Operational Health Visual Bars */}
+          {/* Operational Health Visual Bars */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Inventory Stock Readiness */}
             <Card className="min-w-0 rounded-3xl border-slate-200/90 bg-white/90 shadow-sm backdrop-blur-md">
@@ -675,7 +885,7 @@ export default function DashboardPage() {
                   <span
                     className={`rounded-full border px-2.5 py-0.5 text-xs font-bold whitespace-nowrap tabular-nums ${wasteBadgeClass}`}
                   >
-                    {wasteRate}% Waste Rate
+                    {formatPercent(wasteRate)} Waste Rate
                   </span>
                 </div>
 

@@ -1,9 +1,10 @@
 node_modules/
-.next/
-.env
-.env.*
-!.env.example
 coverage/
 *.log
 *.tsbuildinfo
 students-dump.txt
+.vercel/
+.env
+.env.*
+!.env.example
+.next/

@@ -1,7 +1,7 @@
-
+// src/components/PublicShell.jsx
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Mail, Menu, X } from 'lucide-react';
@@ -42,27 +42,43 @@ export default function PublicShell({ children }) {
   const pathname = usePathname();
   const currentPath = pathname || '';
   const [menuOpen, setMenuOpen] = useState(false);
+  const toggleBtnRef = useRef(null);
 
   const isActive = (href) =>
     href === '/'
       ? currentPath === '/'
       : currentPath === href || currentPath.startsWith(`${href}/`);
 
-  // Close menu automatically when route changes
   useEffect(() => {
     setMenuOpen(false);
   }, [currentPath]);
 
-  // Close drawer on Escape key
   useEffect(() => {
     if (!menuOpen) return;
 
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') setMenuOpen(false);
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        toggleBtnRef.current?.focus();
+      }
+    };
+
+    const mediaQuery = window.matchMedia('(min-width: 1280px)');
+    const onViewportChange = (event) => {
+      if (event.matches) setMenuOpen(false);
     };
 
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', onViewportChange);
+    }
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (mediaQuery.removeEventListener) {
+        mediaQuery.removeEventListener('change', onViewportChange);
+      }
+    };
   }, [menuOpen]);
 
   return (
@@ -75,6 +91,17 @@ export default function PublicShell({ children }) {
         Skip to main content
       </a>
 
+      {/* Tap-outside Backdrop for Mobile Drawer */}
+      {menuOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          tabIndex={-1}
+          onClick={() => setMenuOpen(false)}
+          className="fixed inset-0 z-40 bg-slate-950/25 backdrop-blur-[1px] xl:hidden"
+        />
+      )}
+
       {/* Sticky Glass Header */}
       <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/85 shadow-[0_1px_12px_rgba(15,23,42,0.04)] backdrop-blur-xl">
         <div className="mx-auto flex min-h-16 w-full max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6 lg:px-8">
@@ -83,17 +110,17 @@ export default function PublicShell({ children }) {
             href="/"
             className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-sm font-extrabold text-white shadow-sm ring-1 ring-emerald-500/20 transition group-hover:scale-105">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-sm font-extrabold text-white shadow-sm ring-1 ring-emerald-500/20 transition group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
               N
             </span>
-            <div className="leading-tight">
-              <span className="text-lg font-bold tracking-tight text-slate-900">
+            <span className="leading-tight">
+              <span className="block text-lg font-bold tracking-tight text-slate-900">
                 Nutri<span className="text-emerald-700">Kitchen</span>
               </span>
-              <p className="-mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              <span className="-mt-0.5 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                 K-12 Lunch Suite
-              </p>
-            </div>
+              </span>
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -109,7 +136,7 @@ export default function PublicShell({ children }) {
                   key={href}
                   href={href}
                   aria-current={active ? 'page' : undefined}
-                  className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition ${
+                  className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition motion-reduce:transition-none ${
                     active
                       ? 'bg-white text-emerald-800 shadow-sm ring-1 ring-emerald-200/80'
                       : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'
@@ -126,26 +153,27 @@ export default function PublicShell({ children }) {
             <div className="hidden items-center gap-2 sm:flex">
               <Link
                 href="/onboarding"
-                className="whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800"
+                className="whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800 motion-reduce:transition-none"
               >
                 Get Started
               </Link>
 
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-emerald-700/15 transition hover:from-emerald-800 hover:to-teal-800"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-emerald-700/15 transition hover:from-emerald-800 hover:to-teal-800 motion-reduce:transition-none"
               >
                 Staff Login
               </Link>
             </div>
 
             <button
+              ref={toggleBtnRef}
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
               aria-controls="public-mobile-nav"
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800 xl:hidden"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800 motion-reduce:transition-none xl:hidden"
             >
               {menuOpen ? (
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -176,7 +204,7 @@ export default function PublicShell({ children }) {
                     href={href}
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setMenuOpen(false)}
-                    className={`rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                    className={`rounded-xl px-3.5 py-2.5 text-sm font-medium transition motion-reduce:transition-none ${
                       active
                         ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200/80'
                         : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
@@ -192,7 +220,7 @@ export default function PublicShell({ children }) {
               <Link
                 href="/onboarding"
                 onClick={() => setMenuOpen(false)}
-                className="min-w-[130px] flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-800 transition hover:border-emerald-300"
+                className="min-w-[130px] flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-800 transition hover:border-emerald-300 motion-reduce:transition-none"
               >
                 Get Started
               </Link>
@@ -220,22 +248,19 @@ export default function PublicShell({ children }) {
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl"
         />
-
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-20"
-          style={{
-            backgroundImage:
-              'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
-          }}
+          className="pointer-events-none absolute inset-0 opacity-20 nk-dot-overlay"
         />
 
         <div className="relative mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {/* Brand Column */}
             <div className="space-y-4">
-              <Link href="/" className="inline-flex items-center gap-2.5">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+              >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20">
                   N
                 </span>
@@ -252,7 +277,7 @@ export default function PublicShell({ children }) {
 
               <a
                 href="mailto:care@nutrikitchen.cv"
-                className="inline-flex max-w-full items-center gap-2 break-all rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-emerald-300 transition hover:border-emerald-400/40 hover:bg-white/10"
+                className="inline-flex max-w-full items-center gap-2 break-all rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-emerald-300 transition hover:border-emerald-400/40 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 motion-reduce:transition-none"
               >
                 <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>care@nutrikitchen.cv</span>
@@ -270,7 +295,7 @@ export default function PublicShell({ children }) {
                   <li key={href}>
                     <Link
                       href={href}
-                      className="text-slate-400 transition hover:text-emerald-400"
+                      className="rounded-sm text-slate-400 transition hover:text-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 motion-reduce:transition-none"
                     >
                       {label}
                     </Link>
@@ -290,7 +315,7 @@ export default function PublicShell({ children }) {
                   <li key={href}>
                     <Link
                       href={href}
-                      className="text-slate-400 transition hover:text-emerald-400"
+                      className="rounded-sm text-slate-400 transition hover:text-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 motion-reduce:transition-none"
                     >
                       {label}
                     </Link>
@@ -310,7 +335,7 @@ export default function PublicShell({ children }) {
                   <li key={href}>
                     <Link
                       href={href}
-                      className="text-slate-400 transition hover:text-emerald-400"
+                      className="rounded-sm text-slate-400 transition hover:text-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 motion-reduce:transition-none"
                     >
                       {label}
                     </Link>
@@ -320,7 +345,7 @@ export default function PublicShell({ children }) {
 
               <Link
                 href="/onboarding"
-                className="mt-5 inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                className="mt-5 inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 motion-reduce:transition-none"
               >
                 Set up your school
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -331,21 +356,21 @@ export default function PublicShell({ children }) {
           {/* Copyright */}
           <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-center text-xs text-slate-400 sm:flex-row sm:text-left">
             <p>
-              &copy; {new Date().getFullYear()} NutriKitchen · Ricoz Private
-              Limited. All rights reserved.
+              &copy; <span suppressHydrationWarning>{new Date().getFullYear()}</span>{' '}
+              NutriKitchen · Ricoz Private Limited. All rights reserved.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Link
                 href="/privacy-terms"
-                className="transition hover:text-emerald-400"
+                className="rounded-sm transition hover:text-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 motion-reduce:transition-none"
               >
                 Privacy &amp; Terms
               </Link>
 
               <Link
                 href="/contact"
-                className="transition hover:text-emerald-400"
+                className="rounded-sm transition hover:text-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 motion-reduce:transition-none"
               >
                 Support
               </Link>

@@ -1,6 +1,8 @@
+/* src/app/globals.css */
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --background: #f8fafc;
   --foreground: #0f172a;
   --primary: #064e3b;
@@ -9,31 +11,6 @@
   --card-foreground: #0f172a;
   --border: #e2e8f0;
 }
-
-body {
-  background-color: #f8fafc;
-  color: #0f172a;
-  font-feature-settings: "rlig" 1, "calt" 1;
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
 
 @layer base {
   html {
@@ -46,6 +23,9 @@ body {
   body {
     min-height: 100dvh;
     overflow-x: clip;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "rlig" 1, "calt" 1;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -74,16 +54,34 @@ body {
     overflow-wrap: break-word;
   }
 
-  /* Keyboard accessibility */
+  /* Keyboard accessibility fallback */
   :focus-visible {
     outline: 2px solid #059669;
     outline-offset: 2px;
   }
 
-  /* Slim scrollbar */
+  /* Slim scrollbars */
   * {
     scrollbar-width: thin;
     scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
   }
 
   /* Respect reduced-motion preferences */
