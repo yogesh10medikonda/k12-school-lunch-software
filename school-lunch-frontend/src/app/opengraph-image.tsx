@@ -2,8 +2,6 @@
 import { ImageResponse } from 'next/og';
 
 // Open Graph image for LinkedIn, WhatsApp and other social platforms.
-export const runtime = 'edge';
-
 export const alt =
   'NutriKitchen OS - K-12 School Lunch Nutrition and Inventory Management';
 
