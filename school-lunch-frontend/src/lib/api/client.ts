@@ -1,12 +1,4 @@
-/**
- * Central API Client for School Lunch System
- * Supports:
- * - Mock/Real backend switch via NEXT_PUBLIC_USE_MOCKS (default: true for development)
- * - Standardized response envelopes (ApiResponse<T>)
- * - Centralized error handling and status codes
- * - Latency simulation for realistic demo states
- */
-
+// src/lib/api/client.ts
 export interface ApiResponse<T> {
   success: boolean;
   data: T;
@@ -30,7 +22,11 @@ export class AppApiError extends Error {
   public statusCode: number;
   public details?: Record<string, string[]>;
 
-  constructor(message: string, statusCode: number = 500, details?: Record<string, string[]>) {
+  constructor(
+    message: string,
+    statusCode: number = 500,
+    details?: Record<string, string[]>
+  ) {
     super(message);
     this.name = 'AppApiError';
     this.statusCode = statusCode;
@@ -49,43 +45,111 @@ export async function simulateLatency(ms: number = 300): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function getAuthToken(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return (
+      localStorage.getItem('token') ||
+      localStorage.getItem('authToken') ||
+      ''
+    );
+  } catch {
+    return '';
+  }
+}
+
+export interface ApiRequestOptions extends RequestInit {
+  timeoutMs?: number;
+}
+
 export async function apiClient<T>(
   endpoint: string,
-  options: RequestInit = {}
+  options: ApiRequestOptions = {}
 ): Promise<ApiResponse<T>> {
+  const { timeoutMs = 15000, signal: callerSignal, ...fetchOptions } = options;
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
-    ...(options.headers || {}),
-  };
+  const headers = new Headers(fetchOptions.headers);
+  if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+  if (
+    fetchOptions.body !== undefined &&
+    !(fetchOptions.body instanceof FormData) &&
+    !headers.has('Content-Type')
+  ) {
+    headers.set('Content-Type', 'application/json');
+  }
+  const token = getAuthToken();
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  const onCallerAbort = () => controller.abort();
+  if (callerSignal) {
+    if (callerSignal.aborted) controller.abort();
+    else callerSignal.addEventListener('abort', onCallerAbort, { once: true });
+  }
 
   try {
     const response = await fetch(url, {
-      ...options,
+      ...fetchOptions,
       headers,
+      signal: controller.signal,
     });
 
-    const json = await response.json();
+    const rawText = response.status === 204 ? '' : await response.text();
+    let json: Record<string, unknown> | null = null;
+    if (rawText) {
+      try {
+        json = JSON.parse(rawText) as Record<string, unknown>;
+      } catch {
+        json = null;
+      }
+    }
 
     if (!response.ok) {
+      const msg =
+        (typeof json?.message === 'string' && json.message) ||
+        `Request failed with status ${response.status}`;
+      const details = (json?.details ?? json?.errors) as
+        | Record<string, string[]>
+        | undefined;
+      throw new AppApiError(msg, response.status, details);
+    }
+
+    if (response.status === 204 || !rawText) {
+      return { success: true, data: undefined as T };
+    }
+
+    if (!json) {
       throw new AppApiError(
-        json.message || `Request failed with status ${response.status}`,
-        response.status,
-        json.details ?? json.errors
+        'Server returned an unexpected non-JSON response.',
+        response.status || 502
       );
     }
 
-    return json as ApiResponse<T>;
+    return json as unknown as ApiResponse<T>;
   } catch (error: unknown) {
-    if (error instanceof AppApiError) {
-      throw error;
+    if (error instanceof AppApiError) throw error;
+    if (timedOut) {
+      throw new AppApiError('Request timed out. Please try again.', 408);
     }
-    const message = error instanceof Error ? error.message : 'Unknown network failure';
+    const message =
+      error instanceof Error ? error.message : 'Unknown network failure';
     throw new AppApiError(
       `Unable to communicate with the lunch management server: ${message}`,
       503
     );
+  } finally {
+    clearTimeout(timer);
+    if (callerSignal) {
+      callerSignal.removeEventListener('abort', onCallerAbort);
+    }
   }
 }
