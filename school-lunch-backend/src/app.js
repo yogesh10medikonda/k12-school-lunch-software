@@ -1,13 +1,15 @@
-
+// src/app.js
 import 'dotenv/config';
 
 import express from 'express';
+import mongoose from 'mongoose';
 import helmet from 'helmet';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import morgan from 'morgan';
 
 import { env } from './config/env.js';
+import { ApiError } from './utils/ApiError.js';
 import { authenticate } from './middleware/auth.js';
 import { sanitize } from './middleware/sanitize.js';
 import { notFound } from './middleware/notFound.js';
@@ -25,6 +27,9 @@ import purchaseOrderRoutes from './modules/purchase-orders/purchaseOrder.routes.
 import reportRoutes from './modules/reports/report.routes.js';
 import aiRoutes from './modules/ai/ai.routes.js';
 import cmsRoutes from './modules/cms/cms.routes.js';
+// Uncomment after creating src/routes/monitoring.routes.js (omit its duplicate /health):
+// import { publicMonitoringRouter, adminMonitoringRouter } from './routes/monitoring.routes.js';
+// import { permit } from './middleware/auth.js';
 
 const app = express();
 
@@ -39,7 +44,7 @@ const defaultOrigins = [
   'https://www.nutrikitchen.cv',
   'https://nutrikitchen.cv',
   'https://k12-school-lunch-vercel.vercel.app',
-  'http://localhost:3000',
+  ...(env.NODE_ENV === 'production' ? [] : ['http://localhost:3000']),
 ];
 
 const envOrigins = (env.FRONTEND_ORIGIN || '')
@@ -54,8 +59,7 @@ const corsOptions = {
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
-
-    return callback(new Error(`CORS blocked for origin: ${origin}`));
+    return callback(new ApiError(403, 'Origin not allowed by CORS'));
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
@@ -78,12 +82,29 @@ const apiLimiter = rateLimit({
   skip: () => process.env.NODE_ENV === 'test',
 });
 
+// Tighter cap for unauthenticated public write endpoints
+const publicWriteLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many submissions from this IP. Please wait a few minutes.',
+  },
+  skip: () => process.env.NODE_ENV === 'test',
+});
+
 app.use(apiLimiter);
 
 // Request parsing
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 app.use(sanitize);
-app.use(morgan('dev'));
+app.use(
+  env.NODE_ENV === 'production'
+    ? morgan(':method :status :response-time ms')
+    : morgan('dev')
+);
 
 // Root route (Render health checks)
 app.get('/', (_req, res) => {
@@ -93,20 +114,28 @@ app.get('/', (_req, res) => {
   });
 });
 
-// Health check
+// Health check with live MongoDB readiness
 app.get('/api/health', (_req, res) => {
-  return res.json({
-    success: true,
-    message: 'Server healthy',
+  const dbConnected = mongoose.connection.readyState === 1;
+  return res.status(dbConnected ? 200 : 503).json({
+    success: dbConnected,
+    data: {
+      status: dbConnected ? 'ok' : 'degraded',
+      dbConnected,
+      uptimeSeconds: Math.round(process.uptime()),
+      timestamp: new Date().toISOString(),
+    },
   });
 });
 
 // Public onboarding route
-app.use('/api/onboarding', onboardingRoutes);
+app.use('/api/onboarding', publicWriteLimiter, onboardingRoutes);
+
+// Monitoring & feedback routes (uncomment once created)
+// app.use('/api', publicWriteLimiter, publicMonitoringRouter); // POST /events, POST /feedback
+// app.use('/api', authenticate, permit('Administrator'), adminMonitoringRouter); // GET /analytics/admin-summary, GET/PATCH /feedback
 
 // Public + Admin CMS routes
-// Public endpoints remain accessible without login.
-// Admin authentication is enforced inside cms.routes.js.
 app.use('/api/cms', cmsRoutes);
 
 // Protected application routes
@@ -118,8 +147,6 @@ app.use('/api/menus', authenticate, menuRoutes);
 app.use('/api/food-waste', authenticate, foodWasteRoutes);
 app.use('/api/purchase-orders', authenticate, purchaseOrderRoutes);
 app.use('/api/reports', authenticate, reportRoutes);
-
-// AI routes
 app.use('/api/ai', authenticate, aiRoutes);
 
 // 404 handler

@@ -1,13 +1,15 @@
+// src/components/layout/app-layout.tsx
 'use client';
 
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ShieldAlert, ArrowLeft, Leaf, Sprout } from 'lucide-react';
+import { ShieldAlert, ArrowLeft, Leaf, Sprout, Loader2 } from 'lucide-react';
 import { Sidebar } from './sidebar';
 import { TopBar } from './top-bar';
 import { DemoDataBanner } from '@/mocks/demo-badge';
-import { MAIN_NAV_ITEMS } from '@/lib/constants/navigation';
+import { MAIN_NAV_ITEMS, type NavItem } from '@/lib/constants/navigation';
+import { isPublicPath, normalizePath } from '@/lib/constants/routes';
 import { useRole } from '@/lib/auth/roles';
 import { cn } from '@/lib/utils/cn';
 
@@ -15,32 +17,27 @@ export interface AppLayoutProps {
   children: React.ReactNode;
 }
 
-const PUBLIC_PATHS = [
-  '/',
-  '/about',
-  '/services',
-  '/blog',
-  '/careers',
-  '/clients',
-  '/testimonials',
-  '/faqs',
-  '/contact',
-  '/privacy-terms',
-  '/login',
-  '/onboarding',
-];
+function findLongestMatchedNav(currentPath: string): NavItem | undefined {
+  let best: NavItem | undefined;
+  for (const item of MAIN_NAV_ITEMS) {
+    const matches =
+      currentPath === item.href || currentPath.startsWith(`${item.href}/`);
+    if (matches && (!best || item.href.length > best.href.length)) {
+      best = item;
+    }
+  }
+  return best;
+}
 
 export function AppLayout({ children }: AppLayoutProps) {
-  const pathname = usePathname();
-  const currentPath = pathname || '';
+  const currentPath = normalizePath(usePathname());
   const router = useRouter();
   const { activeRole, isAuthenticated, isReady, hasPermission } = useRole();
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
-  const isPublicRoute =
-    PUBLIC_PATHS.includes(currentPath) || currentPath.startsWith('/blog/');
+  const isPublicRoute = isPublicPath(currentPath);
 
   React.useEffect(() => {
     if (!isReady) return;
@@ -54,26 +51,36 @@ export function AppLayout({ children }: AppLayoutProps) {
   }
 
   if (!isReady || !isAuthenticated) {
-    return null;
+    return (
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[#f4f8f6] text-slate-600">
+        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/90 px-5 py-3 text-sm font-medium shadow-sm">
+          <Loader2
+            className="h-4 w-4 animate-spin text-emerald-700 motion-reduce:animate-none"
+            aria-hidden="true"
+          />
+          <span>{isReady ? 'Redirecting to login...' : 'Loading workspace...'}</span>
+        </div>
+      </div>
+    );
   }
 
-  const matchedNav = MAIN_NAV_ITEMS.find(
-    (item) => currentPath === item.href || currentPath.startsWith(`${item.href}/`)
-  );
+  const matchedNav = findLongestMatchedNav(currentPath);
   const isAuthorized =
     !matchedNav?.requiredPermission || hasPermission(matchedNav.requiredPermission);
 
   return (
-    <div
-      className="relative min-h-[100dvh] w-full overflow-x-clip font-sans text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900"
-      style={{
-        backgroundColor: '#f4f8f6',
-        backgroundImage:
-          'radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.15) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(13, 148, 136, 0.13) 0px, transparent 46%), radial-gradient(at 50% 100%, rgba(52, 211, 153, 0.09) 0px, transparent 55%), radial-gradient(rgba(6, 78, 59, 0.06) 1px, transparent 1px)',
-        backgroundSize: '100% 100%, 100% 100%, 100% 100%, 24px 24px',
-        backgroundAttachment: 'fixed',
-      }}
-    >
+    <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#f4f8f6] font-sans text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+      {/* Mobile-safe fixed ambient gradient backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.15) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(13, 148, 136, 0.13) 0px, transparent 46%), radial-gradient(at 50% 100%, rgba(52, 211, 153, 0.09) 0px, transparent 55%), radial-gradient(rgba(6, 78, 59, 0.06) 1px, transparent 1px)',
+          backgroundSize: '100% 100%, 100% 100%, 100% 100%, 24px 24px',
+        }}
+      />
+
       {/* Subtle Ambient Botanical Watermarks */}
       <div
         aria-hidden="true"
@@ -100,7 +107,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         <div
           className={cn(
-            'flex min-h-[100dvh] min-w-0 flex-1 flex-col transition-all duration-200',
+            'flex min-h-[100dvh] min-w-0 flex-1 flex-col transition-all duration-200 motion-reduce:transition-none',
             isSidebarCollapsed ? 'lg:pl-16' : 'lg:pl-64'
           )}
         >
@@ -111,14 +118,14 @@ export function AppLayout({ children }: AppLayoutProps) {
 
           <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 p-4 sm:p-6 lg:p-8">
             {!isAuthorized ? (
-              <div className="mx-auto mt-10 max-w-lg rounded-3xl border border-amber-200/90 bg-white/90 p-6 sm:p-8 text-center shadow-xl shadow-slate-900/5 backdrop-blur-xl space-y-4">
+              <div className="mx-auto mt-10 max-w-lg space-y-4 rounded-3xl border border-amber-200/90 bg-white/90 p-6 text-center shadow-xl shadow-slate-900/5 backdrop-blur-xl sm:p-8">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/80">
                   <ShieldAlert className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <h2 className="break-words text-lg font-bold text-slate-900">
                   Restricted to Authorized Staff
                 </h2>
-                <p className="break-words text-xs sm:text-sm leading-relaxed text-slate-600">
+                <p className="break-words text-xs leading-relaxed text-slate-600 sm:text-sm">
                   Your current role (<strong>{activeRole}</strong>) does not have
                   permission to view <strong>{matchedNav?.title}</strong>. Only
                   an <strong>Administrator</strong> has full access across all
@@ -127,14 +134,14 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <div className="flex flex-wrap justify-center gap-3 pt-2">
                   <Link
                     href="/dashboard"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:from-emerald-800 hover:to-teal-800"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:from-emerald-800 hover:to-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transition-none"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     Back to Dashboard
                   </Link>
                   <Link
                     href="/login"
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800"
+                    className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transition-none"
                   >
                     Switch Staff Login
                   </Link>

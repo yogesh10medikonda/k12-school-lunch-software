@@ -1,4 +1,4 @@
-
+// src/lib/constants/navigation.ts
 import {
   LayoutDashboard,
   Users,
@@ -106,7 +106,7 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
     badgeVariant: 'default',
     description: 'Ask plain-English questions about live kitchen operations',
   },
-    {
+  {
     title: 'Predictive Inventory',
     href: '/predictive-inventory',
     icon: TrendingUp,
@@ -115,7 +115,13 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
     badgeVariant: 'default',
     description: 'Forecast shortages and compare vendor prices',
   },
-
+  {
+    title: 'Admin Analytics',
+    href: '/reports/admin-analytics',
+    icon: BarChart3,
+    requiredPermission: 'manage_settings',
+    description: 'Daily user acquisition, conversion metrics, and feedback inbox',
+  },
   {
     title: 'Reports & Analytics',
     href: '/reports',
