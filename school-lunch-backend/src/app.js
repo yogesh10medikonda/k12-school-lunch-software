@@ -28,8 +28,8 @@ import reportRoutes from './modules/reports/report.routes.js';
 import aiRoutes from './modules/ai/ai.routes.js';
 import cmsRoutes from './modules/cms/cms.routes.js';
 // Uncomment after creating src/routes/monitoring.routes.js (omit its duplicate /health):
-// import { publicMonitoringRouter, adminMonitoringRouter } from './routes/monitoring.routes.js';
-// import { permit } from './middleware/auth.js';
+import { publicMonitoringRouter, adminMonitoringRouter } from './routes/monitoring.routes.js';
+import { permit } from './middleware/auth.js';
 
 const app = express();
 
@@ -132,8 +132,8 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/onboarding', publicWriteLimiter, onboardingRoutes);
 
 // Monitoring & feedback routes (uncomment once created)
-// app.use('/api', publicWriteLimiter, publicMonitoringRouter); // POST /events, POST /feedback
-// app.use('/api', authenticate, permit('Administrator'), adminMonitoringRouter); // GET /analytics/admin-summary, GET/PATCH /feedback
+app.use('/api', publicWriteLimiter, publicMonitoringRouter); // POST /events, POST /feedback
+app.use('/api', authenticate, permit('Administrator'), adminMonitoringRouter); // GET /analytics/admin-summary, GET/PATCH /feedback
 
 // Public + Admin CMS routes
 app.use('/api/cms', cmsRoutes);
