@@ -38,6 +38,6 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: 'https://nutrikitchen.cv/sitemap.xml',
+    sitemap: 'https://www.nutrikitchen.cv/sitemap.xml',
   };
 }

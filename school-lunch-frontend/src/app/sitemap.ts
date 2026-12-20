@@ -1,7 +1,7 @@
 // src/app/sitemap.ts
 import type { MetadataRoute } from 'next';
 
-const SITE_URL = 'https://nutrikitchen.cv';
+const SITE_URL = 'https://www.nutrikitchen.cv';
 
 const ROUTES: Array<{
   path: string;

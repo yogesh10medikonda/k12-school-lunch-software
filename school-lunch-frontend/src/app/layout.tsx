@@ -5,7 +5,7 @@ import { GoogleAnalytics } from '@/components/analytics/google-analytics';
 import './globals.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://nutrikitchen.cv'),
+  metadataBase: new URL('https://www.nutrikitchen.cv'),
   title: {
     default: 'NutriKitchen OS | K-12 School Lunch Nutrition & Inventory Management',
     template: '%s | NutriKitchen OS',
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://nutrikitchen.cv',
+    url: 'https://www.nutrikitchen.cv',
     siteName: 'NutriKitchen OS',
     title: 'NutriKitchen OS | K-12 School Lunch Nutrition & Inventory Management',
     description:
