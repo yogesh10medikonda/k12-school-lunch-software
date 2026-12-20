@@ -1,12 +1,41 @@
-
-import type { Metadata } from 'next';
+// src/app/layout.tsx
+import type { Metadata, Viewport } from 'next';
 import { Providers } from './providers';
+import { GoogleAnalytics } from '@/components/analytics/google-analytics';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'NutriKitchen OS | K-12 School Lunch Nutrition & Inventory Management',
+  metadataBase: new URL('https://nutrikitchen.cv'),
+  title: {
+    default: 'NutriKitchen OS | K-12 School Lunch Nutrition & Inventory Management',
+    template: '%s | NutriKitchen OS',
+  },
   description:
     'Comprehensive SaaS platform for school administrators, nutritionists, kitchen staff, and inventory managers.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: 'https://nutrikitchen.cv',
+    siteName: 'NutriKitchen OS',
+    title: 'NutriKitchen OS | K-12 School Lunch Nutrition & Inventory Management',
+    description:
+      'Manage school meal planning, nutrition compliance, inventory, procurement, and food waste prevention.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'NutriKitchen OS | K-12 School Lunch Nutrition & Inventory Management',
+    description:
+      'Manage school meal planning, nutrition compliance, inventory, procurement, and food waste prevention.',
+  },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#064e3b',
 };
 
 export default function RootLayout({
@@ -15,9 +44,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 font-sans">
+    <html lang="en-IN" className="antialiased">
+      <body className="flex min-h-[100dvh] w-full flex-col overflow-x-clip bg-slate-50 font-sans text-slate-900">
         <Providers>{children}</Providers>
+        <GoogleAnalytics />
       </body>
     </html>
   );
