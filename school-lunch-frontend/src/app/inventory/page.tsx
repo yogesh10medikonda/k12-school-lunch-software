@@ -4,6 +4,7 @@
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import {
   PackageOpen,
   Plus,
@@ -200,7 +201,11 @@ export default function InventoryPage() {
     reset,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<IngredientFormValues>({
+    } = useForm<
+    z.input<typeof ingredientSchema>,
+    unknown,
+    z.output<typeof ingredientSchema>
+  >({
     resolver: zodResolver(ingredientSchema),
     defaultValues: DEFAULT_VALUES,
   });
@@ -211,7 +216,11 @@ export default function InventoryPage() {
     reset: stockReset,
     setError: stockSetError,
     formState: { errors: stockErrors, isSubmitting: stockSubmitting },
-  } = useForm<StockInOutFormValues>({
+    } = useForm<
+    z.input<typeof stockInOutSchema>,
+    unknown,
+    z.output<typeof stockInOutSchema>
+  >({
     resolver: zodResolver(stockInOutSchema),
     defaultValues: DEFAULT_STOCK_VALUES,
   });

@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import {
   Apple,
   Plus,
@@ -190,7 +191,11 @@ export default function NutritionPage() {
     reset: resetFoodForm,
     setError: setFoodError,
     formState: { errors: foodErrors, isSubmitting: foodSubmitting },
-  } = useForm<FoodItemFormValues>({
+  } = useForm<
+    z.input<typeof foodItemSchema>,
+    unknown,
+    z.output<typeof foodItemSchema>
+  >({
     resolver: zodResolver(foodItemSchema),
     defaultValues: DEFAULT_FOOD_VALUES,
   });
@@ -234,7 +239,11 @@ export default function NutritionPage() {
     reset: resetGuidelineForm,
     setError: setGuidelineError,
     formState: { errors: guidelineErrors, isSubmitting: guidelineSubmitting },
-  } = useForm<NutritionGuidelineFormValues>({
+  } = useForm<
+    z.input<typeof nutritionGuidelineSchema>,
+    unknown,
+    z.output<typeof nutritionGuidelineSchema>
+  >({
     resolver: zodResolver(nutritionGuidelineSchema),
     defaultValues: DEFAULT_GUIDELINE_VALUES,
   });
