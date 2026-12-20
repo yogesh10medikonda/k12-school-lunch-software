@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { captureUtmParams } from '@/lib/analytics';
 import { ArrowRight, Mail, Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
@@ -40,6 +41,9 @@ const FOOTER_SUPPORT = [
 
 export default function PublicShell({ children }) {
   const pathname = usePathname();
+  useEffect(() => {
+    captureUtmParams();
+  }, [pathname]);
   const currentPath = pathname || '';
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleBtnRef = useRef(null);
