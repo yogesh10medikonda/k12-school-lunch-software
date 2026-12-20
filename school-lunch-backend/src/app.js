@@ -132,8 +132,15 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/onboarding', publicWriteLimiter, onboardingRoutes);
 
 // Monitoring & feedback routes (uncomment once created)
-app.use('/api', publicWriteLimiter, publicMonitoringRouter); // POST /events, POST /feedback
-app.use('/api', authenticate, permit('Administrator'), adminMonitoringRouter); // GET /analytics/admin-summary, GET/PATCH /feedback
+// Scope rate limiting & admin auth strictly to monitoring endpoints
+app.post('/api/events', publicWriteLimiter);
+app.post('/api/feedback', publicWriteLimiter);
+app.get('/api/feedback', authenticate, permit('Administrator'));
+app.patch('/api/feedback/:id', authenticate, permit('Administrator'));
+app.get('/api/analytics/admin-summary', authenticate, permit('Administrator'));
+
+app.use('/api', publicMonitoringRouter);
+app.use('/api', adminMonitoringRouter);
 
 // Public + Admin CMS routes
 app.use('/api/cms', cmsRoutes);
