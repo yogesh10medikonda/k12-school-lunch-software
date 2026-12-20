@@ -210,13 +210,123 @@ export default function SettingsPage() {
     setSeedResults([]);
 
     try {
-      const { apiClient } = await import('@/lib/api/client');
+      const { apiClient, AppApiError } = await import('@/lib/api/client');
+
+      type PoUnit = 'g' | 'ml' | 'piece';
+      type VendorLite = { _id?: string; id?: string; name?: string };
+      type IngredientLite = { _id?: string; id?: string; name?: string; unit?: string };
+      type StudentLite = { studentId?: string };
+      type FoodItemLite = { _id: string; name?: string; servingSize?: number };
+      type MenuLite = { date?: string; mealType?: string };
+      type PoLite = { notes?: string };
+      type WasteLite = { date?: string; mealType?: string; foodName?: string };
+      type TrackedSeedResult = SeedResult & { kind: 'created' | 'skipped' | 'failed' };
+
+      const toPoUnit = (raw?: string, fallback: PoUnit = 'g'): PoUnit =>
+        raw === 'g' || raw === 'ml' || raw === 'piece' ? raw : fallback;
+
+      const dateKeyOf = (raw?: string): string => (raw ? raw.slice(0, 10) : '');
+
+      const isConflict = (err: unknown): boolean =>
+        err instanceof AppApiError && err.statusCode === 409;
 
       const today = new Date();
       const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
       const inFourDays = new Date(today.getTime() + 4 * 24 * 60 * 60 * 1000);
       const nextMonth = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
-      const poPrefix = makePoPrefix();
+      const todayStr = formatLocalDate(today);
+      const tomorrowStr = formatLocalDate(tomorrow);
+      const inFourDaysStr = formatLocalDate(inFourDays);
+
+      // Prefetch existing records so repeat runs stay idempotent and reuse ObjectIds
+      const [
+        vendorsRes,
+        studentsRes,
+        inventoryRes,
+        foodItemsRes,
+        menusRes,
+        posRes,
+        wasteRes,
+      ] = await Promise.all([
+        apiClient<VendorLite[]>('/vendors?limit=100').catch(() => ({ success: false, data: [] as VendorLite[] })),
+        apiClient<StudentLite[]>('/students?limit=100').catch(() => ({ success: false, data: [] as StudentLite[] })),
+        apiClient<IngredientLite[]>('/inventory?limit=100').catch(() => ({ success: false, data: [] as IngredientLite[] })),
+        apiClient<FoodItemLite[]>('/nutrition/food-items?limit=100').catch(() => ({ success: false, data: [] as FoodItemLite[] })),
+        apiClient<MenuLite[]>(`/menus?dateFrom=${todayStr}&dateTo=${inFourDaysStr}&limit=100`).catch(() => ({ success: false, data: [] as MenuLite[] })),
+        apiClient<PoLite[]>('/purchase-orders?limit=100').catch(() => ({ success: false, data: [] as PoLite[] })),
+        apiClient<WasteLite[]>(`/food-waste?dateFrom=${todayStr}&dateTo=${todayStr}&limit=100`).catch(() => ({ success: false, data: [] as WasteLite[] })),
+      ]);
+
+      const allResults: TrackedSeedResult[] = [];
+
+      // 1. Vendor (create or reuse existing)
+      const vendorPayload = {
+        name: 'FreshHarvest Agro Foods',
+        contactPerson: 'Rajesh Kumar',
+        email: 'orders@freshharvest.in',
+        phone: '+91 98480 11223',
+        status: 'Active' as const,
+      };
+      const vendorNameKey = vendorPayload.name.toLowerCase();
+      const existingVendors = Array.isArray(vendorsRes.data) ? vendorsRes.data : [];
+      const matchedVendor = existingVendors.find(
+        (v) => (v.name ?? '').trim().toLowerCase() === vendorNameKey
+      );
+
+      let vendorId = matchedVendor?._id ?? matchedVendor?.id;
+
+      if (vendorId) {
+        allResults.push({
+          resource: `Vendor: ${vendorPayload.name} (existing)`,
+          success: true,
+          message: 'Already exists — reused',
+          kind: 'skipped',
+        });
+      } else {
+        try {
+          const createdVendor = await apiClient<VendorLite>('/vendors', {
+            method: 'POST',
+            body: JSON.stringify(vendorPayload),
+          });
+          vendorId = createdVendor.data?._id ?? createdVendor.data?.id;
+          allResults.push({
+            resource: `Vendor: ${vendorPayload.name}`,
+            success: true,
+            message: 'Created',
+            kind: 'created',
+          });
+        } catch (err) {
+          if (isConflict(err)) {
+            const lookup = await apiClient<VendorLite[]>(
+              `/vendors?search=${encodeURIComponent(vendorPayload.name)}&limit=10`
+            ).catch(() => ({ success: false, data: [] as VendorLite[] }));
+            const found = (Array.isArray(lookup.data) ? lookup.data : []).find(
+              (v) => (v.name ?? '').trim().toLowerCase() === vendorNameKey
+            );
+            vendorId = found?._id ?? found?.id;
+            allResults.push({
+              resource: `Vendor: ${vendorPayload.name} (existing)`,
+              success: Boolean(vendorId),
+              message: vendorId ? 'Already exists — reused' : 'Already exists but ID could not be loaded',
+              kind: vendorId ? 'skipped' : 'failed',
+            });
+          } else {
+            allResults.push({
+              resource: `Vendor: ${vendorPayload.name}`,
+              success: false,
+              message: err instanceof Error ? err.message : 'Vendor request failed',
+              kind: 'failed',
+            });
+          }
+        }
+      }
+
+      // 2. Students (array dietaryRestrictions + idempotent studentId check)
+      const existingStudentIds = new Set(
+        (Array.isArray(studentsRes.data) ? studentsRes.data : [])
+          .map((s) => (s.studentId ?? '').trim().toLowerCase())
+          .filter(Boolean)
+      );
 
       const allergyStudents = [
         {
@@ -225,10 +335,8 @@ export default function SettingsPage() {
           grade: '6',
           class: 'A',
           mealEligibility: 'free',
-          mealPlan: 'Free',
-          allergy: 'Peanuts',
           allergies: ['Peanuts'],
-          dietaryRestrictions: 'Vegetarian',
+          dietaryRestrictions: ['Vegetarian'],
           status: 'Active',
         },
         {
@@ -237,10 +345,8 @@ export default function SettingsPage() {
           grade: '7',
           class: 'B',
           mealEligibility: 'reduced',
-          mealPlan: 'Reduced',
-          allergy: 'Lactose',
           allergies: ['Lactose'],
-          dietaryRestrictions: 'Dairy-free',
+          dietaryRestrictions: ['Dairy-free'],
           status: 'Active',
         },
         {
@@ -249,303 +355,442 @@ export default function SettingsPage() {
           grade: '8',
           class: 'A',
           mealEligibility: 'paid',
-          mealPlan: 'Paid',
-          allergy: 'Tree nuts',
           allergies: ['Tree nuts'],
-          dietaryRestrictions: 'Vegetarian',
+          dietaryRestrictions: ['Vegetarian'],
           status: 'Active',
         },
       ];
 
-      const inventory = [
+      const studentResults = await Promise.all(
+        allergyStudents.map(async (student): Promise<TrackedSeedResult> => {
+          const label = `Allergy Student: ${student.name} (${student.allergies[0]})`;
+          if (existingStudentIds.has(student.studentId.toLowerCase())) {
+            return {
+              resource: `${label} (existing)`,
+              success: true,
+              message: 'Already exists — skipped',
+              kind: 'skipped',
+            };
+          }
+          try {
+            await apiClient('/students', {
+              method: 'POST',
+              body: JSON.stringify(student),
+            });
+            return { resource: label, success: true, message: 'Created', kind: 'created' };
+          } catch (err) {
+            if (isConflict(err)) {
+              return {
+                resource: `${label} (existing)`,
+                success: true,
+                message: 'Already exists — skipped',
+                kind: 'skipped',
+              };
+            }
+            return {
+              resource: label,
+              success: false,
+              message: err instanceof Error ? err.message : 'Student request failed',
+              kind: 'failed',
+            };
+          }
+        })
+      );
+      allResults.push(...studentResults);
+
+      // 3. Inventory / Ingredients (minStockLevel + capture _id and unit for POs)
+      const ingredientMap = new Map<string, { id: string; unit: PoUnit }>();
+      for (const ing of Array.isArray(inventoryRes.data) ? inventoryRes.data : []) {
+        const key = (ing.name ?? '').trim().toLowerCase();
+        const id = ing._id ?? ing.id;
+        if (key && id) {
+          ingredientMap.set(key, { id, unit: toPoUnit(ing.unit, 'g') });
+        }
+      }
+
+      const inventoryItems: Array<{
+        name: string;
+        category: string;
+        unit: PoUnit;
+        quantity: number;
+        minStockLevel: number;
+        expiryDate: string;
+        vendor: string | null;
+        status: 'Active';
+      }> = [
         {
           name: 'Fresh Paneer Cubes',
           category: 'Dairy',
           unit: 'g',
           quantity: 2500,
-          minQuantity: 1000,
-          reorderLevel: 1000,
-          unitCost: 0.38,
-          expiryDate: formatLocalDate(tomorrow),
+          minStockLevel: 1000,
+          expiryDate: tomorrowStr,
+          vendor: vendorId ?? null,
+          status: 'Active',
         },
         {
           name: 'Toned Milk',
           category: 'Dairy',
           unit: 'ml',
           quantity: 1500,
-          minQuantity: 5000,
-          reorderLevel: 5000,
-          unitCost: 0.06,
-          expiryDate: formatLocalDate(tomorrow),
+          minStockLevel: 5000,
+          expiryDate: tomorrowStr,
+          vendor: vendorId ?? null,
+          status: 'Active',
         },
         {
           name: 'Organic Spinach',
           category: 'Vegetables',
           unit: 'g',
           quantity: 1200,
-          minQuantity: 2500,
-          reorderLevel: 2500,
-          unitCost: 0.09,
-          expiryDate: formatLocalDate(inFourDays),
+          minStockLevel: 2500,
+          expiryDate: inFourDaysStr,
+          vendor: vendorId ?? null,
+          status: 'Active',
         },
         {
           name: 'Toor Dal',
           category: 'Pulses',
           unit: 'g',
           quantity: 900,
-          minQuantity: 3000,
-          reorderLevel: 3000,
-          unitCost: 0.16,
+          minStockLevel: 3000,
           expiryDate: formatLocalDate(nextMonth),
+          vendor: vendorId ?? null,
+          status: 'Active',
         },
         {
           name: 'Whole Wheat Atta',
           category: 'Grains',
           unit: 'g',
           quantity: 18000,
-          minQuantity: 5000,
-          reorderLevel: 5000,
-          unitCost: 0.05,
+          minStockLevel: 5000,
           expiryDate: formatLocalDate(nextMonth),
+          vendor: vendorId ?? null,
+          status: 'Active',
         },
         {
           name: 'Basmati Rice',
           category: 'Grains',
           unit: 'g',
           quantity: 22000,
-          minQuantity: 6000,
-          reorderLevel: 6000,
-          unitCost: 0.11,
+          minStockLevel: 6000,
           expiryDate: formatLocalDate(nextMonth),
+          vendor: vendorId ?? null,
+          status: 'Active',
         },
       ];
 
-      const menus = [
+      const inventoryResults = await Promise.all(
+        inventoryItems.map(async (item): Promise<TrackedSeedResult> => {
+          const key = item.name.toLowerCase();
+          if (ingredientMap.has(key)) {
+            return {
+              resource: `Inventory: ${item.name} (existing)`,
+              success: true,
+              message: 'Already exists — reused',
+              kind: 'skipped',
+            };
+          }
+          try {
+            const res = await apiClient<IngredientLite>('/inventory', {
+              method: 'POST',
+              body: JSON.stringify(item),
+            });
+            const id = res.data?._id ?? res.data?.id;
+            if (id) {
+              ingredientMap.set(key, { id, unit: toPoUnit(res.data?.unit, item.unit) });
+            }
+            return {
+              resource: `Inventory: ${item.name}`,
+              success: true,
+              message: 'Created',
+              kind: 'created',
+            };
+          } catch (err) {
+            if (isConflict(err)) {
+              const lookup = await apiClient<IngredientLite[]>(
+                `/inventory?search=${encodeURIComponent(item.name)}&limit=10`
+              ).catch(() => ({ success: false, data: [] as IngredientLite[] }));
+              const found = (Array.isArray(lookup.data) ? lookup.data : []).find(
+                (i) => (i.name ?? '').trim().toLowerCase() === key
+              );
+              const id = found?._id ?? found?.id;
+              if (id) {
+                ingredientMap.set(key, { id, unit: toPoUnit(found?.unit, item.unit) });
+              }
+              return {
+                resource: `Inventory: ${item.name} (existing)`,
+                success: Boolean(id),
+                message: id ? 'Already exists — reused' : 'Already exists but ID could not be loaded',
+                kind: id ? 'skipped' : 'failed',
+              };
+            }
+            return {
+              resource: `Inventory: ${item.name}`,
+              success: false,
+              message: err instanceof Error ? err.message : 'Inventory request failed',
+              kind: 'failed',
+            };
+          }
+        })
+      );
+      allResults.push(...inventoryResults);
+
+      // 4. Menus (expectedServings + valid FoodItem ObjectIds when available)
+      const foodItems = Array.isArray(foodItemsRes.data) ? foodItemsRes.data : [];
+      const firstIngredient = ingredientMap.values().next().value;
+      const sampleMenuItems =
+        foodItems.length > 0
+          ? [
+              {
+                foodItem: foodItems[0]._id,
+                servingSize:
+                  Number(foodItems[0].servingSize) > 0
+                    ? Number(foodItems[0].servingSize)
+                    : 100,
+                ...(firstIngredient
+                  ? {
+                      ingredients: [
+                        {
+                          ingredient: firstIngredient.id,
+                          quantityPerServing: 50,
+                          unit: firstIngredient.unit,
+                        },
+                      ],
+                    }
+                  : {}),
+              },
+            ]
+          : [];
+
+      const existingMenuKeys = new Set(
+        (Array.isArray(menusRes.data) ? menusRes.data : [])
+          .map((m) => `${dateKeyOf(m.date)}|${m.mealType ?? ''}`)
+      );
+
+      const menuPayloads = [
         {
-          date: formatLocalDate(today),
-          mealType: 'Lunch',
-          name: 'Paneer Pulao & Dal Tadka',
-          title: 'Paneer Pulao & Dal Tadka',
-          items: ['Paneer Pulao', 'Yellow Dal Tadka', 'Cucumber Raita'],
-          servings: 240,
-          plannedServings: 240,
-          calories: 620,
-          protein: 24,
-          carbs: 78,
-          fat: 18,
-          status: 'Published',
+          label: `Menu: Today's Lunch (${todayStr})`,
+          body: {
+            date: todayStr,
+            mealType: 'Lunch',
+            expectedServings: 240,
+            items: sampleMenuItems,
+          },
         },
         {
-          date: formatLocalDate(tomorrow),
-          mealType: 'Lunch',
-          name: 'Whole Wheat Roti & Palak Dal',
-          title: 'Whole Wheat Roti & Palak Dal',
-          items: ['Whole Wheat Roti', 'Spinach Dal', 'Steamed Rice'],
-          servings: 250,
-          plannedServings: 250,
-          calories: 590,
-          protein: 22,
-          carbs: 82,
-          fat: 15,
-          status: 'Published',
+          label: `Menu: Tomorrow's Lunch (${tomorrowStr})`,
+          body: {
+            date: tomorrowStr,
+            mealType: 'Lunch',
+            expectedServings: 250,
+            items: sampleMenuItems,
+          },
         },
       ];
+
+      const menuResults = await Promise.all(
+        menuPayloads.map(async (menu): Promise<TrackedSeedResult> => {
+          const menuKey = `${menu.body.date}|${menu.body.mealType}`;
+          if (existingMenuKeys.has(menuKey)) {
+            return {
+              resource: `${menu.label} (existing)`,
+              success: true,
+              message: 'Already exists — skipped',
+              kind: 'skipped',
+            };
+          }
+          try {
+            await apiClient('/menus', {
+              method: 'POST',
+              body: JSON.stringify(menu.body),
+            });
+            return { resource: menu.label, success: true, message: 'Created (Draft)', kind: 'created' };
+          } catch (err) {
+            return {
+              resource: menu.label,
+              success: false,
+              message: err instanceof Error ? err.message : 'Menu request failed',
+              kind: 'failed',
+            };
+          }
+        })
+      );
+      allResults.push(...menuResults);
+
+      // 5. Purchase Orders (valid ObjectIds, valid status, sequential to avoid poNumber ms collision)
+      const existingPoNotes = new Set(
+        (Array.isArray(posRes.data) ? posRes.data : [])
+          .map((po) => (po.notes ?? '').trim())
+          .filter(Boolean)
+      );
+
+      const milk = ingredientMap.get('toned milk');
+      const dal = ingredientMap.get('toor dal');
+      const spinach = ingredientMap.get('organic spinach');
+      const paneer = ingredientMap.get('fresh paneer cubes');
+
+      const poSpecs = [
+        {
+          label: 'Purchase Order: Sample Dairy & Pulses Restock',
+          notes: 'Sample seed PO #1 — Dairy & Pulses',
+          expectedDelivery: tomorrowStr,
+          status: 'Pending',
+          items: [
+            milk ? { ingredient: milk.id, quantityOrdered: 10000, unit: milk.unit, unitPrice: 0.06 } : null,
+            dal ? { ingredient: dal.id, quantityOrdered: 5000, unit: dal.unit, unitPrice: 0.16 } : null,
+          ].filter((x): x is { ingredient: string; quantityOrdered: number; unit: PoUnit; unitPrice: number } => x !== null),
+        },
+        {
+          label: 'Purchase Order: Sample Fresh Produce Restock',
+          notes: 'Sample seed PO #2 — Fresh Produce',
+          expectedDelivery: inFourDaysStr,
+          status: 'Ordered',
+          items: [
+            spinach ? { ingredient: spinach.id, quantityOrdered: 4000, unit: spinach.unit, unitPrice: 0.09 } : null,
+            paneer ? { ingredient: paneer.id, quantityOrdered: 3000, unit: paneer.unit, unitPrice: 0.38 } : null,
+          ].filter((x): x is { ingredient: string; quantityOrdered: number; unit: PoUnit; unitPrice: number } => x !== null),
+        },
+      ];
+
+      for (let i = 0; i < poSpecs.length; i += 1) {
+        const spec = poSpecs[i];
+        if (existingPoNotes.has(spec.notes)) {
+          allResults.push({
+            resource: `${spec.label} (existing)`,
+            success: true,
+            message: 'Already exists — skipped',
+            kind: 'skipped',
+          });
+          continue;
+        }
+        if (!vendorId || spec.items.length === 0) {
+          allResults.push({
+            resource: spec.label,
+            success: false,
+            message: !vendorId
+              ? 'Missing vendor ID (vendor step failed)'
+              : 'Missing ingredient ID(s) (inventory step failed)',
+            kind: 'failed',
+          });
+          continue;
+        }
+        try {
+          await apiClient('/purchase-orders', {
+            method: 'POST',
+            body: JSON.stringify({
+              vendor: vendorId,
+              expectedDelivery: spec.expectedDelivery,
+              status: spec.status,
+              items: spec.items,
+              notes: spec.notes,
+            }),
+          });
+          allResults.push({ resource: spec.label, success: true, message: 'Created', kind: 'created' });
+          if (i < poSpecs.length - 1) {
+            await new Promise((resolve) => setTimeout(resolve, 25));
+          }
+        } catch (err) {
+          allResults.push({
+            resource: spec.label,
+            success: false,
+            message: err instanceof Error ? err.message : 'Purchase order request failed',
+            kind: 'failed',
+          });
+        }
+      }
+
+      // 6. Food Waste Logs (preparedQty/servedQty/wastedQty + exact enum 'Plate Waste')
+      const existingWasteKeys = new Set(
+        (Array.isArray(wasteRes.data) ? wasteRes.data : [])
+          .map((w) => `${dateKeyOf(w.date)}|${w.mealType ?? ''}|${(w.foodName ?? '').trim().toLowerCase()}`)
+      );
 
       const foodWasteLogs = [
         {
-          date: formatLocalDate(today),
+          date: todayStr,
           mealType: 'Lunch',
           foodName: 'Vegetable Pulao',
-          preparedQuantity: 240,
-          servedQuantity: 232,
-          wastedQuantity: 8,
+          preparedQty: 240,
+          servedQty: 232,
+          wastedQty: 8,
           unit: 'servings',
           reason: 'Overproduction',
           estimatedCost: 320,
         },
         {
-          date: formatLocalDate(today),
+          date: todayStr,
           mealType: 'Breakfast',
           foodName: 'Idli Sambar',
-          preparedQuantity: 180,
-          servedQuantity: 175,
-          wastedQuantity: 5,
+          preparedQty: 180,
+          servedQty: 175,
+          wastedQty: 5,
           unit: 'servings',
-          reason: 'Plate waste',
+          reason: 'Plate Waste',
           estimatedCost: 150,
         },
       ];
 
-      // Create vendor first so Purchase Orders can reference vendorId
-      let createdVendorId: string | undefined;
-      let vendorSuccess = true;
-      let vendorMsg = '';
-
-      try {
-        const vendorRes = await apiClient<{ _id?: string; id?: string }>('/vendors', {
-          method: 'POST',
-          body: JSON.stringify({
-            name: 'FreshHarvest Agro Foods',
-            contactPerson: 'Rajesh Kumar',
-            email: 'orders@freshharvest.in',
-            phone: '+91 98480 11223',
-            category: 'Produce & Grains',
-            status: 'Active',
-          }),
-        });
-        createdVendorId = vendorRes.data?._id ?? vendorRes.data?.id;
-      } catch (err) {
-        vendorSuccess = false;
-        vendorMsg = err instanceof Error ? err.message : 'Vendor request failed';
-      }
-
-      const purchaseOrders = [
-        {
-          poNumber: `${poPrefix}-1`,
-          vendor: createdVendorId ?? 'FreshHarvest Agro Foods',
-          ...(createdVendorId ? { vendorId: createdVendorId } : {}),
-          vendorName: 'FreshHarvest Agro Foods',
-          orderDate: formatLocalDate(today),
-          expectedDelivery: formatLocalDate(tomorrow),
-          status: 'Pending',
-          items: [
-            {
-              name: 'Toned Milk',
-              quantity: 10000,
-              unit: 'ml',
-              unitPrice: 0.06,
-              totalPrice: 600,
-            },
-            {
-              name: 'Toor Dal',
-              quantity: 5000,
-              unit: 'g',
-              unitPrice: 0.16,
-              totalPrice: 800,
-            },
-          ],
-          totalAmount: 1400,
-          totalCost: 1400,
-        },
-        {
-          poNumber: `${poPrefix}-2`,
-          vendor: createdVendorId ?? 'FreshHarvest Agro Foods',
-          ...(createdVendorId ? { vendorId: createdVendorId } : {}),
-          vendorName: 'FreshHarvest Agro Foods',
-          orderDate: formatLocalDate(today),
-          expectedDelivery: formatLocalDate(inFourDays),
-          status: 'In Transit',
-          items: [
-            {
-              name: 'Organic Spinach',
-              quantity: 4000,
-              unit: 'g',
-              unitPrice: 0.09,
-              totalPrice: 360,
-            },
-            {
-              name: 'Fresh Paneer Cubes',
-              quantity: 3000,
-              unit: 'g',
-              unitPrice: 0.38,
-              totalPrice: 1140,
-            },
-          ],
-          totalAmount: 1500,
-          totalCost: 1500,
-        },
-      ];
-
-      const requests = [
-        ...allergyStudents.map((student) => ({
-          resource: `Allergy Student: ${student.name} (${student.allergy})`,
-          run: () =>
-            apiClient('/students', {
-              method: 'POST',
-              body: JSON.stringify(student),
-            }),
-        })),
-        ...inventory.map((item) => ({
-          resource: `Inventory: ${item.name}`,
-          run: () =>
-            apiClient('/inventory', {
-              method: 'POST',
-              body: JSON.stringify(item),
-            }),
-        })),
-        ...menus.map((menu) => ({
-          resource: `Menu: ${menu.name}`,
-          run: () =>
-            apiClient('/menus', {
-              method: 'POST',
-              body: JSON.stringify(menu),
-            }),
-        })),
-        ...purchaseOrders.map((po) => ({
-          resource: `Purchase Order: ${po.poNumber}`,
-          run: () =>
-            apiClient('/purchase-orders', {
-              method: 'POST',
-              body: JSON.stringify(po),
-            }),
-        })),
-        ...foodWasteLogs.map((log) => ({
-          resource: `Food Waste: ${log.foodName}`,
-          run: () =>
-            apiClient('/food-waste', {
+      const wasteResults = await Promise.all(
+        foodWasteLogs.map(async (log): Promise<TrackedSeedResult> => {
+          const label = `Food Waste: ${log.foodName}`;
+          const wasteKey = `${log.date}|${log.mealType}|${log.foodName.toLowerCase()}`;
+          if (existingWasteKeys.has(wasteKey)) {
+            return {
+              resource: `${label} (existing)`,
+              success: true,
+              message: 'Already exists — skipped',
+              kind: 'skipped',
+            };
+          }
+          try {
+            await apiClient('/food-waste', {
               method: 'POST',
               body: JSON.stringify(log),
-            }),
-        })),
-      ];
-
-      const results = await Promise.all(
-        requests.map(async (request) => {
-          try {
-            await request.run();
+            });
+            return { resource: label, success: true, message: 'Created', kind: 'created' };
+          } catch (err) {
             return {
-              resource: request.resource,
-              success: true,
-            } satisfies SeedResult;
-          } catch (error) {
-            return {
-              resource: request.resource,
+              resource: label,
               success: false,
-              message: error instanceof Error ? error.message : 'Request failed',
-            } satisfies SeedResult;
+              message: err instanceof Error ? err.message : 'Food waste request failed',
+              kind: 'failed',
+            };
           }
         })
       );
+      allResults.push(...wasteResults);
 
-      const allResults: SeedResult[] = [
-        {
-          resource: 'Vendor: FreshHarvest Agro Foods',
-          success: vendorSuccess,
-          message: vendorMsg || undefined,
-        },
-        ...results,
-      ];
+      setSeedResults(
+        allResults.map(({ resource, success, message }) => ({
+          resource,
+          success,
+          message,
+        }))
+      );
 
-      setSeedResults(allResults);
+      const createdCount = allResults.filter((r) => r.kind === 'created').length;
+      const skippedCount = allResults.filter((r) => r.kind === 'skipped').length;
+      const failedCount = allResults.filter((r) => r.kind === 'failed').length;
+      const allHealthy = failedCount === 0;
+      setSeedDone(allHealthy);
 
-      const okCount = allResults.filter((r) => r.success).length;
-      const allSucceeded = okCount === allResults.length;
-      setSeedDone(allSucceeded);
-
-      if (okCount > 0) {
+      if (createdCount + skippedCount > 0) {
         void logProductEvent('sample_data_loaded', {
           path: '/settings',
           meta: {
-            created_count: okCount,
+            created_count: createdCount,
+            skipped_count: skippedCount,
+            failed_count: failedCount,
             total_count: allResults.length,
-            all_succeeded: allSucceeded,
+            all_succeeded: allHealthy,
           },
         });
       }
 
-      if (!allSucceeded) {
+      if (!allHealthy) {
         setSeedError(
-          `${okCount.toLocaleString('en-IN')} of ${allResults.length.toLocaleString('en-IN')} records were created.`
+          `${createdCount.toLocaleString('en-IN')} created, ${skippedCount.toLocaleString('en-IN')} already existed, ${failedCount.toLocaleString('en-IN')} failed (of ${allResults.length.toLocaleString('en-IN')}).`
         );
       }
     } catch (error) {

@@ -48,7 +48,7 @@ router.post('/', async (req, res, next) => {
       0
     );
 
-    const poNumber = `PO-${Date.now().toString().slice(-6)}`;
+    const poNumber = `PO-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
     const initialStatus = PO_STATUSES.includes(status) ? status : 'Pending';
 
     const created = await PurchaseOrder.create({
