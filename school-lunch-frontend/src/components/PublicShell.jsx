@@ -284,7 +284,7 @@ export default function PublicShell({ children }) {
                 className="inline-flex max-w-full items-center gap-2 break-all rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-emerald-300 transition hover:border-emerald-400/40 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 motion-reduce:transition-none"
               >
                 <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>care@nutrikitchen.cv</span>
+                <span>Operations: care@nutrikitchen.cv</span>
               </a>
 
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-400">
@@ -385,7 +385,7 @@ export default function PublicShell({ children }) {
                 NutriKitchen &middot; Ricoz Innovation (FIRSTRICOZ PRIVATE LIMITED). All rights reserved.
               </p>
               <p className="text-[11px] text-slate-400">
-                CIN: U72900DL2021PTC384199 &middot; Lodha Signet 1, Unit 815, Premier Colony Ground, Manpada, Kalyan, Thane &ndash; 421204
+                CIN: U72900DL2021PTC384199 &middot; Registered Office: Lodha Signet 1, Unit 815, Premier Colony Ground, Manpada, Kalyan, Thane &ndash; 421204
               </p>
             </div>
 

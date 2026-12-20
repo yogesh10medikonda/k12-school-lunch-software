@@ -32,8 +32,7 @@ const DEPARTMENTS = [
   { code: 'HOD', label: 'Head Office Department', email: 'feedback@nutrikitchen.cv' },
 ];
 
-const REGISTERED_ADDRESS =
-  'Lodha Signet 1, Unit 815, Premier Colony Ground, Manpada, Kalyan, Thane \u2013 421204';
+const REGISTERED_ADDRESS = 'Lodha Signet 1, Unit 815, Premier Colony Ground, Manpada, Kalyan, Thane \u2013 421204';
 
 const INPUT_CLASS =
   'mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10';
@@ -74,8 +73,8 @@ export default function ContactPage() {
     }
   }
 
-  const contactEmail = info?.meta?.email || 'care@nutrikitchen.cv';
-  const contactAddress = info?.meta?.address || REGISTERED_ADDRESS;
+  const contactEmail = 'care@nutrikitchen.cv';
+  const contactAddress = REGISTERED_ADDRESS;
   const supportHours = info?.meta?.supportHours || 'Mon - Sat, 9 AM - 6 PM IST';
 
   const details = [
