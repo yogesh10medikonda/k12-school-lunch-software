@@ -1,3 +1,4 @@
+// src/app/settings/page.tsx
 'use client';
 
 import * as React from 'react';
@@ -10,9 +11,13 @@ import {
   Loader2,
   KeyRound,
   Sparkles,
+  Eye,
+  EyeOff,
+  X,
 } from 'lucide-react';
 
 import { useRole, UserRole } from '@/lib/auth/roles';
+import { logProductEvent } from '@/lib/analytics';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
@@ -46,11 +51,31 @@ type SeedResult = {
   message?: string;
 };
 
+function toSlug(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+
+function formatLocalDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function makePoPrefix(): string {
+  const timePart = Date.now().toString(36).slice(-4).toUpperCase();
+  const randPart = Math.random().toString(36).slice(2, 4).toUpperCase();
+  return `PO-${timePart}${randPart}`;
+}
+
 export default function SettingsPage() {
   const { usersByRole, updateStaffAccount, currentUser } = useRole();
 
   const [savedRole, setSavedRole] = React.useState<UserRole | null>(null);
   const [savingRole, setSavingRole] = React.useState<UserRole | null>(null);
+  const [roleErrors, setRoleErrors] = React.useState<Partial<Record<UserRole, string>>>({});
+  const [visiblePins, setVisiblePins] = React.useState<Partial<Record<UserRole, boolean>>>({});
+  const dirtyRolesRef = React.useRef<Set<UserRole>>(new Set());
 
   const [drafts, setDrafts] = React.useState<Record<UserRole, StaffDraft>>({
     Administrator: { name: '', email: '', pin: '' },
@@ -59,11 +84,14 @@ export default function SettingsPage() {
     'Kitchen Staff': { name: '', email: '', pin: '' },
   });
 
+  const [confirmSeedOpen, setConfirmSeedOpen] = React.useState(false);
+  const cancelSeedBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const [seeding, setSeeding] = React.useState(false);
   const [seedDone, setSeedDone] = React.useState(false);
   const [seedResults, setSeedResults] = React.useState<SeedResult[]>([]);
   const [seedError, setSeedError] = React.useState('');
 
+  // Sync only roles that do not have unsaved local edits
   React.useEffect(() => {
     if (!usersByRole) return;
 
@@ -71,6 +99,8 @@ export default function SettingsPage() {
       const updated = { ...previous };
 
       STAFF_ROLES.forEach((role) => {
+        if (dirtyRolesRef.current.has(role)) return;
+
         const profile = usersByRole[role] as
           | {
               name?: string;
@@ -92,11 +122,25 @@ export default function SettingsPage() {
     });
   }, [usersByRole]);
 
+  React.useEffect(() => {
+    if (!confirmSeedOpen) return;
+    cancelSeedBtnRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !seeding) {
+        setConfirmSeedOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmSeedOpen, seeding]);
+
   const handleDraftChange = (
     role: UserRole,
     field: keyof StaffDraft,
     value: string
   ) => {
+    dirtyRolesRef.current.add(role);
+
     setDrafts((previous) => ({
       ...previous,
       [role]: {
@@ -105,34 +149,61 @@ export default function SettingsPage() {
       },
     }));
 
-    setSavedRole(null);
+    if (savedRole === role) setSavedRole(null);
+    if (roleErrors[role]) {
+      setRoleErrors((prev) => ({ ...prev, [role]: undefined }));
+    }
   };
 
   const handleSaveRole = async (role: UserRole) => {
+    const draft = drafts[role];
+    const trimmedName = draft.name.trim();
+    const trimmedEmail = draft.email.trim();
+    const trimmedPin = draft.pin.trim();
+
+    if (!trimmedName) {
+      setRoleErrors((prev) => ({ ...prev, [role]: 'Staff name is required.' }));
+      return;
+    }
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setRoleErrors((prev) => ({ ...prev, [role]: 'Enter a valid email address.' }));
+      return;
+    }
+    if (trimmedPin && trimmedPin.length < 4) {
+      setRoleErrors((prev) => ({ ...prev, [role]: 'PIN must be at least 4 digits.' }));
+      return;
+    }
+
     try {
       setSavingRole(role);
       setSavedRole(null);
+      setRoleErrors((prev) => ({ ...prev, [role]: undefined }));
 
-      await updateStaffAccount(role, drafts[role]);
+      const cleanDraft: StaffDraft = {
+        name: trimmedName,
+        email: trimmedEmail,
+        pin: trimmedPin,
+      };
 
+      await updateStaffAccount(role, cleanDraft);
+      dirtyRolesRef.current.delete(role);
+      setDrafts((prev) => ({ ...prev, [role]: cleanDraft }));
       setSavedRole(role);
     } catch (error) {
-      console.error(`Could not save ${role}:`, error);
-      alert(`Could not save ${role}. Please try again.`);
+      const msg =
+        error instanceof Error && error.message
+          ? error.message
+          : `Could not save ${role}. Please try again.`;
+      setRoleErrors((prev) => ({ ...prev, [role]: msg }));
     } finally {
       setSavingRole(null);
     }
   };
 
-  const handleLoadSampleData = async () => {
+  const runSampleDataSeed = async () => {
     if (seeding) return;
 
-    const confirmed = window.confirm(
-      'Load complete sample dataset (allergy students, inventory, menus, purchase orders & food-waste logs) into cloud database?'
-    );
-
-    if (!confirmed) return;
-
+    setConfirmSeedOpen(false);
     setSeeding(true);
     setSeedDone(false);
     setSeedError('');
@@ -145,8 +216,7 @@ export default function SettingsPage() {
       const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
       const inFourDays = new Date(today.getTime() + 4 * 24 * 60 * 60 * 1000);
       const nextMonth = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
-
-      const formatDate = (date: Date) => date.toISOString().slice(0, 10);
+      const poPrefix = makePoPrefix();
 
       const allergyStudents = [
         {
@@ -196,7 +266,7 @@ export default function SettingsPage() {
           minQuantity: 1000,
           reorderLevel: 1000,
           unitCost: 0.38,
-          expiryDate: formatDate(tomorrow),
+          expiryDate: formatLocalDate(tomorrow),
         },
         {
           name: 'Toned Milk',
@@ -206,7 +276,7 @@ export default function SettingsPage() {
           minQuantity: 5000,
           reorderLevel: 5000,
           unitCost: 0.06,
-          expiryDate: formatDate(tomorrow),
+          expiryDate: formatLocalDate(tomorrow),
         },
         {
           name: 'Organic Spinach',
@@ -216,7 +286,7 @@ export default function SettingsPage() {
           minQuantity: 2500,
           reorderLevel: 2500,
           unitCost: 0.09,
-          expiryDate: formatDate(inFourDays),
+          expiryDate: formatLocalDate(inFourDays),
         },
         {
           name: 'Toor Dal',
@@ -226,7 +296,7 @@ export default function SettingsPage() {
           minQuantity: 3000,
           reorderLevel: 3000,
           unitCost: 0.16,
-          expiryDate: formatDate(nextMonth),
+          expiryDate: formatLocalDate(nextMonth),
         },
         {
           name: 'Whole Wheat Atta',
@@ -236,7 +306,7 @@ export default function SettingsPage() {
           minQuantity: 5000,
           reorderLevel: 5000,
           unitCost: 0.05,
-          expiryDate: formatDate(nextMonth),
+          expiryDate: formatLocalDate(nextMonth),
         },
         {
           name: 'Basmati Rice',
@@ -246,13 +316,13 @@ export default function SettingsPage() {
           minQuantity: 6000,
           reorderLevel: 6000,
           unitCost: 0.11,
-          expiryDate: formatDate(nextMonth),
+          expiryDate: formatLocalDate(nextMonth),
         },
       ];
 
       const menus = [
         {
-          date: formatDate(today),
+          date: formatLocalDate(today),
           mealType: 'Lunch',
           name: 'Paneer Pulao & Dal Tadka',
           title: 'Paneer Pulao & Dal Tadka',
@@ -266,7 +336,7 @@ export default function SettingsPage() {
           status: 'Published',
         },
         {
-          date: formatDate(tomorrow),
+          date: formatLocalDate(tomorrow),
           mealType: 'Lunch',
           name: 'Whole Wheat Roti & Palak Dal',
           title: 'Whole Wheat Roti & Palak Dal',
@@ -283,7 +353,7 @@ export default function SettingsPage() {
 
       const foodWasteLogs = [
         {
-          date: formatDate(today),
+          date: formatLocalDate(today),
           mealType: 'Lunch',
           foodName: 'Vegetable Pulao',
           preparedQuantity: 240,
@@ -294,7 +364,7 @@ export default function SettingsPage() {
           estimatedCost: 320,
         },
         {
-          date: formatDate(today),
+          date: formatLocalDate(today),
           mealType: 'Breakfast',
           foodName: 'Idli Sambar',
           preparedQuantity: 180,
@@ -306,26 +376,23 @@ export default function SettingsPage() {
         },
       ];
 
-      // Create vendor first so Purchase Orders can reference vendorId if required
+      // Create vendor first so Purchase Orders can reference vendorId
       let createdVendorId: string | undefined;
       let vendorSuccess = true;
       let vendorMsg = '';
 
       try {
-        const vendorRes = await apiClient<{ _id?: string; id?: string }>(
-          '/vendors',
-          {
-            method: 'POST',
-            body: JSON.stringify({
-              name: 'FreshHarvest Agro Foods',
-              contactPerson: 'Rajesh Kumar',
-              email: 'orders@freshharvest.in',
-              phone: '+91 98480 11223',
-              category: 'Produce & Grains',
-              status: 'Active',
-            }),
-          }
-        );
+        const vendorRes = await apiClient<{ _id?: string; id?: string }>('/vendors', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: 'FreshHarvest Agro Foods',
+            contactPerson: 'Rajesh Kumar',
+            email: 'orders@freshharvest.in',
+            phone: '+91 98480 11223',
+            category: 'Produce & Grains',
+            status: 'Active',
+          }),
+        });
         createdVendorId = vendorRes.data?._id ?? vendorRes.data?.id;
       } catch (err) {
         vendorSuccess = false;
@@ -334,12 +401,12 @@ export default function SettingsPage() {
 
       const purchaseOrders = [
         {
-          poNumber: `PO-${Date.now().toString().slice(-4)}-1`,
+          poNumber: `${poPrefix}-1`,
           vendor: createdVendorId ?? 'FreshHarvest Agro Foods',
-          vendorId: createdVendorId,
+          ...(createdVendorId ? { vendorId: createdVendorId } : {}),
           vendorName: 'FreshHarvest Agro Foods',
-          orderDate: formatDate(today),
-          expectedDelivery: formatDate(tomorrow),
+          orderDate: formatLocalDate(today),
+          expectedDelivery: formatLocalDate(tomorrow),
           status: 'Pending',
           items: [
             {
@@ -361,12 +428,12 @@ export default function SettingsPage() {
           totalCost: 1400,
         },
         {
-          poNumber: `PO-${Date.now().toString().slice(-4)}-2`,
+          poNumber: `${poPrefix}-2`,
           vendor: createdVendorId ?? 'FreshHarvest Agro Foods',
-          vendorId: createdVendorId,
+          ...(createdVendorId ? { vendorId: createdVendorId } : {}),
           vendorName: 'FreshHarvest Agro Foods',
-          orderDate: formatDate(today),
-          expectedDelivery: formatDate(inFourDays),
+          orderDate: formatLocalDate(today),
+          expectedDelivery: formatLocalDate(inFourDays),
           status: 'In Transit',
           items: [
             {
@@ -436,19 +503,15 @@ export default function SettingsPage() {
         requests.map(async (request) => {
           try {
             await request.run();
-
             return {
               resource: request.resource,
               success: true,
             } satisfies SeedResult;
           } catch (error) {
-            console.error(`Failed to create ${request.resource}:`, error);
-
             return {
               resource: request.resource,
               success: false,
-              message:
-                error instanceof Error ? error.message : 'Request failed',
+              message: error instanceof Error ? error.message : 'Request failed',
             } satisfies SeedResult;
           }
         })
@@ -465,21 +528,29 @@ export default function SettingsPage() {
 
       setSeedResults(allResults);
 
-      const allSucceeded = allResults.every((result) => result.success);
+      const okCount = allResults.filter((r) => r.success).length;
+      const allSucceeded = okCount === allResults.length;
       setSeedDone(allSucceeded);
+
+      if (okCount > 0) {
+        void logProductEvent('sample_data_loaded', {
+          path: '/settings',
+          meta: {
+            created_count: okCount,
+            total_count: allResults.length,
+            all_succeeded: allSucceeded,
+          },
+        });
+      }
 
       if (!allSucceeded) {
         setSeedError(
-          `${allResults.filter((result) => result.success).length} of ${allResults.length} records were created.`
+          `${okCount.toLocaleString('en-IN')} of ${allResults.length.toLocaleString('en-IN')} records were created.`
         );
       }
     } catch (error) {
-      console.error('Sample data loading failed:', error);
-
       setSeedError(
-        error instanceof Error
-          ? error.message
-          : 'Could not load sample data.'
+        error instanceof Error ? error.message : 'Could not load sample data.'
       );
     } finally {
       setSeeding(false);
@@ -496,12 +567,7 @@ export default function SettingsPage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-20"
-          style={{
-            backgroundImage:
-              'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
-            backgroundSize: '26px 26px',
-          }}
+          className="pointer-events-none absolute inset-0 opacity-20 nk-dot-overlay"
         />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
@@ -548,19 +614,22 @@ export default function SettingsPage() {
 
           <Button
             type="button"
-            onClick={handleLoadSampleData}
+            onClick={() => setConfirmSeedOpen(true)}
             disabled={seeding}
-            className="shrink-0 bg-emerald-700 font-semibold text-white shadow-sm hover:bg-emerald-800"
+            className="shrink-0 bg-emerald-700 font-semibold text-white shadow-sm hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transition-none"
           >
             {seeding ? (
               <span className="inline-flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <Loader2
+                  className="h-4 w-4 animate-spin motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
                 Populating...
               </span>
             ) : seedDone ? (
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                Sample Data Loaded!
+                Sample Data Loaded
               </span>
             ) : (
               'Load Sample Data'
@@ -572,6 +641,7 @@ export default function SettingsPage() {
       {/* SAMPLE DATA RESULT */}
       {(seedError || seedDone) && (
         <Card
+          role={seedDone ? 'status' : 'alert'}
           className={`rounded-3xl shadow-sm ${
             seedDone
               ? 'border-emerald-200 bg-emerald-50/90'
@@ -579,31 +649,50 @@ export default function SettingsPage() {
           }`}
         >
           <CardContent className="space-y-3 p-5">
-            <div className="flex flex-wrap items-center gap-2">
-              {seedDone ? (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
-              ) : (
-                <AlertTriangle className="h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
-              )}
-
-              <p className="break-words text-sm font-bold text-slate-900">
-                {seedDone
-                  ? 'All operational modules populated successfully!'
-                  : 'Some sample records could not be created.'}
-              </p>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                {seedDone ? (
+                  <CheckCircle2
+                    className="h-5 w-5 shrink-0 text-emerald-700"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <AlertTriangle
+                    className="h-5 w-5 shrink-0 text-amber-700"
+                    aria-hidden="true"
+                  />
+                )}
+                <p className="break-words text-sm font-bold text-slate-900">
+                  {seedDone
+                    ? 'All operational modules populated successfully!'
+                    : 'Some sample records could not be created.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Dismiss sample data summary"
+                onClick={() => {
+                  setSeedDone(false);
+                  setSeedError('');
+                  setSeedResults([]);
+                }}
+                className="rounded-lg p-1 text-slate-500 transition hover:bg-black/5 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
 
             {seedError && (
-              <p className="break-words text-xs font-medium text-amber-800">
+              <p className="break-words text-xs font-medium tabular-nums text-amber-800">
                 {seedError}
               </p>
             )}
 
             {seedResults.length > 0 && (
               <ul className="max-h-60 space-y-1.5 overflow-y-auto rounded-2xl border border-slate-200/70 bg-white/80 p-3 text-xs">
-                {seedResults.map((result) => (
+                {seedResults.map((result, idx) => (
                   <li
-                    key={result.resource}
+                    key={`${idx}-${result.resource}`}
                     className="flex items-start gap-2 text-slate-700"
                   >
                     {result.success ? (
@@ -617,12 +706,9 @@ export default function SettingsPage() {
                         aria-hidden="true"
                       />
                     )}
-
                     <span className="min-w-0 break-words">
                       {result.resource}
-                      {!result.success && result.message
-                        ? ` — ${result.message}`
-                        : ''}
+                      {!result.success && result.message ? ` — ${result.message}` : ''}
                     </span>
                   </li>
                 ))}
@@ -646,14 +732,15 @@ export default function SettingsPage() {
           </p>
         </div>
 
-        <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold whitespace-nowrap text-emerald-900">
-          {STAFF_ROLES.length} roles
+        <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold tabular-nums text-emerald-900">
+          {STAFF_ROLES.length.toLocaleString('en-IN')} roles
         </span>
       </div>
 
       {/* STAFF ROLE CARDS */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {STAFF_ROLES.map((role) => {
+          const roleSlug = toSlug(role);
           const profile = usersByRole?.[role] as
             | {
                 name?: string;
@@ -662,11 +749,13 @@ export default function SettingsPage() {
                 badgeText?: string;
               }
             | undefined;
+          const pinVisible = Boolean(visiblePins[role]);
+          const roleError = roleErrors[role];
 
           return (
             <Card
               key={role}
-              className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm transition-all duration-200 hover:border-emerald-400 hover:shadow-md"
+              className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm transition-all duration-200 hover:border-emerald-400 hover:shadow-md motion-reduce:transition-none"
             >
               <CardContent className="space-y-4 p-5 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -687,80 +776,108 @@ export default function SettingsPage() {
                 <div className="space-y-3.5">
                   <div className="space-y-1.5">
                     <label
-                      htmlFor={`name-${role}`}
+                      htmlFor={`staff-name-${roleSlug}`}
                       className="block text-xs font-semibold text-slate-700"
                     >
                       Staff Name
                     </label>
-
                     <input
-                      id={`name-${role}`}
+                      id={`staff-name-${roleSlug}`}
                       type="text"
                       value={drafts[role].name}
                       onChange={(event) =>
                         handleDraftChange(role, 'name', event.target.value)
                       }
                       placeholder="Enter staff name"
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 motion-reduce:transition-none"
                     />
                   </div>
 
                   <div className="space-y-1.5">
                     <label
-                      htmlFor={`email-${role}`}
+                      htmlFor={`staff-email-${roleSlug}`}
                       className="block text-xs font-semibold text-slate-700"
                     >
                       Email Address
                     </label>
-
                     <input
-                      id={`email-${role}`}
+                      id={`staff-email-${roleSlug}`}
                       type="email"
                       value={drafts[role].email}
                       onChange={(event) =>
                         handleDraftChange(role, 'email', event.target.value)
                       }
                       placeholder="Enter email address"
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 motion-reduce:transition-none"
                     />
                   </div>
 
                   <div className="space-y-1.5">
                     <label
-                      htmlFor={`pin-${role}`}
+                      htmlFor={`staff-pin-${roleSlug}`}
                       className="block text-xs font-semibold text-slate-700"
                     >
                       Login PIN
                     </label>
-
-                    <input
-                      id={`pin-${role}`}
-                      type="password"
-                      inputMode="numeric"
-                      maxLength={6}
-                      value={drafts[role].pin}
-                      onChange={(event) =>
-                        handleDraftChange(
-                          role,
-                          'pin',
-                          event.target.value.replace(/\D/g, '')
-                        )
-                      }
-                      placeholder="Enter login PIN"
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-mono text-sm tracking-widest text-slate-900 placeholder:font-sans placeholder:tracking-normal placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-                    />
+                    <div className="relative">
+                      <input
+                        id={`staff-pin-${roleSlug}`}
+                        type={pinVisible ? 'text' : 'password'}
+                        inputMode="numeric"
+                        autoComplete="new-password"
+                        maxLength={6}
+                        value={drafts[role].pin}
+                        onChange={(event) =>
+                          handleDraftChange(
+                            role,
+                            'pin',
+                            event.target.value.replace(/\D/g, '')
+                          )
+                        }
+                        placeholder="4–6 digit PIN"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 pr-10 font-mono text-sm tracking-widest text-slate-900 placeholder:font-sans placeholder:tracking-normal placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 motion-reduce:transition-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setVisiblePins((prev) => ({ ...prev, [role]: !pinVisible }))
+                        }
+                        aria-label={`${pinVisible ? 'Hide' : 'Show'} PIN for ${role}`}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
+                      >
+                        {pinVisible ? (
+                          <EyeOff className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          <Eye className="h-4 w-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
 
+                {roleError && (
+                  <p
+                    role="alert"
+                    className="break-words rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
+                  >
+                    {roleError}
+                  </p>
+                )}
+
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                   {savedRole === role ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                    <span
+                      role="status"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700"
+                    >
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       Saved successfully
                     </span>
                   ) : (
                     <span className="text-xs text-slate-500">
-                      Update account details
+                      {dirtyRolesRef.current.has(role)
+                        ? 'Unsaved changes'
+                        : 'Update account details'}
                     </span>
                   )}
 
@@ -768,11 +885,14 @@ export default function SettingsPage() {
                     type="button"
                     onClick={() => handleSaveRole(role)}
                     disabled={savingRole !== null}
-                    className="bg-emerald-700 font-semibold text-white hover:bg-emerald-800"
+                    className="bg-emerald-700 font-semibold text-white hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transition-none"
                   >
                     {savingRole === role ? (
                       <span className="inline-flex items-center gap-1.5">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        <Loader2
+                          className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                          aria-hidden="true"
+                        />
                         Saving...
                       </span>
                     ) : (
@@ -795,6 +915,55 @@ export default function SettingsPage() {
           </p>
         </div>
       </div>
+
+      {/* SAMPLE DATA CONFIRMATION DIALOG */}
+      {confirmSeedOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          onClick={() => {
+            if (!seeding) setConfirmSeedOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="seed-confirm-title"
+            className="w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="space-y-1.5">
+              <h2
+                id="seed-confirm-title"
+                className="text-base font-bold text-slate-900"
+              >
+                Load Sample School Dataset?
+              </h2>
+              <p className="text-sm text-slate-600">
+                This will create allergy-flagged students, low-stock and expiring inventory items, scheduled menus, a vendor, purchase orders, and food-waste logs in your database. Existing records will not be deleted.
+              </p>
+            </div>
+            <div className="flex flex-wrap justify-end gap-2.5 pt-1">
+              <Button
+                ref={cancelSeedBtnRef}
+                type="button"
+                variant="outline"
+                onClick={() => setConfirmSeedOpen(false)}
+                disabled={seeding}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                onClick={runSampleDataSeed}
+                disabled={seeding}
+                className="bg-emerald-700 font-semibold text-white hover:bg-emerald-800"
+              >
+                Load Sample Data
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

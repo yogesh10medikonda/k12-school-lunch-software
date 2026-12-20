@@ -32,6 +32,7 @@ import {
 import { submitOnboarding, AppApiError } from '@/features/onboarding/api';
 
 import { useRole } from '@/lib/auth/roles';
+import { logProductEvent } from '@/lib/analytics';
 
 const STEPS = ['School', 'Program', 'Administrator'];
 
@@ -218,6 +219,18 @@ export default function OnboardingPage() {
       });
 
       registerSchoolAdmin(v.schoolName, v.contactName, v.email, '1234');
+
+      void logProductEvent('sign_up', {
+        role: 'Administrator',
+        path: '/onboarding',
+        meta: {
+          school_type: v.schoolType,
+          grade_range: v.gradeRange,
+          meals_per_day: v.mealsPerDay,
+          approx_students: Number(v.approxStudents),
+          goal_count: v.goals.length,
+        },
+      });
     } catch (error) {
       if (error instanceof AppApiError) {
         if (error.statusCode === 400) {

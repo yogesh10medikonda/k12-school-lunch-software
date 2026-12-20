@@ -14,6 +14,7 @@ import {
 import PublicShell from '@/components/PublicShell';
 import PageHero from '@/components/PageHero';
 import { cmsGet, cmsPost } from '@/lib/cmsApi';
+import { logProductEvent } from '@/lib/analytics';
 
 const EMPTY_FORM = {
   name: '',
@@ -44,6 +45,13 @@ export default function ContactPage() {
     setStatusType('pending');
     try {
       await cmsPost('/contact', form);
+      void logProductEvent('contact_submit', {
+        path: '/contact',
+        meta: {
+          has_phone: Boolean(form.phone?.trim()),
+          has_subject: Boolean(form.subject?.trim()),
+        },
+      });
       setStatus('Thank you! Your enquiry has been sent.');
       setStatusType('success');
       setForm(EMPTY_FORM);
