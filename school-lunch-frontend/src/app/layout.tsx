@@ -1,4 +1,4 @@
-// src/app/layout.tsx
+
 import type { Metadata, Viewport } from 'next';
 import { Providers } from './providers';
 import { GoogleAnalytics } from '@/components/analytics/google-analytics';
@@ -43,11 +43,28 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const organizationJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'NutriKitchen OS',
+    url: 'https://www.nutrikitchen.cv',
+    logo: 'https://www.nutrikitchen.cv/opengraph-image',
+    description:
+      'Comprehensive SaaS platform for school administrators, nutritionists, kitchen staff, and inventory managers.',
+  };
+
   return (
     <html lang="en-IN" className="antialiased">
       <body className="flex min-h-[100dvh] w-full flex-col overflow-x-clip bg-slate-50 font-sans text-slate-900">
         <Providers>{children}</Providers>
         <GoogleAnalytics />
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
       </body>
     </html>
   );
