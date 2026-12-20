@@ -44,17 +44,32 @@ function getStoredUtmParams(): UtmParams {
 
 export function captureUtmParams(): UtmParams {
   if (typeof window === 'undefined') return {};
-  const urlParams = new URLSearchParams(window.location.search);
-  const urlSource = urlParams.get('utm_source')?.trim() || undefined;
-  const urlMedium = urlParams.get('utm_medium')?.trim() || undefined;
-  const urlCampaign = urlParams.get('utm_campaign')?.trim() || undefined;
+  const existing = getStoredUtmParams();
+  const rawSearch = window.location.search.replace(/&amp;/gi, '&');
+  const urlParams = new URLSearchParams(rawSearch);
+
+  let urlSource: string | undefined;
+  let urlMedium: string | undefined;
+  let urlCampaign: string | undefined;
+
+  urlParams.forEach((value, key) => {
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    const normalizedKey = key.toLowerCase();
+    if (normalizedKey === 'utm_source') urlSource = trimmed;
+    else if (normalizedKey === 'utm_medium') urlMedium = trimmed;
+    else if (normalizedKey === 'utm_campaign') urlCampaign = trimmed;
+  });
 
   if (urlSource || urlMedium || urlCampaign) {
-    const next: UtmParams = {
-      source: urlSource,
-      medium: urlMedium,
-      campaign: urlCampaign,
-    };
+    const isNewSource = Boolean(urlSource && urlSource !== existing.source);
+    const next: UtmParams = isNewSource
+      ? { source: urlSource, medium: urlMedium, campaign: urlCampaign }
+      : {
+          source: urlSource || existing.source,
+          medium: urlMedium || existing.medium,
+          campaign: urlCampaign || existing.campaign,
+        };
     try {
       window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(next));
     } catch {
@@ -63,7 +78,7 @@ export function captureUtmParams(): UtmParams {
     return next;
   }
 
-  return getStoredUtmParams();
+  return existing;
 }
 
 export function trackEvent(
