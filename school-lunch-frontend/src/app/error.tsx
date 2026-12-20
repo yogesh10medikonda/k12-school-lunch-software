@@ -1,9 +1,15 @@
-// src/app/error.tsx
+
 'use client';
 
+// Handles unexpected errors in the NutriKitchen application.
+
 import * as React from 'react';
+import * as Sentry from '@sentry/nextjs';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+
+// Prevent repeated automatic reloads if a deployment chunk is still unavailable.
+const CHUNK_RELOAD_KEY = 'nutrikitchen_chunk_reload_attempted';
 
 export default function AppError({
   error,
@@ -13,7 +19,30 @@ export default function AppError({
   reset: () => void;
 }) {
   React.useEffect(() => {
-    // Wire Sentry.captureException(error) here once Sentry DSN is added
+    // Report the error to Sentry for monitoring and debugging.
+    Sentry.captureException(error);
+
+    // Identify common JavaScript chunk-loading errors after deployments.
+    const isChunkLoadError =
+      error.name === 'ChunkLoadError' ||
+      /Loading chunk .* failed|ChunkLoadError|Failed to fetch dynamically imported module|Importing a module script failed/i.test(
+        error.message
+      );
+
+    if (isChunkLoadError) {
+      try {
+        // Reload only once per browser tab to avoid an infinite reload loop.
+        if (!sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+          sessionStorage.setItem(CHUNK_RELOAD_KEY, 'true');
+          window.location.reload();
+          return;
+        }
+      } catch {
+        // If session storage is unavailable, leave recovery to the Try Again button.
+      }
+    }
+
+    // Keep a local console record for debugging.
     console.error('Unhandled route error:', error);
   }, [error]);
 
@@ -23,13 +52,18 @@ export default function AppError({
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
           <AlertTriangle className="h-6 w-6" aria-hidden="true" />
         </div>
+
         <div className="space-y-1">
-          <h2 className="text-lg font-bold text-slate-900">Something went wrong</h2>
+          <h2 className="text-lg font-bold text-slate-900">
+            Something went wrong
+          </h2>
+
           <p className="text-sm text-slate-600">
             An unexpected error occurred while loading this view.
             {error.digest ? ` Reference: ${error.digest}` : ''}
           </p>
         </div>
+
         <Button
           type="button"
           onClick={reset}

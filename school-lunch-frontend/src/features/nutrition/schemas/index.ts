@@ -1,3 +1,4 @@
+
 import { z } from 'zod';
 
 export const foodItemSchema = z.object({
@@ -9,11 +10,11 @@ export const foodItemSchema = z.object({
   carbohydrates: z.coerce.number().min(0, 'Carbohydrates cannot be negative'),
   fats: z.coerce.number().min(0, 'Fats cannot be negative'),
   fibre: z.coerce.number().min(0, 'Fibre cannot be negative'),
-  vitamins: z.record(z.coerce.number().min(0)).optional().default({}),
-  minerals: z.record(z.coerce.number().min(0)).optional().default({}),
+  vitamins: z.record(z.string(), z.coerce.number().min(0)).optional().default({}),
+  minerals: z.record(z.string(), z.coerce.number().min(0)).optional().default({}),
 });
 
-export type FoodItemFormValues = z.infer<typeof foodItemSchema>;
+export type FoodItemFormValues = z.output<typeof foodItemSchema>;
 
 const optionalNumber = z.preprocess(
   (val) => (val === '' || val === null || val === undefined ? undefined : val),
@@ -39,14 +40,16 @@ export const nutritionGuidelineSchema = z.object({
       carbohydrates: nutrientLimitSchema,
       fats: nutrientLimitSchema,
       fibre: nutrientLimitSchema,
-      vitamins: z.record(nutrientLimitSchema).optional().default({}),
-      minerals: z.record(nutrientLimitSchema).optional().default({}),
+      vitamins: z.record(z.string(), nutrientLimitSchema).optional().default({}),
+      minerals: z.record(z.string(), nutrientLimitSchema).optional().default({}),
     })
-    .optional()
-    .default({}),
+    .default({
+      vitamins: {},
+      minerals: {},
+    }),
 });
 
-export type NutritionGuidelineFormValues = z.infer<typeof nutritionGuidelineSchema>;
+export type NutritionGuidelineFormValues = z.output<typeof nutritionGuidelineSchema>;
 
 export const evaluateItemSchema = z.object({
   foodItemId: z.string().min(1, 'Food item is required'),
@@ -58,4 +61,4 @@ export const evaluateSchema = z.object({
   guidelineId: z.string().min(1, 'Guideline is required'),
 });
 
-export type EvaluateFormValues = z.infer<typeof evaluateSchema>;
+export type EvaluateFormValues = z.output<typeof evaluateSchema>;
