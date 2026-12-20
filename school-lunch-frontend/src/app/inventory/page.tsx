@@ -42,10 +42,12 @@ import {
 import type {
   Ingredient,
   IngredientInput,
+  IngredientMeta,
   IngredientStatus,
   AvailabilityFilter,
   ExpiryFilter,
   StockMovement,
+  StockMovementMeta,
 } from '@/features/inventory/types';
 import {
   ingredientSchema,
@@ -244,11 +246,14 @@ export default function InventoryPage() {
   const stockInMutation = useStockIn();
   const stockOutMutation = useStockOut();
 
-  const ingredients: Ingredient[] = React.useMemo(
-    () => listData?.data?.data ?? [],
-    [listData?.data?.data]
-  );
-  const meta = listData?.data?.meta;
+  const ingredients: Ingredient[] = React.useMemo(() => {
+    const raw = listData?.data;
+    if (Array.isArray(raw)) return raw as unknown as Ingredient[];
+    return raw?.data ?? [];
+  }, [listData]);
+  const meta =
+    (listData as unknown as { meta?: IngredientMeta })?.meta ??
+    listData?.data?.meta;
   const isEmpty = ingredients.length === 0 && !listLoading;
 
   const categoryOptions = React.useMemo(() => {
@@ -526,8 +531,13 @@ export default function InventoryPage() {
   const totalAlerts =
     lowStockAlerts.length + expiredAlerts.length + expiringSoonAlerts.length;
   const hasAlerts = totalAlerts > 0;
-  const movementsMeta = movementsQuery.data?.data?.meta;
-  const movementsRows = movementsQuery.data?.data?.data ?? [];
+  const rawMovements = movementsQuery.data?.data;
+  const movementsRows: StockMovement[] = Array.isArray(rawMovements)
+    ? (rawMovements as unknown as StockMovement[])
+    : rawMovements?.data ?? [];
+  const movementsMeta =
+    (movementsQuery.data as unknown as { meta?: StockMovementMeta })?.meta ??
+    rawMovements?.meta;
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">

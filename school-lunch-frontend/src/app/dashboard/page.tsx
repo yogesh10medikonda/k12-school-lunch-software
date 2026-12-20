@@ -284,19 +284,22 @@ export default function DashboardPage() {
         if (invFulfilled) {
           const urgent: ExpiringDisplayItem[] = invList
             .map((item) => ({ item, parsed: parseExpiryDate(item.expiryDate) }))
-            .filter(({ parsed }) => parsed !== null && parsed.date.getTime() <= twoDaysOutMs)
+            .filter(
+              ({ parsed }) =>
+                parsed !== null &&
+                parsed.date.getTime() >= nowMs &&
+                parsed.date.getTime() <= twoDaysOutMs
+            )
             .sort((a, b) => a.parsed!.date.getTime() - b.parsed!.date.getTime())
             .map(({ item, parsed }) => {
-              const isExpired = parsed!.date.getTime() < nowMs;
               let expLabel = `Exp: ${parsed!.key}`;
-              if (isExpired) expLabel = `Expired: ${parsed!.key}`;
-              else if (parsed!.key === todayKey) expLabel = 'Expires today';
+              if (parsed!.key === todayKey) expLabel = 'Expires today';
               else if (parsed!.key === tomorrowKey) expLabel = `Tomorrow (${parsed!.key})`;
 
               return {
                 ...item,
                 expLabel,
-                isExpired,
+                isExpired: false,
               };
             });
 
@@ -339,7 +342,11 @@ export default function DashboardPage() {
 
         const fallbackExpiring7d = invList.filter((i) => {
           const parsed = parseExpiryDate(i.expiryDate);
-          return parsed !== null && parsed.date.getTime() <= sevenDaysOutMs;
+          return (
+            parsed !== null &&
+            parsed.date.getTime() >= nowMs &&
+            parsed.date.getTime() <= sevenDaysOutMs
+          );
         }).length;
 
         const fallbackServings = menuList.reduce(

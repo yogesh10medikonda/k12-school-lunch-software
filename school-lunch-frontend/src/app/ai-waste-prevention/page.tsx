@@ -165,7 +165,11 @@ export default function AIWastePreventionPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ days: 7 }),
       });
-      const json = await parseJsonSafe<unknown>(res);
+      const json = await parseJsonSafe<{
+        generatedCount?: number;
+        message?: string;
+        recommendations?: Recommendation[];
+      }>(res);
 
       if (!res.ok || json?.success === false) {
         throw new Error(
@@ -173,8 +177,25 @@ export default function AIWastePreventionPage() {
         );
       }
 
+      const payload = json?.data;
+      const generated = Array.isArray(payload?.recommendations)
+        ? payload.recommendations
+        : [];
+
+      if (generated.length > 0) {
+        setRecommendations((prev) => {
+          const seen = new Set(prev.map((item) => item._id));
+          return [...generated.filter((item) => !seen.has(item._id)), ...prev];
+        });
+      }
+
+      setFilter('All');
       setStatusMessage(
-        json?.message || 'Fresh AI waste prevention plan generated.'
+        payload?.message ||
+          json?.message ||
+          (generated.length > 0
+            ? `Generated ${generated.length} new AI recommendation(s).`
+            : 'No new recommendations needed right now.')
       );
       await fetchRecommendations(true);
     } catch (err: unknown) {

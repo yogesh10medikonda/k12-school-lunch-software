@@ -22,11 +22,56 @@ export type TrackedEventName =
 
 type SafeEventParams = Record<string, string | number | boolean | undefined>;
 
+const UTM_STORAGE_KEY = 'nk_utm_params';
+
+type UtmParams = {
+  source?: string;
+  medium?: string;
+  campaign?: string;
+};
+
+function getStoredUtmParams(): UtmParams {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.sessionStorage.getItem(UTM_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as UtmParams;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function captureUtmParams(): UtmParams {
+  if (typeof window === 'undefined') return {};
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlSource = urlParams.get('utm_source')?.trim() || undefined;
+  const urlMedium = urlParams.get('utm_medium')?.trim() || undefined;
+  const urlCampaign = urlParams.get('utm_campaign')?.trim() || undefined;
+
+  if (urlSource || urlMedium || urlCampaign) {
+    const next: UtmParams = {
+      source: urlSource,
+      medium: urlMedium,
+      campaign: urlCampaign,
+    };
+    try {
+      window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota/privacy restrictions
+    }
+    return next;
+  }
+
+  return getStoredUtmParams();
+}
+
 export function trackEvent(
   eventName: TrackedEventName,
   params: SafeEventParams = {}
 ): void {
   if (typeof window === 'undefined') return;
+  captureUtmParams();
   if (GA_MEASUREMENT_ID && typeof window.gtag === 'function') {
     window.gtag('event', eventName, params);
   }
@@ -48,9 +93,8 @@ export async function logProductEvent(
   trackEvent(eventName, { ...options.meta, role: options.role });
   if (typeof window === 'undefined') return;
 
-  const urlParams = new URLSearchParams(window.location.search);
-  const utmSource =
-    options.source || urlParams.get('utm_source') || 'direct';
+  const utm = captureUtmParams();
+  const utmSource = options.source || utm.source || 'direct';
 
   try {
     await apiClient('/events', {
@@ -59,8 +103,8 @@ export async function logProductEvent(
       body: JSON.stringify({
         eventName,
         source: utmSource,
-        utmMedium: urlParams.get('utm_medium') || undefined,
-        utmCampaign: urlParams.get('utm_campaign') || undefined,
+        utmMedium: utm.medium,
+        utmCampaign: utm.campaign,
         role: options.role,
         path: options.path || window.location.pathname,
         meta: options.meta,
