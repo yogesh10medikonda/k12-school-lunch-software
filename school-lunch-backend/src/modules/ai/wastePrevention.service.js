@@ -2,7 +2,9 @@
 import { z } from 'zod';
 import { mcpTools } from './mcp.tools.js';
 import { Recommendation } from './recommendation.model.js';
+import mongoose from 'mongoose';
 import { ApiError } from '../../utils/ApiError.js';
+import { applyTenantScope, toSchoolObjectId } from '../../utils/tenant.js';
 
 const recommendationItemSchema = z.object({
   ingredientId: z.string(),
@@ -26,7 +28,8 @@ const aiPlanSchema = z.object({
   recommendations: z.array(recommendationItemSchema),
 });
 
-export const generateWastePreventionPlan = async (days = 7) => {
+export const generateWastePreventionPlan = async (days = 7, schoolId = null) => {
+  const tenantSchoolId = toSchoolObjectId(schoolId);
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
@@ -35,8 +38,8 @@ export const generateWastePreventionPlan = async (days = 7) => {
 
   // Read-only MCP tool calls
   const [expiringData, inventoryData] = await Promise.all([
-    mcpTools.get_expiring_ingredients({ days }),
-    mcpTools.get_inventory({ limit: 50 }),
+    mcpTools.get_expiring_ingredients({ days }, tenantSchoolId),
+    mcpTools.get_inventory({ limit: 50 }, tenantSchoolId),
   ]);
 
   if (expiringData.count === 0) {
@@ -163,25 +166,38 @@ Rules:
   // Prevent duplicate active recommendations
   // Preserve existing Pending and Approved recommendations
 
-  const existing = await Recommendation.find({
-    ingredientId: {
-      $in: expiringData.items.map((i) => i.ingredientId),
-    },
-    status: {
-      $in: ['Pending', 'Approved'],
-    },
-  })
+  const existing = await Recommendation.find(
+    applyTenantScope(
+      {
+        ingredientId: {
+          $in: expiringData.items.map((i) => i.ingredientId),
+        },
+        status: {
+          $in: ['Pending', 'Approved'],
+        },
+      },
+      tenantSchoolId
+    )
+  )
     .select('ingredientId')
     .lean();
 
   const existingIds = new Set(
     existing.map((r) => String(r.ingredientId))
   );
+  const validIngredientIds = new Set(
+    expiringData.items.map((i) => String(i.ingredientId))
+  );
 
   const docsToSave = validated.recommendations
-    .filter((rec) => !existingIds.has(String(rec.ingredientId)))
+    .filter(
+      (rec) =>
+        validIngredientIds.has(String(rec.ingredientId)) &&
+        !existingIds.has(String(rec.ingredientId))
+    )
     .map((rec) => ({
       ...rec,
+      schoolId: tenantSchoolId,
       status: 'Pending',
     }));
 
@@ -205,8 +221,8 @@ Rules:
   };
 };
 
-export const listRecommendations = async ({ status } = {}) => {
-  const filter = {};
+export const listRecommendations = async ({ status } = {}, schoolId = null) => {
+  const filter = applyTenantScope({}, schoolId);
 
   if (status && ['Pending', 'Approved', 'Dismissed'].includes(status)) {
     filter.status = status;
@@ -215,13 +231,16 @@ export const listRecommendations = async ({ status } = {}) => {
   return Recommendation.find(filter).sort({ createdAt: -1 }).lean();
 };
 
-export const updateRecommendationStatus = async (id, status) => {
+export const updateRecommendationStatus = async (id, status, schoolId = null) => {
+  if (!mongoose.isValidObjectId(id)) {
+    throw new ApiError(400, 'Invalid recommendation ID');
+  }
   if (!['Approved', 'Dismissed', 'Pending'].includes(status)) {
     throw new ApiError(400, 'Status must be Pending, Approved, or Dismissed');
   }
 
-  const updated = await Recommendation.findByIdAndUpdate(
-    id,
+  const updated = await Recommendation.findOneAndUpdate(
+    applyTenantScope({ _id: id }, schoolId),
     { status },
     { returnDocument: 'after' }
   ).lean();

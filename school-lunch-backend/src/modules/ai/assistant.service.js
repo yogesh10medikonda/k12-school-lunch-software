@@ -78,7 +78,7 @@ async function callGeminiWithFallback(prompt) {
   throw lastError || new Error('All Gemini models failed to respond.');
 }
 
-export async function askAssistant(message, history = []) {
+export async function askAssistant(message, history = [], schoolId = null) {
   const trimmed = String(message || '').trim();
   if (!trimmed) {
     const err = new Error('Message is required.');
@@ -92,7 +92,7 @@ export async function askAssistant(message, history = []) {
   await Promise.all(
     toolsUsed.map(async (toolName) => {
       try {
-        context[toolName] = await mcpTools[toolName]();
+        context[toolName] = await mcpTools[toolName]({}, schoolId);
       } catch (err) {
         context[toolName] = { error: err.message };
       }

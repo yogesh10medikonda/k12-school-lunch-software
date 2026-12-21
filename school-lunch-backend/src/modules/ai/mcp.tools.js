@@ -8,12 +8,12 @@ import { listNutritionGuidelines } from '../nutrition/nutrition.service.js';
  * Each tool returns structured data from MongoDB services.
  */
 export const mcpTools = {
-  async get_expiring_ingredients({ days = 7 } = {}) {
-    return getExpiringIngredients(days);
+  async get_expiring_ingredients({ days = 7 } = {}, schoolId = null) {
+    return getExpiringIngredients(days, schoolId);
   },
 
-  async get_inventory({ limit = 50 } = {}) {
-    const result = await listIngredients({ page: 1, limit });
+  async get_inventory({ limit = 50 } = {}, schoolId = null) {
+    const result = await listIngredients({ page: 1, limit }, schoolId);
     const items = Array.isArray(result) ? result : result.data || [];
     return {
       count: items.length,
@@ -30,8 +30,8 @@ export const mcpTools = {
     };
   },
 
-  async get_student_count({ limit = 200 } = {}) {
-    const result = await listStudents({ page: 1, limit });
+  async get_student_count({ limit = 200 } = {}, schoolId = null) {
+    const result = await listStudents({ page: 1, limit }, schoolId);
     const students = Array.isArray(result) ? result : result.data || [];
     const totalStudents = result?.pagination?.total ?? result?.total ?? students.length;
 
@@ -57,17 +57,17 @@ export const mcpTools = {
     };
   },
 
-  async get_upcoming_menus({ startDate } = {}) {
+  async get_upcoming_menus({ startDate } = {}, schoolId = null) {
     const startStr = startDate || new Date().toISOString().split('T')[0];
-    const result = await getWeeklyMenus(startStr);
+    const result = await getWeeklyMenus(startStr, schoolId);
     return {
       startDate: startStr,
       menus: result,
     };
   },
 
-  async get_nutrition_guidelines({ limit = 20 } = {}) {
-    const result = await listNutritionGuidelines({ page: 1, limit });
+  async get_nutrition_guidelines({ limit = 20 } = {}, schoolId = null) {
+    const result = await listNutritionGuidelines({ page: 1, limit }, schoolId);
     const guidelines = Array.isArray(result) ? result : result.data || [];
     return {
       count: guidelines.length,

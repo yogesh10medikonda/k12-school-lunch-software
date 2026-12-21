@@ -5,6 +5,7 @@ import Menu from '../menus/menu.model.js';
 import { FoodWaste } from '../food-waste/foodWaste.model.js';
 import { authenticate, permit } from '../../middleware/auth.js';
 import { PurchaseOrder } from '../purchase-orders/purchaseOrder.model.js';
+import { resolveSchoolId, applyTenantScope } from '../../utils/tenant.js';
 
 const router = Router();
 
@@ -33,12 +34,13 @@ router.get('/summary', authenticate, permit('Administrator', 'Nutritionist', 'In
       endDate = new Date(Date.UTC(yr + 1, 11, 31, 23, 59, 59));
     }
 
+    const schoolId = resolveSchoolId(req);
     const [students, ingredients, menus, wasteLogs, purchaseOrders] = await Promise.all([
-      Student.find().lean(),
-      Ingredient.find().lean(),
-      Menu.find({ date: { $gte: startDate, $lte: endDate } }).lean(),
-      FoodWaste.find({ date: { $gte: startDate, $lte: endDate } }).lean(),
-      PurchaseOrder.find({ orderDate: { $gte: startDate, $lte: endDate } }).lean(),
+      Student.find(applyTenantScope({}, schoolId)).lean(),
+      Ingredient.find(applyTenantScope({}, schoolId)).lean(),
+      Menu.find(applyTenantScope({ date: { $gte: startDate, $lte: endDate } }, schoolId)).lean(),
+      FoodWaste.find(applyTenantScope({ date: { $gte: startDate, $lte: endDate } }, schoolId)).lean(),
+      PurchaseOrder.find(applyTenantScope({ orderDate: { $gte: startDate, $lte: endDate } }, schoolId)).lean(),
     ]);
 
     const now = new Date();

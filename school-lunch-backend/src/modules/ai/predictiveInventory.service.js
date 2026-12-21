@@ -3,6 +3,7 @@ import { Ingredient } from '../inventory/ingredient.model.js';
 import { StockMovement } from '../inventory/stockMovement.model.js';
 import { VendorIngredient } from '../vendors/vendorIngredient.model.js';
 import { PurchaseOrder } from '../purchase-orders/purchaseOrder.model.js';
+import { applyTenantScope } from '../../utils/tenant.js';
 
 function toBaseUnitPrice(price, quoteUnit, baseUnit) {
   const p = Number(price) || 0;
@@ -35,6 +36,7 @@ function toBaseUnitPrice(price, quoteUnit, baseUnit) {
 export async function getPredictiveInventory({
   lookbackDays = 30,
   targetCoverDays = 14,
+  schoolId = null,
 } = {}) {
   const days = Math.min(Math.max(Number(lookbackDays) || 30, 1), 180);
   const coverDays = Math.min(
@@ -48,25 +50,35 @@ export async function getPredictiveInventory({
 
   const [ingredients, outMovements, vendorCatalog, openPOs] =
     await Promise.all([
-      Ingredient.find({ status: 'Active' })
+      Ingredient.find(applyTenantScope({ status: 'Active' }, schoolId))
         .populate('vendor', 'name')
         .sort({ name: 1 })
         .lean(),
 
-      StockMovement.find({
-        type: 'OUT',
-        createdAt: { $gte: since },
-      })
+      StockMovement.find(
+        applyTenantScope(
+          {
+            type: 'OUT',
+            createdAt: { $gte: since },
+          },
+          schoolId
+        )
+      )
         .select('ingredient quantity createdAt')
         .lean(),
 
-      VendorIngredient.find({})
+      VendorIngredient.find(applyTenantScope({}, schoolId))
         .populate('vendor', 'name')
         .lean(),
 
-      PurchaseOrder.find({
-        status: { $in: ['Draft', 'Pending', 'Ordered'] },
-      })
+      PurchaseOrder.find(
+        applyTenantScope(
+          {
+            status: { $in: ['Draft', 'Pending', 'Ordered'] },
+          },
+          schoolId
+        )
+      )
         .select('poNumber status items expectedDelivery')
         .lean(),
     ]);
@@ -93,7 +105,8 @@ export async function getPredictiveInventory({
 
     if (!normalizedName) continue;
 
-    const list = quoteMap.get(normalizedName) || [];
+    const quoteKey = `${quote.schoolId ? String(quote.schoolId) : 'none'}::${normalizedName}`;
+    const list = quoteMap.get(quoteKey) || [];
 
     list.push({
       vendorId: quote.vendor?._id || quote.vendor,
@@ -102,7 +115,7 @@ export async function getPredictiveInventory({
       unit: quote.unit,
     });
 
-    quoteMap.set(normalizedName, list);
+    quoteMap.set(quoteKey, list);
   }
 
   // 3. Aggregate incoming quantity from open purchase orders
@@ -176,9 +189,8 @@ export async function getPredictiveInventory({
     }
 
     // 5. Find vendor quotes for this ingredient
-    const vendorQuotes = quoteMap.get(
-      String(ing.name || '').trim().toLowerCase()
-    ) || [];
+    const ingQuoteKey = `${ing.schoolId ? String(ing.schoolId) : 'none'}::${String(ing.name || '').trim().toLowerCase()}`;
+    const vendorQuotes = quoteMap.get(ingQuoteKey) || [];
 
     // Convert every quote to the ingredient's base unit
     const normalizedQuotes = vendorQuotes.map((vendor) => ({

@@ -1,7 +1,15 @@
 import { Router } from 'express';
 import { PurchaseOrder, PO_STATUSES } from './purchaseOrder.model.js';
 import { authenticate, permit } from '../../middleware/auth.js';
+import mongoose from 'mongoose';
 import { Ingredient } from '../inventory/ingredient.model.js';
+import { Vendor } from '../vendors/vendor.model.js';
+import {
+  resolveSchoolId,
+  getWriteSchoolId,
+  applyTenantScope,
+  toSchoolObjectId,
+} from '../../utils/tenant.js';
 
 const router = Router();
 router.use(authenticate, permit('Administrator', 'Inventory Manager'));
@@ -10,7 +18,7 @@ router.use(authenticate, permit('Administrator', 'Inventory Manager'));
 router.get('/', async (req, res, next) => {
   try {
     const { status, limit = 100 } = req.query;
-    const filter = {};
+    const filter = applyTenantScope({}, resolveSchoolId(req));
     if (status && PO_STATUSES.includes(status)) filter.status = status;
 
     const orders = await PurchaseOrder.find(filter)
@@ -29,6 +37,7 @@ router.get('/', async (req, res, next) => {
 // Create purchase order
 router.post('/', async (req, res, next) => {
   try {
+    const tenantSchoolId = toSchoolObjectId(getWriteSchoolId(req));
     const { vendor, expectedDelivery, status, items, notes } = req.body;
 
     if (!vendor || !Array.isArray(items) || items.length === 0) {
@@ -38,12 +47,36 @@ router.post('/', async (req, res, next) => {
       });
     }
 
+    if (!mongoose.isValidObjectId(vendor)) {
+      return res.status(400).json({ success: false, message: 'Invalid vendor ID' });
+    }
+    const vendorExists = await Vendor.exists(
+      applyTenantScope({ _id: vendor }, tenantSchoolId)
+    );
+    if (!vendorExists) {
+      return res.status(404).json({ success: false, message: 'Vendor not found' });
+    }
+
     const cleanItems = items.map((it) => ({
       ingredient: it.ingredient,
       quantityOrdered: Number(it.quantityOrdered),
       unit: it.unit,
       unitPrice: Number(it.unitPrice) || 0,
     }));
+
+    const uniqueIngredientIds = [...new Set(cleanItems.map((it) => String(it.ingredient || '')))];
+    if (uniqueIngredientIds.some((id) => !mongoose.isValidObjectId(id))) {
+      return res.status(400).json({ success: false, message: 'Invalid ingredient ID in items' });
+    }
+    const foundIngredients = await Ingredient.countDocuments(
+      applyTenantScope({ _id: { $in: uniqueIngredientIds } }, tenantSchoolId)
+    );
+    if (foundIngredients !== uniqueIngredientIds.length) {
+      return res.status(404).json({
+        success: false,
+        message: 'One or more ingredients were not found in this school',
+      });
+    }
 
     const totalAmount = cleanItems.reduce(
       (sum, it) => sum + it.quantityOrdered * it.unitPrice,
@@ -54,6 +87,7 @@ router.post('/', async (req, res, next) => {
     const initialStatus = PO_STATUSES.includes(status) ? status : 'Pending';
 
     const created = await PurchaseOrder.create({
+      schoolId: tenantSchoolId,
       poNumber,
       vendor,
       expectedDelivery: expectedDelivery ? new Date(expectedDelivery) : null,
@@ -66,15 +100,18 @@ router.post('/', async (req, res, next) => {
     // If created directly as Received, replenish inventory immediately
     if (initialStatus === 'Received') {
       for (const it of cleanItems) {
-        await Ingredient.findByIdAndUpdate(it.ingredient, {
-          $inc: { quantity: it.quantityOrdered },
-        });
+        await Ingredient.findOneAndUpdate(
+          applyTenantScope({ _id: it.ingredient }, tenantSchoolId),
+          { $inc: { quantity: it.quantityOrdered } }
+        );
       }
       created.receivedDate = new Date();
       await created.save();
     }
 
-    const populated = await PurchaseOrder.findById(created._id)
+    const populated = await PurchaseOrder.findOne(
+      applyTenantScope({ _id: created._id }, tenantSchoolId)
+    )
       .populate('vendor', 'name contactPerson phone')
       .populate('items.ingredient', 'name unit quantity minStockLevel')
       .lean();
@@ -93,7 +130,13 @@ router.patch('/:id/status', async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Invalid status' });
     }
 
-    const po = await PurchaseOrder.findById(req.params.id);
+    const schoolId = resolveSchoolId(req);
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'Invalid purchase order ID' });
+    }
+    const po = await PurchaseOrder.findOne(
+      applyTenantScope({ _id: req.params.id }, schoolId)
+    );
     if (!po) {
       return res.status(404).json({ success: false, message: 'Purchase order not found' });
     }
@@ -103,17 +146,21 @@ router.patch('/:id/status', async (req, res, next) => {
 
     // Auto-add ordered stock to inventory once when marked Received
     if (status === 'Received' && !wasAlreadyReceived) {
+      const effectiveSchoolId = po.schoolId ?? toSchoolObjectId(schoolId);
       for (const it of po.items) {
-        await Ingredient.findByIdAndUpdate(it.ingredient, {
-          $inc: { quantity: it.quantityOrdered },
-        });
+        await Ingredient.findOneAndUpdate(
+          applyTenantScope({ _id: it.ingredient }, effectiveSchoolId),
+          { $inc: { quantity: it.quantityOrdered } }
+        );
       }
       po.receivedDate = new Date();
     }
 
     await po.save();
 
-    const populated = await PurchaseOrder.findById(po._id)
+    const populated = await PurchaseOrder.findOne(
+      applyTenantScope({ _id: po._id }, schoolId)
+    )
       .populate('vendor', 'name contactPerson phone')
       .populate('items.ingredient', 'name unit quantity minStockLevel')
       .lean();
@@ -127,7 +174,12 @@ router.patch('/:id/status', async (req, res, next) => {
 // Delete PO
 router.delete('/:id', async (req, res, next) => {
   try {
-    const deleted = await PurchaseOrder.findByIdAndDelete(req.params.id);
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'Invalid purchase order ID' });
+    }
+    const deleted = await PurchaseOrder.findOneAndDelete(
+      applyTenantScope({ _id: req.params.id }, resolveSchoolId(req))
+    );
     if (!deleted) {
       return res.status(404).json({ success: false, message: 'Purchase order not found' });
     }

@@ -1,7 +1,15 @@
 
 import { Router } from 'express';
 import { authenticate, permit } from '../../middleware/auth.js';
+import mongoose from 'mongoose';
 import { FoodWaste } from './foodWaste.model.js';
+import { FoodItem } from '../nutrition/foodItem.model.js';
+import {
+  resolveSchoolId,
+  getWriteSchoolId,
+  applyTenantScope,
+  toSchoolObjectId,
+} from '../../utils/tenant.js';
 
 const router = Router();
 router.use(authenticate);
@@ -10,7 +18,7 @@ router.use(authenticate);
 router.get('/', permit('Administrator', 'Kitchen Staff'), async (req, res, next) => {
   try {
     const { dateFrom, dateTo, mealType, limit = 100 } = req.query;
-    const filter = {};
+    const filter = applyTenantScope({}, resolveSchoolId(req));
 
     if (mealType) filter.mealType = mealType;
 
@@ -66,11 +74,33 @@ router.post('/', permit('Administrator', 'Kitchen Staff'), async (req, res, next
       });
     }
 
+    const tenantSchoolId = toSchoolObjectId(getWriteSchoolId(req));
+    let safeFoodItem = null;
+    if (foodItem) {
+      if (!mongoose.isValidObjectId(foodItem)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid food item ID',
+        });
+      }
+      const foodExists = await FoodItem.exists(
+        applyTenantScope({ _id: foodItem }, tenantSchoolId)
+      );
+      if (!foodExists) {
+        return res.status(404).json({
+          success: false,
+          message: 'Food item not found',
+        });
+      }
+      safeFoodItem = foodItem;
+    }
+
     const doc = await FoodWaste.create({
+      schoolId: tenantSchoolId,
       date: new Date(date),
       mealType,
       foodName: String(foodName).trim(),
-      foodItem: foodItem || null,
+      foodItem: safeFoodItem,
       preparedQty: prep,
       servedQty: serv,
       wastedQty: wast,
@@ -103,13 +133,14 @@ router.get('/analytics', permit('Administrator', 'Kitchen Staff'), async (req, r
     const prevStartDate = new Date(startDate);
     prevStartDate.setUTCDate(prevStartDate.getUTCDate() - days);
 
+    const schoolId = resolveSchoolId(req);
     const [currentRows, prevRows] = await Promise.all([
-      FoodWaste.find({ date: { $gte: startDate } })
+      FoodWaste.find(applyTenantScope({ date: { $gte: startDate } }, schoolId))
         .sort({ date: 1 })
         .lean(),
-      FoodWaste.find({
-        date: { $gte: prevStartDate, $lt: startDate },
-      }).lean(),
+      FoodWaste.find(
+        applyTenantScope({ date: { $gte: prevStartDate, $lt: startDate } }, schoolId)
+      ).lean(),
     ]);
 
     const summarize = (rows) => {
@@ -294,7 +325,15 @@ router.get('/analytics', permit('Administrator', 'Kitchen Staff'), async (req, r
 // Delete waste entry
 router.delete('/:id', permit('Administrator'), async (req, res, next) => {
   try {
-    const deleted = await FoodWaste.findByIdAndDelete(req.params.id);
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid food waste ID',
+      });
+    }
+    const deleted = await FoodWaste.findOneAndDelete(
+      applyTenantScope({ _id: req.params.id }, resolveSchoolId(req))
+    );
 
     if (!deleted) {
       return res.status(404).json({

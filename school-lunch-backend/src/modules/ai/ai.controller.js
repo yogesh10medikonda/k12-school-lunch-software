@@ -3,10 +3,11 @@ import { apiResponse } from '../../utils/apiResponse.js';
 import * as wastePreventionService from './wastePrevention.service.js';
 import * as assistantService from './assistant.service.js';
 import * as predictiveInventoryService from './predictiveInventory.service.js';
+import { resolveSchoolId, getWriteSchoolId } from '../../utils/tenant.js';
 
 export const generateWastePlan = asyncHandler(async (req, res) => {
   const days = req.body?.days !== undefined ? Number(req.body.days) : 7;
-  const result = await wastePreventionService.generateWastePreventionPlan(days);
+  const result = await wastePreventionService.generateWastePreventionPlan(days, getWriteSchoolId(req));
   return apiResponse(res, 200, {
     success: true,
     data: result,
@@ -16,7 +17,7 @@ export const generateWastePlan = asyncHandler(async (req, res) => {
 
 export const getRecommendations = asyncHandler(async (req, res) => {
   const { status } = req.query;
-  const data = await wastePreventionService.listRecommendations({ status });
+  const data = await wastePreventionService.listRecommendations({ status }, resolveSchoolId(req));
   return apiResponse(res, 200, {
     success: true,
     data,
@@ -28,7 +29,8 @@ export const updateRecommendation = asyncHandler(async (req, res) => {
   const { status } = req.body;
   const updated = await wastePreventionService.updateRecommendationStatus(
     req.params.id,
-    status
+    status,
+    resolveSchoolId(req)
   );
   return apiResponse(res, 200, {
     success: true,
@@ -39,7 +41,7 @@ export const updateRecommendation = asyncHandler(async (req, res) => {
 
 export const chatWithAssistant = asyncHandler(async (req, res) => {
   const { message, history } = req.body || {};
-  const result = await assistantService.askAssistant(message, history);
+  const result = await assistantService.askAssistant(message, history, resolveSchoolId(req));
   return apiResponse(res, 200, {
     success: true,
     data: result,
@@ -53,6 +55,7 @@ export const getPredictiveInventory = asyncHandler(async (req, res) => {
   const data = await predictiveInventoryService.getPredictiveInventory({
     lookbackDays,
     targetCoverDays,
+    schoolId: resolveSchoolId(req),
   });
   return apiResponse(res, 200, {
     success: true,
