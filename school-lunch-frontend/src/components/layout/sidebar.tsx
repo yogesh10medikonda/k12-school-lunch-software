@@ -13,7 +13,7 @@ import {
   Globe,
 } from 'lucide-react';
 import { MAIN_NAV_ITEMS } from '@/lib/constants/navigation';
-import { getActiveSchoolId, getActiveSchoolName } from '@/lib/api/client';
+import { apiClient, getActiveSchoolId, getActiveSchoolName } from '@/lib/api/client';
 import { useRole } from '@/lib/auth/roles';
 import { cn } from '@/lib/utils/cn';
 
@@ -32,19 +32,114 @@ export function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
   const currentPath = pathname || '';
-  const { hasPermission, activeRole, isSuperAdmin, currentUser } = useRole();
+  const {
+    hasPermission,
+    activeRole,
+    isSuperAdmin,
+    currentUser,
+    isAuthenticated,
+    isReady,
+  } = useRole();
   const [monitoredSchoolId, setMonitoredSchoolId] = React.useState('');
   const [monitoredSchoolName, setMonitoredSchoolName] = React.useState('');
+  const [liveCounts, setLiveCounts] = React.useState<{
+    lowStockCount: number;
+    pendingPOCount: number;
+  } | null>(null);
+  const canViewInventory = hasPermission('view_inventory');
+  const canViewPO = hasPermission('view_purchase_orders');
+  const prevSchoolIdRef = React.useRef('');
+  const lastFetchRef = React.useRef<{ key: string; at: number }>({ key: '', at: 0 });
 
   React.useEffect(() => {
     const syncSchool = () => {
-      setMonitoredSchoolId(getActiveSchoolId());
+      const nextId = getActiveSchoolId();
+      if (prevSchoolIdRef.current !== nextId) {
+        prevSchoolIdRef.current = nextId;
+        setLiveCounts(null);
+        lastFetchRef.current = { key: '', at: 0 };
+      }
+      setMonitoredSchoolId(nextId);
       setMonitoredSchoolName(getActiveSchoolName());
     };
     syncSchool();
     window.addEventListener('nk:school-changed', syncSchool);
     return () => window.removeEventListener('nk:school-changed', syncSchool);
   }, []);
+
+  React.useEffect(() => {
+    if (!isReady || !isAuthenticated) {
+      setLiveCounts(null);
+      lastFetchRef.current = { key: '', at: 0 };
+      return;
+    }
+    if (isSuperAdmin && !monitoredSchoolId) {
+      setLiveCounts(null);
+      return;
+    }
+    if (!canViewInventory && !canViewPO) {
+      setLiveCounts(null);
+      return;
+    }
+
+    const scopeKey = isSuperAdmin
+      ? monitoredSchoolId
+      : currentUser?.email || 'self';
+    const onKeyPage =
+      currentPath === '/dashboard' ||
+      currentPath.startsWith('/inventory') ||
+      currentPath.startsWith('/purchase-orders');
+
+    if (
+      lastFetchRef.current.key === scopeKey &&
+      Date.now() - lastFetchRef.current.at < (onKeyPage ? 5000 : 30000)
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const fetchBadges = async () => {
+      try {
+        const res = await apiClient<{
+          summary?: {
+            lowStockCount?: number;
+            pendingPOCount?: number;
+          };
+          lowStockCount?: number;
+          pendingPOCount?: number;
+        }>('/reports/summary?period=yearly');
+        if (cancelled) return;
+        const payload = res?.data?.summary ?? res?.data;
+        const toCount = (value: unknown): number => {
+          const n = Number(value);
+          return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+        };
+        lastFetchRef.current = { key: scopeKey, at: Date.now() };
+        setLiveCounts({
+          lowStockCount: toCount(payload?.lowStockCount),
+          pendingPOCount: toCount(payload?.pendingPOCount),
+        });
+      } catch {
+        if (!cancelled) setLiveCounts(null);
+      }
+    };
+
+    void fetchBadges();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    isReady,
+    isAuthenticated,
+    isSuperAdmin,
+    monitoredSchoolId,
+    currentUser?.email,
+    canViewInventory,
+    canViewPO,
+    currentPath,
+  ]);
 
   React.useEffect(() => {
     setIsMobileOpen(false);
@@ -138,6 +233,24 @@ export function Sidebar({
             (item.href !== '/dashboard' &&
               currentPath.startsWith(`${item.href}/`));
 
+          let badgeText = item.badge;
+          let badgeVariant = item.badgeVariant;
+          if (item.href === '/inventory') {
+            if (liveCounts && liveCounts.lowStockCount > 0) {
+              badgeText = `${liveCounts.lowStockCount} Low`;
+              badgeVariant = 'warning';
+            } else {
+              badgeText = undefined;
+            }
+          } else if (item.href === '/purchase-orders') {
+            if (liveCounts && liveCounts.pendingPOCount > 0) {
+              badgeText = `${liveCounts.pendingPOCount} Pending`;
+              badgeVariant = 'default';
+            } else {
+              badgeText = undefined;
+            }
+          }
+
           if (!isAuthorized) {
             return (
               <div
@@ -189,16 +302,16 @@ export function Sidebar({
                   {item.title}
                 </span>
               )}
-              {showLabels && item.badge && (
+              {showLabels && badgeText && (
                 <span
                   className={cn(
-                    'ml-auto shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
-                    item.badgeVariant === 'warning'
+                    'ml-auto shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold tabular-nums',
+                    badgeVariant === 'warning'
                       ? 'border-amber-400/30 bg-amber-500/20 text-amber-200'
                       : 'border-emerald-400/30 bg-emerald-500/20 text-emerald-200'
                   )}
                 >
-                  {item.badge}
+                  {badgeText}
                 </span>
               )}
             </Link>
