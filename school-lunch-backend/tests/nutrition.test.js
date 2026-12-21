@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import app from '../src/app.js';
+import { authedRequest } from './helpers/auth.js';
 
 let mongod;
 
@@ -51,7 +52,7 @@ const baseGuideline = {
 
 describe('POST /api/nutrition/food-items', () => {
   it('creates a food item and returns 201 with the standard envelope', async () => {
-    const res = await request(app).post('/api/nutrition/food-items').send(baseFoodItem);
+    const res = await authedRequest(app).post('/api/nutrition/food-items').send(baseFoodItem);
     expect(res.statusCode).toBe(201);
     expect(res.body.success).toBe(true);
     expect(res.body.data.name).toBe('Chicken Breast');
@@ -60,7 +61,7 @@ describe('POST /api/nutrition/food-items', () => {
   });
 
   it('returns 400 for missing required fields', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/nutrition/food-items')
       .send({ name: 'Only name' });
     expect(res.statusCode).toBe(400);
@@ -69,8 +70,8 @@ describe('POST /api/nutrition/food-items', () => {
   });
 
   it('returns 409 for duplicate name', async () => {
-    await request(app).post('/api/nutrition/food-items').send(baseFoodItem);
-    const res = await request(app).post('/api/nutrition/food-items').send(baseFoodItem);
+    await authedRequest(app).post('/api/nutrition/food-items').send(baseFoodItem);
+    const res = await authedRequest(app).post('/api/nutrition/food-items').send(baseFoodItem);
     expect(res.statusCode).toBe(409);
     expect(res.body.success).toBe(false);
   });
@@ -78,8 +79,8 @@ describe('POST /api/nutrition/food-items', () => {
 
 describe('GET /api/nutrition/food-items', () => {
   beforeEach(async () => {
-    await request(app).post('/api/nutrition/food-items').send(baseFoodItem);
-    await request(app).post('/api/nutrition/food-items').send({
+    await authedRequest(app).post('/api/nutrition/food-items').send(baseFoodItem);
+    await authedRequest(app).post('/api/nutrition/food-items').send({
       ...baseFoodItem,
       name: 'Rice',
       servingSize: 100,
@@ -93,7 +94,7 @@ describe('GET /api/nutrition/food-items', () => {
   });
 
   it('returns a paginated list', async () => {
-    const res = await request(app).get('/api/nutrition/food-items?page=1&limit=5');
+    const res = await authedRequest(app).get('/api/nutrition/food-items?page=1&limit=5');
     expect(res.statusCode).toBe(200);
     expect(res.body.success).toBe(true);
     expect(Array.isArray(res.body.data)).toBe(true);
@@ -107,13 +108,13 @@ describe('GET /api/nutrition/food-items', () => {
   });
 
   it('searches by name', async () => {
-    const res = await request(app).get('/api/nutrition/food-items?search=Chicken');
+    const res = await authedRequest(app).get('/api/nutrition/food-items?search=Chicken');
     expect(res.body.data.length).toBe(1);
     expect(res.body.data[0].name).toBe('Chicken Breast');
   });
 
   it('sorts by createdAt descending by default', async () => {
-    const res = await request(app).get('/api/nutrition/food-items');
+    const res = await authedRequest(app).get('/api/nutrition/food-items');
     expect(res.body.data[0].name).toBe('Rice');
   });
 });
@@ -122,19 +123,19 @@ describe('GET /api/nutrition/food-items/:id', () => {
   let foodItemId;
 
   beforeEach(async () => {
-    const res = await request(app).post('/api/nutrition/food-items').send(baseFoodItem);
+    const res = await authedRequest(app).post('/api/nutrition/food-items').send(baseFoodItem);
     foodItemId = res.body.data._id;
   });
 
   it('returns the full record', async () => {
-    const res = await request(app).get(`/api/nutrition/food-items/${foodItemId}`);
+    const res = await authedRequest(app).get(`/api/nutrition/food-items/${foodItemId}`);
     expect(res.statusCode).toBe(200);
     expect(res.body.data.name).toBe('Chicken Breast');
     expect(res.body.data.vitamins).toEqual({ 'B12': 0.3, 'B6': 0.6 });
   });
 
   it('returns 404 for a missing record', async () => {
-    const res = await request(app).get(
+    const res = await authedRequest(app).get(
       `/api/nutrition/food-items/${new mongoose.Types.ObjectId().toHexString()}`
     );
     expect(res.statusCode).toBe(404);
@@ -142,7 +143,7 @@ describe('GET /api/nutrition/food-items/:id', () => {
   });
 
   it('returns 400 for an invalid ObjectId', async () => {
-    const res = await request(app).get('/api/nutrition/food-items/not-an-id');
+    const res = await authedRequest(app).get('/api/nutrition/food-items/not-an-id');
     expect(res.statusCode).toBe(400);
     expect(res.body.success).toBe(false);
   });
@@ -152,12 +153,12 @@ describe('PUT /api/nutrition/food-items/:id', () => {
   let foodItemId;
 
   beforeEach(async () => {
-    const res = await request(app).post('/api/nutrition/food-items').send(baseFoodItem);
+    const res = await authedRequest(app).post('/api/nutrition/food-items').send(baseFoodItem);
     foodItemId = res.body.data._id;
   });
 
   it('updates a food item and returns 200', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .put(`/api/nutrition/food-items/${foodItemId}`)
       .send({ name: 'Grilled Chicken', calories: 180 });
     expect(res.statusCode).toBe(200);
@@ -166,17 +167,17 @@ describe('PUT /api/nutrition/food-items/:id', () => {
   });
 
   it('returns 409 when changing to an existing name', async () => {
-    await request(app)
+    await authedRequest(app)
       .post('/api/nutrition/food-items')
       .send({ ...baseFoodItem, name: 'Rice' });
-    const res = await request(app)
+    const res = await authedRequest(app)
       .put(`/api/nutrition/food-items/${foodItemId}`)
       .send({ name: 'Rice' });
     expect(res.statusCode).toBe(409);
   });
 
   it('returns 400 for empty update body', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .put(`/api/nutrition/food-items/${foodItemId}`)
       .send({});
     expect(res.statusCode).toBe(400);
@@ -187,28 +188,28 @@ describe('DELETE /api/nutrition/food-items/:id', () => {
   let foodItemId;
 
   beforeEach(async () => {
-    const res = await request(app).post('/api/nutrition/food-items').send(baseFoodItem);
+    const res = await authedRequest(app).post('/api/nutrition/food-items').send(baseFoodItem);
     foodItemId = res.body.data._id;
   });
 
   it('deletes a food item and returns 200', async () => {
-    const res = await request(app).delete(`/api/nutrition/food-items/${foodItemId}`);
+    const res = await authedRequest(app).delete(`/api/nutrition/food-items/${foodItemId}`);
     expect(res.statusCode).toBe(200);
     expect(res.body.success).toBe(true);
-    const check = await request(app).get(`/api/nutrition/food-items/${foodItemId}`);
+    const check = await authedRequest(app).get(`/api/nutrition/food-items/${foodItemId}`);
     expect(check.statusCode).toBe(404);
   });
 
   it('returns 404 when already deleted', async () => {
-    await request(app).delete(`/api/nutrition/food-items/${foodItemId}`);
-    const res = await request(app).delete(`/api/nutrition/food-items/${foodItemId}`);
+    await authedRequest(app).delete(`/api/nutrition/food-items/${foodItemId}`);
+    const res = await authedRequest(app).delete(`/api/nutrition/food-items/${foodItemId}`);
     expect(res.statusCode).toBe(404);
   });
 });
 
 describe('POST /api/nutrition/guidelines', () => {
   it('creates a guideline and returns 201', async () => {
-    const res = await request(app).post('/api/nutrition/guidelines').send(baseGuideline);
+    const res = await authedRequest(app).post('/api/nutrition/guidelines').send(baseGuideline);
     expect(res.statusCode).toBe(201);
     expect(res.body.success).toBe(true);
     expect(res.body.data.name).toBe('USDA School Lunch 9-12');
@@ -217,7 +218,7 @@ describe('POST /api/nutrition/guidelines', () => {
   });
 
   it('returns 400 for missing required fields', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/nutrition/guidelines')
       .send({ name: 'Only name' });
     expect(res.statusCode).toBe(400);
@@ -225,8 +226,8 @@ describe('POST /api/nutrition/guidelines', () => {
   });
 
   it('returns 409 for duplicate name', async () => {
-    await request(app).post('/api/nutrition/guidelines').send(baseGuideline);
-    const res = await request(app).post('/api/nutrition/guidelines').send(baseGuideline);
+    await authedRequest(app).post('/api/nutrition/guidelines').send(baseGuideline);
+    const res = await authedRequest(app).post('/api/nutrition/guidelines').send(baseGuideline);
     expect(res.statusCode).toBe(409);
     expect(res.body.success).toBe(false);
   });
@@ -234,8 +235,8 @@ describe('POST /api/nutrition/guidelines', () => {
 
 describe('GET /api/nutrition/guidelines', () => {
   beforeEach(async () => {
-    await request(app).post('/api/nutrition/guidelines').send(baseGuideline);
-    await request(app).post('/api/nutrition/guidelines').send({
+    await authedRequest(app).post('/api/nutrition/guidelines').send(baseGuideline);
+    await authedRequest(app).post('/api/nutrition/guidelines').send({
       ...baseGuideline,
       name: 'USDA School Breakfast 9-12',
       mealType: 'breakfast',
@@ -243,20 +244,20 @@ describe('GET /api/nutrition/guidelines', () => {
   });
 
   it('returns a paginated list', async () => {
-    const res = await request(app).get('/api/nutrition/guidelines?page=1&limit=5');
+    const res = await authedRequest(app).get('/api/nutrition/guidelines?page=1&limit=5');
     expect(res.statusCode).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.length).toBe(2);
   });
 
   it('filters by mealType', async () => {
-    const res = await request(app).get('/api/nutrition/guidelines?mealType=lunch');
+    const res = await authedRequest(app).get('/api/nutrition/guidelines?mealType=lunch');
     expect(res.body.data.length).toBe(1);
     expect(res.body.data[0].mealType).toBe('lunch');
   });
 
   it('filters by gradeGroup', async () => {
-    const res = await request(app).get('/api/nutrition/guidelines?gradeGroup=9-12');
+    const res = await authedRequest(app).get('/api/nutrition/guidelines?gradeGroup=9-12');
     expect(res.body.data.length).toBe(2);
   });
 });
@@ -265,10 +266,10 @@ describe('POST /api/nutrition/evaluate', () => {
   let foodItemId1, foodItemId2, guidelineId;
 
   beforeEach(async () => {
-    const fi1 = await request(app).post('/api/nutrition/food-items').send(baseFoodItem);
+    const fi1 = await authedRequest(app).post('/api/nutrition/food-items').send(baseFoodItem);
     foodItemId1 = fi1.body.data._id;
 
-    const fi2 = await request(app).post('/api/nutrition/food-items').send({
+    const fi2 = await authedRequest(app).post('/api/nutrition/food-items').send({
       ...baseFoodItem,
       name: 'Brown Rice',
       servingSize: 100,
@@ -283,12 +284,12 @@ describe('POST /api/nutrition/evaluate', () => {
     });
     foodItemId2 = fi2.body.data._id;
 
-    const gl = await request(app).post('/api/nutrition/guidelines').send(baseGuideline);
+    const gl = await authedRequest(app).post('/api/nutrition/guidelines').send(baseGuideline);
     guidelineId = gl.body.data._id;
   });
 
   it('evaluates a meal and returns per-serving and total nutrients with compliance', async () => {
-    const res = await request(app).post('/api/nutrition/evaluate').send({
+    const res = await authedRequest(app).post('/api/nutrition/evaluate').send({
       items: [
         { foodItemId: foodItemId1, servings: 1.5 },
         { foodItemId: foodItemId2, servings: 1.0 },
@@ -313,7 +314,7 @@ describe('POST /api/nutrition/evaluate', () => {
   });
 
   it('returns 400 for missing items', async () => {
-    const res = await request(app).post('/api/nutrition/evaluate').send({
+    const res = await authedRequest(app).post('/api/nutrition/evaluate').send({
       items: [],
       guidelineId,
     });
@@ -322,7 +323,7 @@ describe('POST /api/nutrition/evaluate', () => {
   });
 
   it('returns 404 for non-existent food item', async () => {
-    const res = await request(app).post('/api/nutrition/evaluate').send({
+    const res = await authedRequest(app).post('/api/nutrition/evaluate').send({
       items: [{ foodItemId: new mongoose.Types.ObjectId().toHexString(), servings: 1 }],
       guidelineId,
     });
@@ -331,7 +332,7 @@ describe('POST /api/nutrition/evaluate', () => {
   });
 
   it('returns 404 for non-existent guideline', async () => {
-    const res = await request(app).post('/api/nutrition/evaluate').send({
+    const res = await authedRequest(app).post('/api/nutrition/evaluate').send({
       items: [{ foodItemId: foodItemId1, servings: 1 }],
       guidelineId: new mongoose.Types.ObjectId().toHexString(),
     });
@@ -340,7 +341,7 @@ describe('POST /api/nutrition/evaluate', () => {
   });
 
   it('returns 400 for invalid ObjectId in items', async () => {
-    const res = await request(app).post('/api/nutrition/evaluate').send({
+    const res = await authedRequest(app).post('/api/nutrition/evaluate').send({
       items: [{ foodItemId: 'not-an-id', servings: 1 }],
       guidelineId,
     });
@@ -349,7 +350,7 @@ describe('POST /api/nutrition/evaluate', () => {
   });
 
   it('returns 400 for invalid servings', async () => {
-    const res = await request(app).post('/api/nutrition/evaluate').send({
+    const res = await authedRequest(app).post('/api/nutrition/evaluate').send({
       items: [{ foodItemId: foodItemId1, servings: 0 }],
       guidelineId,
     });
@@ -362,18 +363,18 @@ describe('Guideline CRUD', () => {
   let guidelineId;
 
   beforeEach(async () => {
-    const res = await request(app).post('/api/nutrition/guidelines').send(baseGuideline);
+    const res = await authedRequest(app).post('/api/nutrition/guidelines').send(baseGuideline);
     guidelineId = res.body.data._id;
   });
 
   it('GET /guidelines/:id returns the guideline', async () => {
-    const res = await request(app).get(`/api/nutrition/guidelines/${guidelineId}`);
+    const res = await authedRequest(app).get(`/api/nutrition/guidelines/${guidelineId}`);
     expect(res.statusCode).toBe(200);
     expect(res.body.data.limits.calories.min).toBe(750);
   });
 
   it('PUT /guidelines/:id updates the guideline', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .put(`/api/nutrition/guidelines/${guidelineId}`)
       .send({ limits: { calories: { min: 800, max: 900 } } });
     expect(res.statusCode).toBe(200);
@@ -381,9 +382,9 @@ describe('Guideline CRUD', () => {
   });
 
   it('DELETE /guidelines/:id deletes the guideline', async () => {
-    const res = await request(app).delete(`/api/nutrition/guidelines/${guidelineId}`);
+    const res = await authedRequest(app).delete(`/api/nutrition/guidelines/${guidelineId}`);
     expect(res.statusCode).toBe(200);
-    const check = await request(app).get(`/api/nutrition/guidelines/${guidelineId}`);
+    const check = await authedRequest(app).get(`/api/nutrition/guidelines/${guidelineId}`);
     expect(check.statusCode).toBe(404);
   });
 });

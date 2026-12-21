@@ -5,6 +5,7 @@ import { asyncHandler } from '../middleware/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
 import { AnalyticsEvent } from '../models/analyticsEvent.model.js';
 import { Feedback } from '../models/feedback.model.js';
+import { authenticate, permit } from '../middleware/auth.js';
 
 const ALLOWED_EVENTS = new Set([
   'cta_click',
@@ -98,6 +99,8 @@ publicMonitoringRouter.post(
 // Admin-only feedback list
 adminMonitoringRouter.get(
   '/feedback',
+  authenticate,
+  permit('Administrator'),
   asyncHandler(async (_req, res) => {
     const items = await Feedback.find().sort({ createdAt: -1 }).limit(100).lean();
     res.json({ success: true, data: items });
@@ -107,6 +110,8 @@ adminMonitoringRouter.get(
 // Admin-only feedback triage
 adminMonitoringRouter.patch(
   '/feedback/:id',
+  authenticate,
+  permit('Administrator'),
   asyncHandler(async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) {
       throw new ApiError(400, 'Invalid feedback ID');
@@ -134,6 +139,8 @@ adminMonitoringRouter.patch(
 // Admin-only summary & daily acquisition (IST)
 adminMonitoringRouter.get(
   '/analytics/admin-summary',
+  authenticate,
+  permit('Administrator'),
   asyncHandler(async (req, res) => {
     const rawDays = Number.parseInt(String(req.query.days ?? '30'), 10);
     const days = Number.isFinite(rawDays)

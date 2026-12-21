@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import app from '../src/app.js';
+import { authedRequest } from './helpers/auth.js';
 
 let mongod;
 
@@ -35,7 +36,7 @@ const baseIngredient = {
 
 describe('POST /api/inventory/ingredients', () => {
   it('creates an ingredient and returns 201 with standard envelope', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send(baseIngredient);
     expect(res.statusCode).toBe(201);
@@ -46,7 +47,7 @@ describe('POST /api/inventory/ingredients', () => {
   });
 
   it('attaches computed stockStatus and expiryStatus', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send(baseIngredient);
     expect(res.body.data.stockStatus).toBe('In Stock');
@@ -54,7 +55,7 @@ describe('POST /api/inventory/ingredients', () => {
   });
 
   it('returns 400 when name is missing', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({ unit: 'g', quantity: 100 });
     expect(res.statusCode).toBe(400);
@@ -63,7 +64,7 @@ describe('POST /api/inventory/ingredients', () => {
   });
 
   it('returns 400 for invalid unit', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({ ...baseIngredient, unit: 'kg' });
     expect(res.statusCode).toBe(400);
@@ -71,7 +72,7 @@ describe('POST /api/inventory/ingredients', () => {
   });
 
   it('returns 400 for negative quantity', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({ ...baseIngredient, quantity: -5 });
     expect(res.statusCode).toBe(400);
@@ -79,8 +80,8 @@ describe('POST /api/inventory/ingredients', () => {
   });
 
   it('returns 409 for duplicate name (case-insensitive)', async () => {
-    await request(app).post('/api/inventory/ingredients').send(baseIngredient);
-    const res = await request(app)
+    await authedRequest(app).post('/api/inventory/ingredients').send(baseIngredient);
+    const res = await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({ ...baseIngredient, name: 'TOMATOES' });
     expect(res.statusCode).toBe(409);
@@ -92,8 +93,8 @@ describe('POST /api/inventory/ingredients', () => {
 
 describe('GET /api/inventory/ingredients', () => {
   beforeEach(async () => {
-    await request(app).post('/api/inventory/ingredients').send(baseIngredient);
-    await request(app).post('/api/inventory/ingredients').send({
+    await authedRequest(app).post('/api/inventory/ingredients').send(baseIngredient);
+    await authedRequest(app).post('/api/inventory/ingredients').send({
       ...baseIngredient,
       name: 'Carrots',
       category: 'Produce',
@@ -101,7 +102,7 @@ describe('GET /api/inventory/ingredients', () => {
       minStockLevel: 100,
       status: 'Inactive',
     });
-    await request(app).post('/api/inventory/ingredients').send({
+    await authedRequest(app).post('/api/inventory/ingredients').send({
       name: 'Milk',
       category: 'Dairy',
       unit: 'ml',
@@ -112,7 +113,7 @@ describe('GET /api/inventory/ingredients', () => {
   });
 
   it('returns a paginated list with meta', async () => {
-    const res = await request(app).get(
+    const res = await authedRequest(app).get(
       '/api/inventory/ingredients?page=1&limit=5'
     );
     expect(res.statusCode).toBe(200);
@@ -122,7 +123,7 @@ describe('GET /api/inventory/ingredients', () => {
   });
 
   it('searches by name', async () => {
-    const res = await request(app).get(
+    const res = await authedRequest(app).get(
       '/api/inventory/ingredients?search=carrot'
     );
     expect(res.body.data.length).toBe(1);
@@ -130,7 +131,7 @@ describe('GET /api/inventory/ingredients', () => {
   });
 
   it('filters by category', async () => {
-    const res = await request(app).get(
+    const res = await authedRequest(app).get(
       '/api/inventory/ingredients?category=Dairy'
     );
     expect(res.body.data.length).toBe(1);
@@ -138,7 +139,7 @@ describe('GET /api/inventory/ingredients', () => {
   });
 
   it('filters by status=Inactive', async () => {
-    const res = await request(app).get(
+    const res = await authedRequest(app).get(
       '/api/inventory/ingredients?status=Inactive'
     );
     expect(res.body.data.length).toBe(1);
@@ -146,7 +147,7 @@ describe('GET /api/inventory/ingredients', () => {
   });
 
   it('filters by availability=out_of_stock', async () => {
-    const res = await request(app).get(
+    const res = await authedRequest(app).get(
       '/api/inventory/ingredients?availability=out_of_stock'
     );
     expect(res.body.data.length).toBe(1);
@@ -154,7 +155,7 @@ describe('GET /api/inventory/ingredients', () => {
   });
 
   it('includes computed stockStatus in list', async () => {
-    const res = await request(app).get('/api/inventory/ingredients');
+    const res = await authedRequest(app).get('/api/inventory/ingredients');
     const names = res.body.data.map((d) => d.name);
     const tomatoes = res.body.data.find((d) => d.name === 'Tomatoes');
     const milk = res.body.data.find((d) => d.name === 'Milk');
@@ -169,14 +170,14 @@ describe('GET /api/inventory/ingredients/:id', () => {
   let ingredientId;
 
   beforeEach(async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send(baseIngredient);
     ingredientId = res.body.data._id;
   });
 
   it('returns the ingredient with computed fields', async () => {
-    const res = await request(app).get(
+    const res = await authedRequest(app).get(
       `/api/inventory/ingredients/${ingredientId}`
     );
     expect(res.statusCode).toBe(200);
@@ -185,7 +186,7 @@ describe('GET /api/inventory/ingredients/:id', () => {
   });
 
   it('returns 404 for a missing ingredient', async () => {
-    const res = await request(app).get(
+    const res = await authedRequest(app).get(
       `/api/inventory/ingredients/${new mongoose.Types.ObjectId().toHexString()}`
     );
     expect(res.statusCode).toBe(404);
@@ -193,7 +194,7 @@ describe('GET /api/inventory/ingredients/:id', () => {
   });
 
   it('returns 400 for invalid ObjectId', async () => {
-    const res = await request(app).get('/api/inventory/ingredients/not-an-id');
+    const res = await authedRequest(app).get('/api/inventory/ingredients/not-an-id');
     expect(res.statusCode).toBe(400);
     expect(res.body.success).toBe(false);
   });
@@ -205,14 +206,14 @@ describe('PUT /api/inventory/ingredients/:id', () => {
   let ingredientId;
 
   beforeEach(async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send(baseIngredient);
     ingredientId = res.body.data._id;
   });
 
   it('updates an ingredient and returns 200', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .put(`/api/inventory/ingredients/${ingredientId}`)
       .send({ status: 'Inactive', minStockLevel: 300 });
     expect(res.statusCode).toBe(200);
@@ -221,24 +222,24 @@ describe('PUT /api/inventory/ingredients/:id', () => {
   });
 
   it('returns 409 when renaming to an existing name', async () => {
-    await request(app)
+    await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({ ...baseIngredient, name: 'Carrots' });
-    const res = await request(app)
+    const res = await authedRequest(app)
       .put(`/api/inventory/ingredients/${ingredientId}`)
       .send({ name: 'Carrots' });
     expect(res.statusCode).toBe(409);
   });
 
   it('returns 400 for empty update body', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .put(`/api/inventory/ingredients/${ingredientId}`)
       .send({});
     expect(res.statusCode).toBe(400);
   });
 
   it('returns 404 for missing ingredient', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .put(`/api/inventory/ingredients/${new mongoose.Types.ObjectId().toHexString()}`)
       .send({ status: 'Inactive' });
     expect(res.statusCode).toBe(404);
@@ -251,29 +252,29 @@ describe('DELETE /api/inventory/ingredients/:id', () => {
   let ingredientId;
 
   beforeEach(async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({ ...baseIngredient, quantity: 0, minStockLevel: 0 });
     ingredientId = res.body.data._id;
   });
 
   it('deletes an ingredient with no movements and returns 200', async () => {
-    const res = await request(app).delete(
+    const res = await authedRequest(app).delete(
       `/api/inventory/ingredients/${ingredientId}`
     );
     expect(res.statusCode).toBe(200);
     expect(res.body.success).toBe(true);
-    const check = await request(app).get(
+    const check = await authedRequest(app).get(
       `/api/inventory/ingredients/${ingredientId}`
     );
     expect(check.statusCode).toBe(404);
   });
 
   it('returns 409 when ingredient has stock movements', async () => {
-    await request(app)
+    await authedRequest(app)
       .post(`/api/inventory/ingredients/${ingredientId}/stock-in`)
       .send({ quantity: 100, reason: 'delivery' });
-    const res = await request(app).delete(
+    const res = await authedRequest(app).delete(
       `/api/inventory/ingredients/${ingredientId}`
     );
     expect(res.statusCode).toBe(409);
@@ -281,8 +282,8 @@ describe('DELETE /api/inventory/ingredients/:id', () => {
   });
 
   it('returns 404 when already deleted', async () => {
-    await request(app).delete(`/api/inventory/ingredients/${ingredientId}`);
-    const res = await request(app).delete(
+    await authedRequest(app).delete(`/api/inventory/ingredients/${ingredientId}`);
+    const res = await authedRequest(app).delete(
       `/api/inventory/ingredients/${ingredientId}`
     );
     expect(res.statusCode).toBe(404);
@@ -295,14 +296,14 @@ describe('POST /api/inventory/ingredients/:id/stock-in', () => {
   let ingredientId;
 
   beforeEach(async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({ ...baseIngredient, quantity: 500 });
     ingredientId = res.body.data._id;
   });
 
   it('adds stock and creates a movement record', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post(`/api/inventory/ingredients/${ingredientId}/stock-in`)
       .send({ quantity: 300, reason: 'weekly delivery' });
     expect(res.statusCode).toBe(200);
@@ -313,7 +314,7 @@ describe('POST /api/inventory/ingredients/:id/stock-in', () => {
   });
 
   it('returns 400 for zero quantity', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post(`/api/inventory/ingredients/${ingredientId}/stock-in`)
       .send({ quantity: 0, reason: 'test' });
     expect(res.statusCode).toBe(400);
@@ -321,14 +322,14 @@ describe('POST /api/inventory/ingredients/:id/stock-in', () => {
   });
 
   it('returns 400 for negative quantity', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post(`/api/inventory/ingredients/${ingredientId}/stock-in`)
       .send({ quantity: -50, reason: 'test' });
     expect(res.statusCode).toBe(400);
   });
 
   it('returns 404 for missing ingredient', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post(
         `/api/inventory/ingredients/${new mongoose.Types.ObjectId().toHexString()}/stock-in`
       )
@@ -343,14 +344,14 @@ describe('POST /api/inventory/ingredients/:id/stock-out', () => {
   let ingredientId;
 
   beforeEach(async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({ ...baseIngredient, quantity: 500 });
     ingredientId = res.body.data._id;
   });
 
   it('deducts stock and creates a movement record', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post(`/api/inventory/ingredients/${ingredientId}/stock-out`)
       .send({ quantity: 200, reason: 'kitchen use' });
     expect(res.statusCode).toBe(200);
@@ -361,7 +362,7 @@ describe('POST /api/inventory/ingredients/:id/stock-out', () => {
   });
 
   it('returns 409 when requested quantity exceeds available stock', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post(`/api/inventory/ingredients/${ingredientId}/stock-out`)
       .send({ quantity: 600, reason: 'kitchen use' });
     expect(res.statusCode).toBe(409);
@@ -371,19 +372,19 @@ describe('POST /api/inventory/ingredients/:id/stock-out', () => {
 
   it('prevents stock from going negative (concurrent overdraw scenario)', async () => {
     // Drain all stock first
-    await request(app)
+    await authedRequest(app)
       .post(`/api/inventory/ingredients/${ingredientId}/stock-out`)
       .send({ quantity: 500, reason: 'full depletion' });
 
     // Attempt to deduct from zero
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post(`/api/inventory/ingredients/${ingredientId}/stock-out`)
       .send({ quantity: 1, reason: 'overdraw attempt' });
     expect(res.statusCode).toBe(409);
   });
 
   it('returns 400 for zero quantity', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post(`/api/inventory/ingredients/${ingredientId}/stock-out`)
       .send({ quantity: 0, reason: 'test' });
     expect(res.statusCode).toBe(400);
@@ -396,20 +397,20 @@ describe('GET /api/inventory/ingredients/:id/movements', () => {
   let ingredientId;
 
   beforeEach(async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({ ...baseIngredient, quantity: 500 });
     ingredientId = res.body.data._id;
-    await request(app)
+    await authedRequest(app)
       .post(`/api/inventory/ingredients/${ingredientId}/stock-in`)
       .send({ quantity: 100, reason: 'delivery 1' });
-    await request(app)
+    await authedRequest(app)
       .post(`/api/inventory/ingredients/${ingredientId}/stock-out`)
       .send({ quantity: 50, reason: 'kitchen' });
   });
 
   it('returns paginated movement history newest first', async () => {
-    const res = await request(app).get(
+    const res = await authedRequest(app).get(
       `/api/inventory/ingredients/${ingredientId}/movements?page=1&limit=10`
     );
     expect(res.statusCode).toBe(200);
@@ -423,7 +424,7 @@ describe('GET /api/inventory/ingredients/:id/movements', () => {
   });
 
   it('returns 404 when ingredient does not exist', async () => {
-    const res = await request(app).get(
+    const res = await authedRequest(app).get(
       `/api/inventory/ingredients/${new mongoose.Types.ObjectId().toHexString()}/movements`
     );
     expect(res.statusCode).toBe(404);
@@ -435,12 +436,12 @@ describe('GET /api/inventory/ingredients/:id/movements', () => {
 describe('GET /api/inventory/alerts', () => {
   beforeEach(async () => {
     // In stock
-    await request(app)
+    await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({ ...baseIngredient, quantity: 1000, minStockLevel: 200 });
 
     // Low stock (qty > 0 but <= min)
-    await request(app)
+    await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({
         ...baseIngredient,
@@ -450,7 +451,7 @@ describe('GET /api/inventory/alerts', () => {
       });
 
     // Out of stock (qty === 0, also low stock threshold)
-    await request(app)
+    await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({
         ...baseIngredient,
@@ -461,7 +462,7 @@ describe('GET /api/inventory/alerts', () => {
       });
 
     // Expired
-    await request(app)
+    await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({
         ...baseIngredient,
@@ -476,7 +477,7 @@ describe('GET /api/inventory/alerts', () => {
     const soon = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000)
       .toISOString()
       .slice(0, 10);
-    await request(app)
+    await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({
         ...baseIngredient,
@@ -489,7 +490,7 @@ describe('GET /api/inventory/alerts', () => {
   });
 
   it('returns low-stock, expired, and expiringSoon arrays', async () => {
-    const res = await request(app).get('/api/inventory/alerts');
+    const res = await authedRequest(app).get('/api/inventory/alerts');
     expect(res.statusCode).toBe(200);
     expect(res.body.success).toBe(true);
     expect(Array.isArray(res.body.data.lowStock)).toBe(true);
@@ -498,26 +499,26 @@ describe('GET /api/inventory/alerts', () => {
   });
 
   it('reports Butter as expired', async () => {
-    const res = await request(app).get('/api/inventory/alerts');
+    const res = await authedRequest(app).get('/api/inventory/alerts');
     const expiredNames = res.body.data.expired.map((i) => i.name);
     expect(expiredNames).toContain('Butter');
   });
 
   it('reports Cream as expiring soon', async () => {
-    const res = await request(app).get('/api/inventory/alerts');
+    const res = await authedRequest(app).get('/api/inventory/alerts');
     const soonNames = res.body.data.expiringSoon.map((i) => i.name);
     expect(soonNames).toContain('Cream');
   });
 
   it('reports low-stock items (qty <= minStockLevel)', async () => {
-    const res = await request(app).get('/api/inventory/alerts');
+    const res = await authedRequest(app).get('/api/inventory/alerts');
     const lowNames = res.body.data.lowStock.map((i) => i.name);
     expect(lowNames).toContain('Carrots');
     expect(lowNames).toContain('Milk');
   });
 
   it('respects custom days param', async () => {
-    const res = await request(app).get('/api/inventory/alerts?days=1');
+    const res = await authedRequest(app).get('/api/inventory/alerts?days=1');
     expect(res.statusCode).toBe(200);
     expect(res.body.data.expiryWindowDays).toBe(1);
     // Cream expires in 3 days, so with days=1 it should NOT appear
@@ -533,12 +534,12 @@ describe('POST /api/inventory/availability-check', () => {
   let milkId;
 
   beforeEach(async () => {
-    const tom = await request(app)
+    const tom = await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({ ...baseIngredient, quantity: 1000 });
     tomId = tom.body.data._id;
 
-    const milk = await request(app)
+    const milk = await authedRequest(app)
       .post('/api/inventory/ingredients')
       .send({
         ...baseIngredient,
@@ -550,7 +551,7 @@ describe('POST /api/inventory/availability-check', () => {
   });
 
   it('returns sufficient=true when stock is adequate', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/availability-check')
       .send({
         items: [
@@ -565,7 +566,7 @@ describe('POST /api/inventory/availability-check', () => {
   });
 
   it('returns sufficient=false and correct missing quantity', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/availability-check')
       .send({
         items: [{ ingredientId: milkId, requiredQuantity: 500 }],
@@ -579,7 +580,7 @@ describe('POST /api/inventory/availability-check', () => {
 
   it('returns found=false for unknown ingredientId', async () => {
     const fakeId = new mongoose.Types.ObjectId().toHexString();
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/availability-check')
       .send({ items: [{ ingredientId: fakeId, requiredQuantity: 10 }] });
     expect(res.statusCode).toBe(200);
@@ -588,14 +589,14 @@ describe('POST /api/inventory/availability-check', () => {
   });
 
   it('returns 400 for empty items array', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/availability-check')
       .send({ items: [] });
     expect(res.statusCode).toBe(400);
   });
 
   it('returns 400 for invalid ingredientId format', async () => {
-    const res = await request(app)
+    const res = await authedRequest(app)
       .post('/api/inventory/availability-check')
       .send({ items: [{ ingredientId: 'bad-id', requiredQuantity: 10 }] });
     expect(res.statusCode).toBe(400);

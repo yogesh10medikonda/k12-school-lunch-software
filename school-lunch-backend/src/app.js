@@ -26,6 +26,7 @@ import foodWasteRoutes from './modules/food-waste/foodWaste.routes.js';
 import purchaseOrderRoutes from './modules/purchase-orders/purchaseOrder.routes.js';
 import reportRoutes from './modules/reports/report.routes.js';
 import aiRoutes from './modules/ai/ai.routes.js';
+import authRoutes from './modules/auth/auth.routes.js';
 import cmsRoutes from './modules/cms/cms.routes.js';
 // Uncomment after creating src/routes/monitoring.routes.js (omit its duplicate /health):
 import { publicMonitoringRouter, adminMonitoringRouter } from './routes/monitoring.routes.js';
@@ -142,7 +143,12 @@ app.get('/api/analytics/admin-summary', authenticate, permit('Administrator'));
 app.use('/api', publicMonitoringRouter);
 app.use('/api', adminMonitoringRouter);
 
+// Auth routes (login is rate-limited inside authRoutes)
+app.use('/api/auth', authRoutes);
+
 // Public + Admin CMS routes
+app.post('/api/cms/public/contact', publicWriteLimiter);
+app.post('/api/cms/public/careers/:jobId/apply', publicWriteLimiter);
 app.use('/api/cms', cmsRoutes);
 
 // Protected application routes

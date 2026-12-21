@@ -3,6 +3,7 @@ import Student from '../students/student.model.js';
 import Ingredient from '../inventory/ingredient.model.js';
 import Menu from '../menus/menu.model.js';
 import { FoodWaste } from '../food-waste/foodWaste.model.js';
+import { authenticate, permit } from '../../middleware/auth.js';
 import { PurchaseOrder } from '../purchase-orders/purchaseOrder.model.js';
 
 const router = Router();
@@ -11,7 +12,7 @@ function toDateKey(d) {
   return new Date(d).toISOString().slice(0, 10);
 }
 
-router.get('/summary', async (req, res, next) => {
+router.get('/summary', authenticate, permit('Administrator', 'Nutritionist', 'Inventory Manager'), async (req, res, next) => {
   try {
     const { period = 'daily', year = new Date().getFullYear(), month } = req.query;
     const yr = Number(year) || new Date().getFullYear();

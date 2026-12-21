@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import { PurchaseOrder, PO_STATUSES } from './purchaseOrder.model.js';
+import { authenticate, permit } from '../../middleware/auth.js';
 import { Ingredient } from '../inventory/ingredient.model.js';
 
 const router = Router();
+router.use(authenticate, permit('Administrator', 'Inventory Manager'));
 
 // List all purchase orders
 router.get('/', async (req, res, next) => {

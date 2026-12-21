@@ -1,6 +1,5 @@
-
 import { Router } from 'express';
-import { authenticate, permit, USER_ROLES } from '../../middleware/auth.js';
+import { authenticate, permit } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import {
   ingredientCreateSchema,
@@ -16,123 +15,115 @@ import {
 import * as inventoryController from './inventory.controller.js';
 
 const router = Router();
+const INVENTORY_READ_ROLES = ['Administrator', 'Inventory Manager', 'Kitchen Staff'];
+const INVENTORY_WRITE_ROLES = ['Administrator', 'Inventory Manager'];
 
-// Authentication
 router.use(authenticate);
 
-// ─── Ingredient CRUD ─────────────────────────────────────────────
-
-// Root aliases: /api/inventory and /api/inventory/ingredients
-
+// Ingredient CRUD (root aliases: /api/inventory and /api/inventory/ingredients)
 router.post(
   '/',
+  permit(...INVENTORY_WRITE_ROLES),
   validate(ingredientCreateSchema),
-  permit(...USER_ROLES),
   inventoryController.createIngredient
 );
 
 router.get(
   '/',
+  permit(...INVENTORY_READ_ROLES),
   validate(ingredientListQuerySchema),
-  permit(...USER_ROLES),
   inventoryController.listIngredients
 );
 
 router.post(
   '/ingredients',
+  permit(...INVENTORY_WRITE_ROLES),
   validate(ingredientCreateSchema),
-  permit(...USER_ROLES),
   inventoryController.createIngredient
 );
 
 router.get(
   '/ingredients',
+  permit(...INVENTORY_READ_ROLES),
   validate(ingredientListQuerySchema),
-  permit(...USER_ROLES),
   inventoryController.listIngredients
 );
 
-// ─── Alerts ──────────────────────────────────────────────────────
-
+// Alerts & expiring (FEFO / food waste prevention)
 router.get(
   '/alerts',
+  permit(...INVENTORY_READ_ROLES),
   validate(alertsQuerySchema),
-  permit(...USER_ROLES),
   inventoryController.getAlerts
 );
 
-// ─── Expiring Ingredients (FEFO / Food Waste Prevention) ─────────
-
 router.get(
   '/expiring',
-  permit(...USER_ROLES),
+  permit(...INVENTORY_READ_ROLES),
   inventoryController.getExpiring
 );
 
-// ─── Availability Check ──────────────────────────────────────────
-
+// Availability check
 router.post(
   '/availability-check',
+  permit(...INVENTORY_READ_ROLES),
   validate(availabilityCheckSchema),
-  permit(...USER_ROLES),
   inventoryController.checkAvailability
 );
 
-// ─── Single Ingredient Routes ────────────────────────────────────
-
+// Single ingredient routes
 router.get(
   '/ingredients/:id',
+  permit(...INVENTORY_READ_ROLES),
   validate(ingredientIdParamSchema),
-  permit(...USER_ROLES),
   inventoryController.getIngredient
 );
 
 router.put(
   '/ingredients/:id',
+  permit(...INVENTORY_WRITE_ROLES),
   validate({
     params: ingredientIdParamSchema.params,
     body: ingredientUpdateSchema.body,
   }),
-  permit(...USER_ROLES),
   inventoryController.updateIngredient
 );
 
 router.delete(
   '/ingredients/:id',
+  permit(...INVENTORY_WRITE_ROLES),
   validate(ingredientIdParamSchema),
-  permit(...USER_ROLES),
   inventoryController.deleteIngredient
 );
 
-// ─── Stock Movements ─────────────────────────────────────────────
-
+// Stock movements (Kitchen Staff can log stock-in/out usage)
 router.post(
   '/ingredients/:id/stock-in',
+  permit(...INVENTORY_READ_ROLES),
   validate({
     params: ingredientIdParamSchema.params,
     body: stockInSchema.body,
   }),
-  permit(...USER_ROLES),
   inventoryController.stockIn
 );
 
 router.post(
   '/ingredients/:id/stock-out',
+  permit(...INVENTORY_READ_ROLES),
   validate({
     params: ingredientIdParamSchema.params,
     body: stockOutSchema.body,
   }),
-  permit(...USER_ROLES),
   inventoryController.stockOut
 );
 
 router.get(
   '/ingredients/:id/movements',
+  permit(...INVENTORY_READ_ROLES),
   validate({
     params: ingredientIdParamSchema.params,
     query: movementListQuerySchema.query,
   }),
-  permit(...USER_ROLES),
   inventoryController.listMovements
 );
 

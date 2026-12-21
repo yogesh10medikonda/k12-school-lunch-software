@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate, permit, USER_ROLES } from '../../middleware/auth.js';
+import { authenticate, permit } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import {
   studentCreateSchema,
@@ -17,35 +17,35 @@ router.use(authenticate);
 router.post(
   '/',
   validate(studentCreateSchema),
-  permit(...USER_ROLES),
+  permit('Administrator'),
   studentController.createStudent
 );
 
 router.get(
   '/',
   validate(studentListQuerySchema),
-  permit(...USER_ROLES),
+  permit('Administrator'),
   studentController.listStudents
 );
 
 router.get(
   '/:id',
   validate(studentIdParamSchema),
-  permit(...USER_ROLES),
+  permit('Administrator'),
   studentController.getStudent
 );
 
 router.put(
   '/:id',
   validate({ params: studentIdParamSchema.params, body: studentUpdateSchema.body }),
-  permit(...USER_ROLES),
+  permit('Administrator'),
   studentController.updateStudent
 );
 
 router.delete(
   '/:id',
   validate(studentIdParamSchema),
-  permit(...USER_ROLES),
+  permit('Administrator'),
   studentController.deleteStudent
 );
 

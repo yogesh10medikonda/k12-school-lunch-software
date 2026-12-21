@@ -1,11 +1,13 @@
 
 import { Router } from 'express';
+import { authenticate, permit } from '../../middleware/auth.js';
 import { FoodWaste } from './foodWaste.model.js';
 
 const router = Router();
+router.use(authenticate);
 
 // List waste logs with optional date filters + daily summary
-router.get('/', async (req, res, next) => {
+router.get('/', permit('Administrator', 'Kitchen Staff'), async (req, res, next) => {
   try {
     const { dateFrom, dateTo, mealType, limit = 100 } = req.query;
     const filter = {};
@@ -30,7 +32,7 @@ router.get('/', async (req, res, next) => {
 });
 
 // Create waste entry
-router.post('/', async (req, res, next) => {
+router.post('/', permit('Administrator', 'Kitchen Staff'), async (req, res, next) => {
   try {
     const {
       date,
@@ -89,7 +91,7 @@ router.post('/', async (req, res, next) => {
 });
 
 // Analytics: daily trend, top wasted foods, reason/meal breakdown, period comparison
-router.get('/analytics', async (req, res, next) => {
+router.get('/analytics', permit('Administrator', 'Kitchen Staff'), async (req, res, next) => {
   try {
     const days = Math.min(Math.max(Number(req.query.days) || 30, 1), 365);
 
@@ -290,7 +292,7 @@ router.get('/analytics', async (req, res, next) => {
 });
 
 // Delete waste entry
-router.delete('/:id', async (req, res, next) => {
+router.delete('/:id', permit('Administrator'), async (req, res, next) => {
   try {
     const deleted = await FoodWaste.findByIdAndDelete(req.params.id);
 

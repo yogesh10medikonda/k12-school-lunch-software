@@ -1,5 +1,5 @@
 import express from 'express';
-import { authenticate } from '../../middleware/auth.js';
+import { authenticate, permit } from '../../middleware/auth.js';
 import {
   SitePage,
   CmsService,
@@ -15,17 +15,7 @@ import {
 const router = express.Router();
 
 // Optional role guard — adapts cleanly to your req.user shape
-const requireCmsAdmin = (req, res, next) => {
-  const role = (req.user?.role || '').toLowerCase();
-  const allowed = ['admin', 'super_admin', 'content_manager', 'manager'];
-  if (!req.user || (role && !allowed.includes(role))) {
-    return res.status(403).json({
-      success: false,
-      message: 'Admin or Content Manager access required.',
-    });
-  }
-  return next();
-};
+const requireCmsAdmin = permit('Administrator');
 
 // Reusable CRUD helper for admin endpoints
 function registerCrud(path, Model, defaultSort = { order: 1, createdAt: -1 }) {

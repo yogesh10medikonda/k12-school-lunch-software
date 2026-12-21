@@ -8,9 +8,9 @@ import { env } from './config/env.js';
 const startServer = async () => {
   await connectDB();
 
-  if (env.NODE_ENV === 'production' && process.env.AUTH_ENFORCED !== 'true') {
+  if (env.NODE_ENV === 'development' && process.env.ALLOW_DEV_AUTH_BYPASS === 'true') {
     console.warn(
-      '⚠️ AUTH_ENFORCED is not true in production — protected routes are using the dev Administrator stub.'
+      'ALLOW_DEV_AUTH_BYPASS=true in development — protected routes are using the dev Administrator stub.'
     );
   }
 
