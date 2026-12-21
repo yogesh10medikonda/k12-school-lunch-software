@@ -11,6 +11,7 @@ export const PUBLIC_PATHS = [
   '/contact',
   '/privacy-terms',
   '/login',
+  '/forgot-password',
   '/onboarding',
 ] as const;
 

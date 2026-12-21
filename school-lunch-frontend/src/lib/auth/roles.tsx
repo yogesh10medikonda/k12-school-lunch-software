@@ -31,6 +31,7 @@ export interface UserProfile {
   role: UserRole;
   schoolName?: string;
   isActive?: boolean;
+  emailVerified?: boolean;
   lastLoginAt?: string | null;
   createdAt?: string | null;
   badgeText: string;
@@ -151,12 +152,13 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
   ],
 };
 
-interface BackendUser {
+export interface BackendUser {
   id: string;
   name: string;
   email: string;
   role: string;
   isActive?: boolean;
+  emailVerified?: boolean;
   lastLoginAt?: string | null;
   createdAt?: string | null;
 }
@@ -192,6 +194,8 @@ function toUserProfile(raw: BackendUser): UserProfile {
     role: raw.role,
     schoolName: 'NutriKitchen School',
     isActive: raw.isActive,
+    emailVerified:
+      typeof raw.emailVerified === 'boolean' ? raw.emailVerified : undefined,
     lastLoginAt: raw.lastLoginAt ?? null,
     createdAt: raw.createdAt ?? null,
     badgeText: meta.badgeText,
@@ -252,6 +256,7 @@ interface RoleContextType {
   login: (email: string, password: string) => Promise<UserProfile>;
   logout: () => void;
   refreshSession: () => Promise<UserProfile | null>;
+  applyAuthSession: (token: string, rawUser: BackendUser) => UserProfile;
   hasPermission: (permission: Permission) => boolean;
   hasAnyPermission: (permissions: Permission[]) => boolean;
 }
@@ -377,6 +382,20 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
     [queryClient]
   );
 
+  const applyAuthSession = useCallback(
+    (token: string, rawUser: BackendUser): UserProfile => {
+      sessionSeqRef.current += 1;
+      const profile = toUserProfile(rawUser);
+      saveToken(token);
+      setUser(profile);
+      setIsAuthenticated(true);
+      setIsReady(true);
+      setAuthError(null);
+      return profile;
+    },
+    []
+  );
+
   // Fail closed: least-privileged display role and zero permissions when signed out.
   const activeRole: UserRole = user?.role ?? 'Kitchen Staff';
   const isAdminSession = isAuthenticated && user?.role === 'Administrator';
@@ -412,6 +431,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
         login,
         logout,
         refreshSession,
+        applyAuthSession,
         hasPermission,
         hasAnyPermission,
       }}

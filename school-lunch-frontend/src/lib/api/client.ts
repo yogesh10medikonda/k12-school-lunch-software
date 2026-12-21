@@ -118,6 +118,10 @@ export async function apiClient<T>(
         response.status === 401 &&
         !endpoint.startsWith('/auth/login') &&
         !endpoint.startsWith('/auth/change-password') &&
+        !endpoint.startsWith('/auth/forgot-password') &&
+        !endpoint.startsWith('/auth/reset-password') &&
+        !endpoint.startsWith('/auth/send-verification-otp') &&
+        !endpoint.startsWith('/auth/verify-email') &&
         typeof window !== 'undefined'
       ) {
         window.dispatchEvent(new CustomEvent('nk:auth-expired'));

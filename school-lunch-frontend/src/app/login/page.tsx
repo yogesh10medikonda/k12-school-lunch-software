@@ -33,6 +33,9 @@ export default function StaffLoginPage() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const displayedError = formError ?? authError;
+  const forgotHref = email.trim()
+    ? `/forgot-password?email=${encodeURIComponent(email.trim().toLowerCase())}`
+    : '/forgot-password';
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -246,12 +249,20 @@ export default function StaffLoginPage() {
             </div>
 
             <div className="min-w-0 space-y-1.5">
-              <label
-                htmlFor="staff-password"
-                className="block text-xs font-semibold text-slate-700"
-              >
-                Password
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="staff-password"
+                  className="block text-xs font-semibold text-slate-700"
+                >
+                  Password
+                </label>
+                <Link
+                  href={forgotHref}
+                  className="rounded text-xs font-semibold text-emerald-700 underline-offset-4 transition hover:text-emerald-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <div className="relative">
                 <Lock
                   className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -315,8 +326,15 @@ export default function StaffLoginPage() {
           </button>
 
           <p className="text-[11px] leading-relaxed text-slate-500">
-            Forgot your password or need access? Ask your school Administrator
-            to reset your password in Settings.
+            Forgot your password?{' '}
+            <Link
+              href={forgotHref}
+              className="font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-900"
+            >
+              Reset it with a 6-digit email code
+            </Link>
+            . Need staff access? Ask your school Administrator to add your
+            account in Settings.
           </p>
         </form>
       </div>

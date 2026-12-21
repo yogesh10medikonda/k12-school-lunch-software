@@ -16,6 +16,11 @@ import {
   UserPlus,
   Lock,
   X,
+  Mail,
+  RefreshCw,
+  Building2,
+  Send,
+  Clock,
 } from 'lucide-react';
 
 import { apiClient, AppApiError } from '@/lib/api/client';
@@ -24,7 +29,17 @@ import {
   USER_ROLES,
   ROLE_METADATA,
   type UserRole,
+  type BackendUser,
 } from '@/lib/auth/roles';
+import {
+  listOnboardingRequests,
+  updateOnboardingStatus,
+  approveOnboardingRequest,
+  resendOnboardingInvite,
+  type OnboardingRequestRecord,
+  type OnboardingStatus,
+  type EditableOnboardingStatus,
+} from '@/features/onboarding/api';
 import { logProductEvent } from '@/lib/analytics';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -40,12 +55,28 @@ const ROLE_ACCENTS: Record<UserRole, string> = {
     'text-amber-700 bg-gradient-to-br from-amber-50 to-orange-100/70 ring-1 ring-amber-200/70',
 };
 
+const EDITABLE_ONBOARDING_STATUSES: EditableOnboardingStatus[] = [
+  'New',
+  'Contacted',
+  'Done',
+  'Rejected',
+];
+
+const ONBOARDING_STATUS_BADGES: Record<OnboardingStatus, string> = {
+  New: 'bg-sky-50 text-sky-800 ring-1 ring-sky-200',
+  Contacted: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200',
+  Approved: 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200',
+  Done: 'bg-teal-50 text-teal-800 ring-1 ring-teal-200',
+  Rejected: 'bg-rose-50 text-rose-800 ring-1 ring-rose-200',
+};
+
 type ManagedUser = {
   id: string;
   name: string;
   email: string;
   role: UserRole;
   isActive: boolean;
+  emailVerified?: boolean;
   lastLoginAt?: string | null;
   createdAt?: string | null;
 };
@@ -77,7 +108,7 @@ function makePoPrefix(): string {
 }
 
 export default function SettingsPage() {
-  const { currentUser, hasPermission, refreshSession } = useRole();
+  const { currentUser, hasPermission, refreshSession, applyAuthSession } = useRole();
   const canManageUsers = hasPermission('manage_settings');
 
   // Staff account management state (backed by /api/auth/users)
@@ -114,6 +145,35 @@ export default function SettingsPage() {
   const [changingPassword, setChangingPassword] = React.useState(false);
   const [changePasswordError, setChangePasswordError] = React.useState('');
   const [changePasswordSuccess, setChangePasswordSuccess] = React.useState('');
+
+  // Email verification OTP state
+  const [verifyCode, setVerifyCode] = React.useState('');
+  const [sendingVerifyOtp, setSendingVerifyOtp] = React.useState(false);
+  const [verifyingEmail, setVerifyingEmail] = React.useState(false);
+  const [verifyOtpMessage, setVerifyOtpMessage] = React.useState('');
+  const [verifyOtpError, setVerifyOtpError] = React.useState('');
+  const [verifyCooldown, setVerifyCooldown] = React.useState(0);
+  const [emailJustVerified, setEmailJustVerified] = React.useState(false);
+
+  // School onboarding requests state
+  const [onboardingRequests, setOnboardingRequests] = React.useState<
+    OnboardingRequestRecord[]
+  >([]);
+  const [loadingOnboarding, setLoadingOnboarding] = React.useState(false);
+  const [onboardingError, setOnboardingError] = React.useState('');
+  const [onboardingNotice, setOnboardingNotice] = React.useState<{
+    kind: 'success' | 'warning';
+    text: string;
+  } | null>(null);
+  const [confirmApproveId, setConfirmApproveId] = React.useState<string | null>(
+    null
+  );
+  const [actingOnboardingId, setActingOnboardingId] = React.useState<
+    string | null
+  >(null);
+  const [onboardingRowError, setOnboardingRowError] = React.useState<
+    Record<string, string>
+  >({});
 
   // Sample data seed modal state (used by runSampleDataSeed below)
   const [confirmSeedOpen, setConfirmSeedOpen] = React.useState(false);
@@ -157,6 +217,171 @@ export default function SettingsPage() {
   React.useEffect(() => {
     void loadUsers();
   }, [loadUsers]);
+
+  const loadOnboardingRequests = React.useCallback(async () => {
+    if (!canManageUsers) return;
+    setLoadingOnboarding(true);
+    setOnboardingError('');
+    try {
+      const res = await listOnboardingRequests();
+      setOnboardingRequests(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      setOnboardingError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to load school onboarding requests.'
+      );
+    } finally {
+      setLoadingOnboarding(false);
+    }
+  }, [canManageUsers]);
+
+  React.useEffect(() => {
+    void loadOnboardingRequests();
+  }, [loadOnboardingRequests]);
+
+  React.useEffect(() => {
+    if (verifyCooldown <= 0) return;
+    const timer = window.setTimeout(() => {
+      setVerifyCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [verifyCooldown]);
+
+  const handleSendVerificationOtp = async () => {
+    if (sendingVerifyOtp || verifyCooldown > 0) return;
+    setSendingVerifyOtp(true);
+    setVerifyOtpError('');
+    setVerifyOtpMessage('');
+    try {
+      const res = await apiClient<unknown>('/auth/send-verification-otp', {
+        method: 'POST',
+      });
+      setVerifyOtpMessage(
+        res.message || `Verification code sent to ${currentUser?.email ?? 'your email'}.`
+      );
+      setVerifyCooldown(60);
+    } catch (err) {
+      setVerifyOtpError(
+        err instanceof AppApiError || err instanceof Error
+          ? err.message
+          : 'Could not send verification code.'
+      );
+    } finally {
+      setSendingVerifyOtp(false);
+    }
+  };
+
+  const handleVerifyEmail = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (verifyingEmail) return;
+    const trimmed = verifyCode.trim();
+    if (!/^\d{6}$/.test(trimmed)) {
+      setVerifyOtpError('Enter the 6-digit verification code.');
+      return;
+    }
+    setVerifyingEmail(true);
+    setVerifyOtpError('');
+    setVerifyOtpMessage('');
+    try {
+      const res = await apiClient<BackendUser>('/auth/verify-email', {
+        method: 'POST',
+        body: JSON.stringify({ code: trimmed }),
+      });
+      setVerifyCode('');
+      setEmailJustVerified(true);
+      setVerifyOtpMessage(res.message || 'Email verified successfully.');
+      await refreshSession();
+      if (canManageUsers) {
+        void loadUsers();
+      }
+    } catch (err) {
+      setVerifyOtpError(
+        err instanceof AppApiError || err instanceof Error
+          ? err.message
+          : 'Invalid or expired verification code.'
+      );
+    } finally {
+      setVerifyingEmail(false);
+    }
+  };
+
+  const handleOnboardingStatusChange = async (
+    requestId: string,
+    status: EditableOnboardingStatus
+  ) => {
+    setActingOnboardingId(requestId);
+    setOnboardingRowError((prev) => ({ ...prev, [requestId]: '' }));
+    setOnboardingNotice(null);
+    try {
+      const res = await updateOnboardingStatus(requestId, status);
+      if (res.data) {
+        setOnboardingRequests((prev) =>
+          prev.map((r) => (r._id === requestId ? res.data : r))
+        );
+      }
+    } catch (err) {
+      setOnboardingRowError((prev) => ({
+        ...prev,
+        [requestId]:
+          err instanceof Error ? err.message : 'Could not update status.',
+      }));
+    } finally {
+      setActingOnboardingId(null);
+    }
+  };
+
+  const handleApproveOnboarding = async (requestId: string) => {
+    setActingOnboardingId(requestId);
+    setOnboardingRowError((prev) => ({ ...prev, [requestId]: '' }));
+    setOnboardingNotice(null);
+    try {
+      const res = await approveOnboardingRequest(requestId);
+      setConfirmApproveId(null);
+      if (res.data?.request) {
+        setOnboardingRequests((prev) =>
+          prev.map((r) => (r._id === requestId ? res.data.request : r))
+        );
+      }
+      setOnboardingNotice({
+        kind: res.data?.emailSent ? 'success' : 'warning',
+        text:
+          res.data?.emailNote ||
+          res.message ||
+          'Account provisioned and onboarding request approved.',
+      });
+      void loadUsers();
+    } catch (err) {
+      setOnboardingRowError((prev) => ({
+        ...prev,
+        [requestId]:
+          err instanceof Error ? err.message : 'Could not approve request.',
+      }));
+    } finally {
+      setActingOnboardingId(null);
+    }
+  };
+
+  const handleResendOnboardingInvite = async (requestId: string) => {
+    setActingOnboardingId(requestId);
+    setOnboardingRowError((prev) => ({ ...prev, [requestId]: '' }));
+    setOnboardingNotice(null);
+    try {
+      const res = await resendOnboardingInvite(requestId);
+      setOnboardingNotice({
+        kind: res.data?.emailSent ? 'success' : 'warning',
+        text: res.data?.emailNote || res.message || 'Setup invite sent.',
+      });
+    } catch (err) {
+      setOnboardingRowError((prev) => ({
+        ...prev,
+        [requestId]:
+          err instanceof Error ? err.message : 'Could not resend setup invite.',
+      }));
+    } finally {
+      setActingOnboardingId(null);
+    }
+  };
 
   React.useEffect(() => {
     if (!confirmSeedOpen) return;
@@ -332,17 +557,25 @@ export default function SettingsPage() {
     setChangePasswordError('');
     setChangePasswordSuccess('');
     try {
-      await apiClient('/auth/change-password', {
+      const res = await apiClient<{
+        token?: string;
+        user?: BackendUser;
+      }>('/auth/change-password', {
         method: 'POST',
         body: JSON.stringify({
           currentPassword,
           newPassword: nextPassword,
         }),
       });
+      if (res.data?.token && res.data?.user) {
+        applyAuthSession(res.data.token, res.data.user);
+      }
       setCurrentPassword('');
       setNextPassword('');
       setConfirmNextPassword('');
-      setChangePasswordSuccess('Your password has been updated.');
+      setChangePasswordSuccess(
+        'Your password has been updated. Other active sessions have been signed out.'
+      );
     } catch (err) {
       setChangePasswordError(
         err instanceof Error ? err.message : 'Could not update password.'
@@ -1114,15 +1347,129 @@ export default function SettingsPage() {
         </Card>
       )}
 
+      {/* EMAIL VERIFICATION BANNER */}
+      {emailJustVerified && (
+        <Card
+          role="status"
+          className="rounded-3xl border-emerald-200 bg-emerald-50/90 shadow-sm"
+        >
+          <CardContent className="flex items-center justify-between gap-3 p-4 sm:p-5">
+            <div className="flex items-center gap-2.5 text-sm font-semibold text-emerald-900">
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+              <span>{verifyOtpMessage || 'Your email address is now verified.'}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEmailJustVerified(false)}
+              aria-label="Dismiss verification confirmation"
+              className="rounded-lg p-1 text-emerald-700 hover:bg-emerald-100"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </CardContent>
+        </Card>
+      )}
+
+      {currentUser?.emailVerified === false && (
+        <Card className="rounded-3xl border-amber-300/90 bg-gradient-to-br from-amber-50/90 via-white to-orange-50/50 shadow-sm">
+          <CardContent className="space-y-4 p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex min-w-0 items-start gap-3">
+                <div className="shrink-0 rounded-2xl bg-amber-100 p-2.5 text-amber-800 ring-1 ring-amber-200">
+                  <Mail className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                    Verify Your Email Address
+                  </h2>
+                  <p className="break-words text-xs leading-relaxed text-slate-600 sm:text-sm">
+                    Your account email (<strong>{currentUser.email}</strong>) is
+                    not verified yet. Send a 6-digit OTP to confirm ownership.
+                  </p>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                disabled={sendingVerifyOtp || verifyCooldown > 0}
+                onClick={handleSendVerificationOtp}
+                className="shrink-0 border-amber-300 bg-white font-semibold text-amber-900 hover:bg-amber-50"
+              >
+                {sendingVerifyOtp ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    Sending...
+                  </span>
+                ) : verifyCooldown > 0 ? (
+                  `Resend in ${verifyCooldown}s`
+                ) : (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                    Send Verification Code
+                  </span>
+                )}
+              </Button>
+            </div>
+
+            <form
+              onSubmit={handleVerifyEmail}
+              className="flex flex-wrap items-center gap-2.5"
+            >
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                aria-label="6-digit email verification code"
+                value={verifyCode}
+                onChange={(e) => {
+                  setVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6));
+                  setVerifyOtpError('');
+                }}
+                placeholder="Enter 6-digit code"
+                className="w-44 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold tracking-[0.22em] text-slate-900 outline-none transition placeholder:font-normal placeholder:tracking-normal focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              />
+              <Button
+                type="submit"
+                disabled={verifyingEmail}
+                className="bg-emerald-700 font-semibold text-white hover:bg-emerald-800"
+              >
+                {verifyingEmail ? 'Verifying...' : 'Verify Email'}
+              </Button>
+            </form>
+
+            {verifyOtpMessage && !emailJustVerified && (
+              <p role="status" className="text-xs font-medium text-emerald-700">
+                {verifyOtpMessage}
+              </p>
+            )}
+            {verifyOtpError && (
+              <p role="alert" className="text-xs font-medium text-rose-700">
+                {verifyOtpError}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {/* CHANGE OWN PASSWORD */}
       <Card className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <Lock className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
             <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Change Your Password
-              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base font-bold text-slate-900">
+                  Change Your Password
+                </h2>
+                {currentUser?.emailVerified === true && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-800 ring-1 ring-teal-200">
+                    <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                    Email verified
+                  </span>
+                )}
+              </div>
               <p className="text-xs text-slate-600">
                 Use a unique password of at least 10 characters for your Administrator account.
               </p>
@@ -1218,6 +1565,268 @@ export default function SettingsPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* SCHOOL ONBOARDING REQUESTS */}
+      {canManageUsers && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-2">
+                <Building2
+                  className="h-5 w-5 shrink-0 text-emerald-700"
+                  aria-hidden="true"
+                />
+                <h2 className="break-words text-base font-bold text-slate-900 sm:text-lg">
+                  School Onboarding Requests
+                </h2>
+              </div>
+              <p className="break-words text-xs text-slate-600 sm:text-sm">
+                Review incoming school setup requests, approve them to create an
+                Administrator login, or resend setup codes.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold tabular-nums text-emerald-900">
+                {onboardingRequests.length.toLocaleString('en-IN')} requests
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={loadingOnboarding}
+                onClick={() => void loadOnboardingRequests()}
+                className="h-8 gap-1.5 px-3 text-xs font-semibold"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${loadingOnboarding ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                Refresh
+              </Button>
+            </div>
+          </div>
+
+          {onboardingNotice && (
+            <div
+              role="status"
+              className={`flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-medium ${
+                onboardingNotice.kind === 'success'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                  : 'border-amber-200 bg-amber-50 text-amber-900'
+              }`}
+            >
+              <div className="flex items-start gap-2">
+                {onboardingNotice.kind === 'success' ? (
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                ) : (
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                )}
+                <span className="break-words">{onboardingNotice.text}</span>
+              </div>
+              <button
+                type="button"
+                aria-label="Dismiss onboarding notice"
+                onClick={() => setOnboardingNotice(null)}
+                className="rounded p-0.5 hover:bg-black/5"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          {loadingOnboarding ? (
+            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+              <Loader2 className="h-4 w-4 animate-spin text-emerald-700" aria-hidden="true" />
+              <span>Loading onboarding requests...</span>
+            </div>
+          ) : onboardingError ? (
+            <div
+              role="alert"
+              className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-700"
+            >
+              {onboardingError}
+            </div>
+          ) : onboardingRequests.length === 0 ? (
+            <Card className="rounded-3xl border-dashed border-slate-300 bg-white/80">
+              <CardContent className="p-6 text-center text-xs text-slate-500 sm:text-sm">
+                No school onboarding requests yet. New submissions from{' '}
+                <span className="font-mono text-slate-700">/onboarding</span>{' '}
+                will appear here.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {onboardingRequests.map((req) => {
+                const isBusy = actingOnboardingId === req._id;
+                const badgeClass =
+                  ONBOARDING_STATUS_BADGES[req.status] ??
+                  'bg-slate-100 text-slate-700 ring-1 ring-slate-200';
+                const rowErr = onboardingRowError[req._id];
+
+                return (
+                  <Card
+                    key={req._id}
+                    className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm transition-all duration-200 hover:border-emerald-300 hover:shadow-md"
+                  >
+                    <CardContent className="space-y-3.5 p-5 sm:p-6">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="break-words text-base font-bold text-slate-900">
+                              {req.schoolName}
+                            </h3>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${badgeClass}`}
+                            >
+                              {req.status}
+                            </span>
+                          </div>
+                          <p className="break-words text-xs font-medium text-slate-700">
+                            {req.contactName} &middot;{' '}
+                            <span className="break-all text-slate-500">
+                              {req.email}
+                            </span>
+                            {req.phone ? ` · ${req.phone}` : ''}
+                          </p>
+                        </div>
+
+                        {req.createdAt && (
+                          <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                            <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            {new Date(req.createdAt).toLocaleDateString('en-IN')}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5 text-[11px] text-slate-600">
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium">
+                          {req.country}
+                        </span>
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium">
+                          {req.schoolType}
+                        </span>
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium">
+                          Grades {req.gradeRange}
+                        </span>
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium tabular-nums">
+                          {Number(req.approxStudents).toLocaleString('en-IN')} students
+                        </span>
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium">
+                          {req.mealsPerDay}
+                        </span>
+                      </div>
+
+                      {Array.isArray(req.goals) && req.goals.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {req.goals.map((goal) => (
+                            <span
+                              key={goal}
+                              className="rounded-full border border-emerald-200/70 bg-emerald-50/70 px-2 py-0.5 text-[10px] font-medium text-emerald-800"
+                            >
+                              {goal}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {rowErr && (
+                        <p
+                          role="alert"
+                          className="break-words rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
+                        >
+                          {rowErr}
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-3.5">
+                        {req.status === 'Approved' ? (
+                          <>
+                            <span className="text-[11px] text-slate-500">
+                              {req.approvedAt
+                                ? `Approved ${new Date(req.approvedAt).toLocaleString('en-IN')}`
+                                : 'Administrator account provisioned'}
+                            </span>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              disabled={isBusy}
+                              onClick={() => handleResendOnboardingInvite(req._id)}
+                              className="h-8 gap-1.5 border-emerald-300 bg-white px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
+                            >
+                              {isBusy ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                              ) : (
+                                <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                              )}
+                              Resend Setup Invite
+                            </Button>
+                          </>
+                        ) : (
+                          <>
+                            <select
+                              aria-label={`Update status for ${req.schoolName}`}
+                              value={req.status}
+                              disabled={isBusy}
+                              onChange={(e) =>
+                                void handleOnboardingStatusChange(
+                                  req._id,
+                                  e.target.value as EditableOnboardingStatus
+                                )
+                              }
+                              className="h-8 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:opacity-60"
+                            >
+                              {EDITABLE_ONBOARDING_STATUSES.map((st) => (
+                                <option key={st} value={st}>
+                                  {st}
+                                </option>
+                              ))}
+                            </select>
+
+                            {req.status !== 'Rejected' &&
+                              (confirmApproveId === req._id ? (
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-[11px] font-medium text-slate-600">
+                                    Create Admin?
+                                  </span>
+                                  <Button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => handleApproveOnboarding(req._id)}
+                                    className="h-8 bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800"
+                                  >
+                                    {isBusy ? 'Approving...' : 'Confirm'}
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    disabled={isBusy}
+                                    onClick={() => setConfirmApproveId(null)}
+                                    className="h-8 px-2.5 text-xs"
+                                  >
+                                    Cancel
+                                  </Button>
+                                </div>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => setConfirmApproveId(req._id)}
+                                  className="h-8 bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800"
+                                >
+                                  Approve &amp; Send Invite
+                                </Button>
+                              ))}
+                          </>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* STAFF ACCOUNT MANAGEMENT HEADER */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
@@ -1416,6 +2025,17 @@ export default function SettingsPage() {
                         {isSelf && (
                           <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 ring-1 ring-amber-200">
                             You
+                          </span>
+                        )}
+                        {typeof u.emailVerified === 'boolean' && (
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                              u.emailVerified
+                                ? 'bg-teal-50 text-teal-800 ring-1 ring-teal-200'
+                                : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200'
+                            }`}
+                          >
+                            {u.emailVerified ? 'Verified' : 'Unverified'}
                           </span>
                         )}
                       </div>
