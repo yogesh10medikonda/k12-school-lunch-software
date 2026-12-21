@@ -21,9 +21,11 @@ import {
   Building2,
   Send,
   Clock,
+  Trash2,
+  Globe,
 } from 'lucide-react';
 
-import { apiClient, AppApiError } from '@/lib/api/client';
+import { apiClient, AppApiError, getActiveSchoolId, setActiveSchoolId } from '@/lib/api/client';
 import {
   useRole,
   USER_ROLES,
@@ -88,6 +90,20 @@ type UserDraft = {
   role: UserRole;
   isActive: boolean;
   newPassword: string;
+};
+
+type SchoolRecord = {
+  _id: string;
+  name: string;
+  slug?: string;
+  country?: string;
+  schoolType?: string;
+  gradeRange?: string;
+  approxStudents?: number;
+  status: 'Active' | 'Suspended';
+  userCount?: number;
+  activeUserCount?: number;
+  createdAt?: string;
 };
 
 type SeedResult = {
@@ -178,12 +194,21 @@ export default function SettingsPage() {
   const [confirmApproveId, setConfirmApproveId] = React.useState<string | null>(
     null
   );
+  const [confirmDeleteOnboardingId, setConfirmDeleteOnboardingId] =
+    React.useState<string | null>(null);
   const [actingOnboardingId, setActingOnboardingId] = React.useState<
     string | null
   >(null);
   const [onboardingRowError, setOnboardingRowError] = React.useState<
     Record<string, string>
   >({});
+
+  // Super Admin schools management & monitoring switcher state
+  const [schools, setSchools] = React.useState<SchoolRecord[]>([]);
+  const [loadingSchools, setLoadingSchools] = React.useState(false);
+  const [schoolsError, setSchoolsError] = React.useState('');
+  const [activeSchoolId, setActiveSchoolIdState] = React.useState('');
+  const [actingSchoolId, setActingSchoolId] = React.useState<string | null>(null);
 
   // Sample data seed modal state (used by runSampleDataSeed below)
   const [confirmSeedOpen, setConfirmSeedOpen] = React.useState(false);
@@ -229,7 +254,7 @@ export default function SettingsPage() {
   }, [loadUsers]);
 
   const loadOnboardingRequests = React.useCallback(async () => {
-    if (!canManageUsers) return;
+    if (!isSuperAdmin) return;
     setLoadingOnboarding(true);
     setOnboardingError('');
     try {
@@ -244,11 +269,61 @@ export default function SettingsPage() {
     } finally {
       setLoadingOnboarding(false);
     }
-  }, [canManageUsers]);
+  }, [isSuperAdmin]);
 
   React.useEffect(() => {
     void loadOnboardingRequests();
   }, [loadOnboardingRequests]);
+
+  const loadSchools = React.useCallback(async () => {
+    if (!isSuperAdmin) return;
+    setLoadingSchools(true);
+    setSchoolsError('');
+    try {
+      const res = await apiClient<SchoolRecord[]>('/schools');
+      setSchools(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      setSchoolsError(
+        err instanceof Error ? err.message : 'Unable to load schools.'
+      );
+    } finally {
+      setLoadingSchools(false);
+    }
+  }, [isSuperAdmin]);
+
+  React.useEffect(() => {
+    setActiveSchoolIdState(getActiveSchoolId());
+    void loadSchools();
+  }, [loadSchools]);
+
+  const handleSelectMonitoredSchool = (schoolId: string | null) => {
+    setActiveSchoolId(schoolId);
+    setActiveSchoolIdState(schoolId || '');
+    void loadUsers();
+  };
+
+  const handleToggleSchoolStatus = async (school: SchoolRecord) => {
+    const nextStatus = school.status === 'Active' ? 'Suspended' : 'Active';
+    setActingSchoolId(school._id);
+    setSchoolsError('');
+    try {
+      const res = await apiClient<SchoolRecord>(`/schools/${school._id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      if (res.data) {
+        setSchools((prev) =>
+          prev.map((s) => (s._id === school._id ? { ...s, ...res.data } : s))
+        );
+      }
+    } catch (err) {
+      setSchoolsError(
+        err instanceof Error ? err.message : 'Could not update school status.'
+      );
+    } finally {
+      setActingSchoolId(null);
+    }
+  };
 
   React.useEffect(() => {
     if (verifyCooldown <= 0) return;
@@ -387,6 +462,31 @@ export default function SettingsPage() {
         ...prev,
         [requestId]:
           err instanceof Error ? err.message : 'Could not resend setup invite.',
+      }));
+    } finally {
+      setActingOnboardingId(null);
+    }
+  };
+
+  const handleDeleteOnboardingRequest = async (requestId: string) => {
+    setActingOnboardingId(requestId);
+    setOnboardingRowError((prev) => ({ ...prev, [requestId]: '' }));
+    setOnboardingNotice(null);
+    try {
+      await apiClient<unknown>(`/onboarding/requests/${requestId}`, {
+        method: 'DELETE',
+      });
+      setConfirmDeleteOnboardingId(null);
+      setOnboardingRequests((prev) => prev.filter((r) => r._id !== requestId));
+      setOnboardingNotice({
+        kind: 'success',
+        text: 'Onboarding request deleted.',
+      });
+    } catch (err) {
+      setOnboardingRowError((prev) => ({
+        ...prev,
+        [requestId]:
+          err instanceof Error ? err.message : 'Could not delete request.',
       }));
     } finally {
       setActingOnboardingId(null);
@@ -1576,8 +1676,148 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
+      {/* SCHOOLS MANAGEMENT & MONITORING (SUPER ADMIN) */}
+      {isSuperAdmin && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-2">
+                <Globe
+                  className="h-5 w-5 shrink-0 text-violet-700"
+                  aria-hidden="true"
+                />
+                <h2 className="break-words text-base font-bold text-slate-900 sm:text-lg">
+                  Schools &amp; Workspace Monitoring
+                </h2>
+              </div>
+              <p className="break-words text-xs text-slate-600 sm:text-sm">
+                Switch active school context (sends <span className="font-mono">X-School-Id</span>) or activate/suspend school workspaces.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {activeSchoolId && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => handleSelectMonitoredSchool(null)}
+                  className="h-8 border-violet-300 bg-violet-50 px-3 text-xs font-semibold text-violet-800 hover:bg-violet-100"
+                >
+                  Clear Filter (All Schools)
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                disabled={loadingSchools}
+                onClick={() => void loadSchools()}
+                className="h-8 gap-1.5 px-3 text-xs font-semibold"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${loadingSchools ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                Refresh
+              </Button>
+            </div>
+          </div>
+
+          {schoolsError && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-700"
+            >
+              {schoolsError}
+            </div>
+          )}
+
+          {loadingSchools ? (
+            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+              <Loader2 className="h-4 w-4 animate-spin text-violet-700" aria-hidden="true" />
+              <span>Loading schools...</span>
+            </div>
+          ) : schools.length === 0 ? (
+            <Card className="rounded-3xl border-dashed border-slate-300 bg-white/80">
+              <CardContent className="p-6 text-center text-xs text-slate-500 sm:text-sm">
+                No school workspaces registered yet. Approve an onboarding request below to create one.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {schools.map((school) => {
+                const isSelected = activeSchoolId === school._id;
+                const isBusy = actingSchoolId === school._id;
+                return (
+                  <Card
+                    key={school._id}
+                    className={`rounded-3xl bg-white/95 shadow-sm transition-all ${
+                      isSelected
+                        ? 'border-violet-400 ring-2 ring-violet-200'
+                        : 'border-slate-200/90 hover:border-violet-300'
+                    }`}
+                  >
+                    <CardContent className="space-y-3 p-5">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="break-words text-base font-bold text-slate-900">
+                              {school.name}
+                            </h3>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                                school.status === 'Active'
+                                  ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
+                                  : 'bg-rose-50 text-rose-800 ring-1 ring-rose-200'
+                              }`}
+                            >
+                              {school.status}
+                            </span>
+                            {isSelected && (
+                              <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-[10px] font-semibold text-violet-800 ring-1 ring-violet-300">
+                                Monitoring
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-500">
+                            {school.country || 'India'} &middot; {school.schoolType || 'Public'} &middot; Grades {school.gradeRange || 'K-12'} &middot;{' '}
+                            {Number(school.userCount ?? 0).toLocaleString('en-IN')} staff
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={isBusy}
+                          onClick={() => void handleToggleSchoolStatus(school)}
+                          className="h-8 px-3 text-xs font-semibold"
+                        >
+                          {school.status === 'Active' ? 'Suspend' : 'Activate'}
+                        </Button>
+                        <Button
+                          type="button"
+                          onClick={() => handleSelectMonitoredSchool(isSelected ? null : school._id)}
+                          className={`h-8 px-3 text-xs font-semibold text-white ${
+                            isSelected
+                              ? 'bg-violet-700 hover:bg-violet-800'
+                              : 'bg-emerald-700 hover:bg-emerald-800'
+                          }`}
+                        >
+                          {isSelected ? 'Stop Monitoring' : 'Monitor School'}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* SCHOOL ONBOARDING REQUESTS */}
-      {canManageUsers && (
+      {isSuperAdmin && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 px-1">
             <div className="min-w-0 space-y-1">
@@ -1756,20 +1996,54 @@ export default function SettingsPage() {
                                 ? `Approved ${new Date(req.approvedAt).toLocaleString('en-IN')}`
                                 : 'Administrator account provisioned'}
                             </span>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              disabled={isBusy}
-                              onClick={() => handleResendOnboardingInvite(req._id)}
-                              className="h-8 gap-1.5 border-emerald-300 bg-white px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
-                            >
-                              {isBusy ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                disabled={isBusy}
+                                onClick={() => handleResendOnboardingInvite(req._id)}
+                                className="h-8 gap-1.5 border-emerald-300 bg-white px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
+                              >
+                                {isBusy ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                                ) : (
+                                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                                )}
+                                Resend Setup Invite
+                              </Button>
+                              {confirmDeleteOnboardingId === req._id ? (
+                                <>
+                                  <Button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => void handleDeleteOnboardingRequest(req._id)}
+                                    className="h-8 bg-rose-600 px-2.5 text-xs font-semibold text-white hover:bg-rose-700"
+                                  >
+                                    Delete?
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    disabled={isBusy}
+                                    onClick={() => setConfirmDeleteOnboardingId(null)}
+                                    className="h-8 px-2 text-xs"
+                                  >
+                                    Cancel
+                                  </Button>
+                                </>
                               ) : (
-                                <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  disabled={isBusy}
+                                  aria-label={`Delete onboarding request for ${req.schoolName}`}
+                                  onClick={() => setConfirmDeleteOnboardingId(req._id)}
+                                  className="h-8 border-rose-200 px-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                </Button>
                               )}
-                              Resend Setup Invite
-                            </Button>
+                            </div>
                           </>
                         ) : (
                           <>
@@ -1838,6 +2112,9 @@ export default function SettingsPage() {
         </section>
       )}
 
+      {/* STAFF ACCOUNT MANAGEMENT */}
+      {canManageUsers && (
+      <>
       {/* STAFF ACCOUNT MANAGEMENT HEADER */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <div className="min-w-0 space-y-1">
@@ -2199,6 +2476,8 @@ export default function SettingsPage() {
             );
           })}
         </div>
+      )}
+      </>
       )}
       {/* FOOTER INFORMATION */}
       <div className="rounded-2xl border border-slate-200/90 bg-slate-50/90 p-4">

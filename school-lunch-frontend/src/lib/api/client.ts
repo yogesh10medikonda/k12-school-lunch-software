@@ -45,6 +45,8 @@ export async function simulateLatency(ms: number = 300): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+const ACTIVE_SCHOOL_STORAGE_KEY = 'nk_active_school_id';
+
 function getAuthToken(): string {
   if (typeof window === 'undefined') return '';
   try {
@@ -55,6 +57,29 @@ function getAuthToken(): string {
     );
   } catch {
     return '';
+  }
+}
+
+export function getActiveSchoolId(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return localStorage.getItem(ACTIVE_SCHOOL_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setActiveSchoolId(schoolId: string | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (schoolId && schoolId.trim()) {
+      localStorage.setItem(ACTIVE_SCHOOL_STORAGE_KEY, schoolId.trim());
+    } else {
+      localStorage.removeItem(ACTIVE_SCHOOL_STORAGE_KEY);
+    }
+    window.dispatchEvent(new CustomEvent('nk:school-changed', { detail: { schoolId: schoolId || null } }));
+  } catch {
+    // Ignore storage quota / privacy mode errors
   }
 }
 
@@ -81,6 +106,10 @@ export async function apiClient<T>(
   const token = getAuthToken();
   if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`);
+  }
+  const activeSchoolId = getActiveSchoolId();
+  if (activeSchoolId && !headers.has('X-School-Id')) {
+    headers.set('X-School-Id', activeSchoolId);
   }
 
   const controller = new AbortController();
@@ -124,6 +153,7 @@ export async function apiClient<T>(
         !endpoint.startsWith('/auth/verify-email') &&
         typeof window !== 'undefined'
       ) {
+        setActiveSchoolId(null);
         window.dispatchEvent(new CustomEvent('nk:auth-expired'));
       }
       const msg =
