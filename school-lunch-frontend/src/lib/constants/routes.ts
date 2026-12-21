@@ -14,6 +14,7 @@ export const PUBLIC_PATHS = [
   '/forgot-password',
   '/onboarding',
   '/super-admin/login',
+  '/demo',
 ] as const;
 
 export function normalizePath(pathname: string | null): string {

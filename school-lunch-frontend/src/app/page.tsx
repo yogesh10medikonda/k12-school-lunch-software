@@ -172,6 +172,14 @@ export default function LandingPage() {
             </Link>
 
             <Link
+              href="/demo"
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50/90 px-6 py-3.5 text-sm font-semibold text-emerald-900 shadow-sm backdrop-blur-sm hover:border-emerald-400 hover:bg-emerald-100 hover:-translate-y-0.5 transition duration-200"
+            >
+              <Sparkles className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+              Try Live Demo
+            </Link>
+
+            <Link
               href="/login"
               className="rounded-xl border border-slate-200 bg-white/90 px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur-sm hover:border-emerald-300 hover:text-emerald-800 hover:-translate-y-0.5 transition duration-200"
             >
@@ -426,6 +434,14 @@ export default function LandingPage() {
                     aria-hidden="true"
                   />
                 </Link>
+                <Link
+                  href="/demo"
+                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-300/60 bg-emerald-500/20 px-6 py-3.5 text-sm font-semibold text-emerald-100 backdrop-blur-sm hover:bg-emerald-500/30 hover:-translate-y-0.5 transition duration-200"
+                >
+                  <Sparkles className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                  Try Live Demo
+                </Link>
+
                 <Link
                   href="/login"
                   className="rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20 transition duration-200"

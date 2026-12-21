@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { captureUtmParams } from '@/lib/analytics';
-import { ArrowRight, Mail, Menu, X } from 'lucide-react';
+import { ArrowRight, Mail, Menu, Sparkles, X } from 'lucide-react';
 
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
@@ -28,6 +28,7 @@ const FOOTER_COMPANY = [
 
 const FOOTER_PRODUCT = [
   { href: '/services', label: 'Services & Products' },
+  { href: '/demo', label: 'Interactive Demo' },
   { href: '/blog', label: 'Blog & Insights' },
   { href: '/faqs', label: 'FAQs' },
   { href: '/onboarding', label: 'Onboarding' },
@@ -156,6 +157,14 @@ export default function PublicShell({ children }) {
           <div className="flex shrink-0 items-center gap-2">
             <div className="hidden items-center gap-2 sm:flex">
               <Link
+                href="/demo"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-300 bg-emerald-50/90 px-3 py-2 text-sm font-semibold text-emerald-800 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-100 motion-reduce:transition-none"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                Live Demo
+              </Link>
+
+              <Link
                 href="/onboarding"
                 className="whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800 motion-reduce:transition-none"
               >
@@ -221,6 +230,15 @@ export default function PublicShell({ children }) {
             </nav>
 
             <div className="mx-auto mt-4 flex max-w-3xl flex-wrap gap-2.5 border-t border-slate-100 pt-4 sm:hidden">
+              <Link
+                href="/demo"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex basis-full items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-center text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100 motion-reduce:transition-none"
+              >
+                <Sparkles className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                Try Live Demo
+              </Link>
+
               <Link
                 href="/onboarding"
                 onClick={() => setMenuOpen(false)}
