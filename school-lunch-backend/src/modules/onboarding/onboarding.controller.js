@@ -94,7 +94,7 @@ export const createRequest = async (req, res, next) => {
     let adminNotified = false;
 
     if (isMailerConfigured()) {
-      const reviewUrl = `${getPrimaryFrontendBaseUrl()}/settings`;
+      const reviewUrl = `${getPrimaryFrontendBaseUrl()}/super-admin`;
       try {
         await sendOnboardingAdminAlertEmail({
           schoolName: created.schoolName,

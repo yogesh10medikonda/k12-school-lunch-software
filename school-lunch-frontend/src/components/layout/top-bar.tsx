@@ -13,6 +13,7 @@ import {
   LogOut,
   Settings,
   BarChart3,
+  Globe,
 } from 'lucide-react';
 
 import { useRole } from '@/lib/auth/roles';
@@ -25,7 +26,7 @@ export interface TopBarProps {
 
 export function TopBar({ onOpenMobileMenu }: TopBarProps) {
   const router = useRouter();
-  const { activeRole, logout, currentUser, hasPermission } = useRole();
+  const { activeRole, logout, currentUser, isSuperAdmin, hasPermission } = useRole();
 
   const [searchVal, setSearchVal] = React.useState('');
   const [isNotificationsOpen, setIsNotificationsOpen] = React.useState(false);
@@ -62,9 +63,10 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
   };
 
   const handleSignOut = () => {
+    const target = isSuperAdmin ? '/super-admin/login' : '/login';
     closeAllMenus();
     logout();
-    router.replace('/login');
+    router.replace(target);
   };
 
   const displayName = currentUser?.name || 'Staff User';
@@ -242,6 +244,20 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
               </div>
 
               <div className="space-y-0.5 p-1.5">
+                {isSuperAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsProfileMenuOpen(false);
+                      router.push('/super-admin');
+                    }}
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left font-semibold text-violet-700 transition hover:bg-violet-50 hover:text-violet-900"
+                  >
+                    <Globe className="h-3.5 w-3.5 shrink-0 text-violet-600" aria-hidden="true" />
+                    <span>Super Admin Console</span>
+                  </button>
+                )}
+
                 {hasPermission('manage_settings') && (
                   <button
                     type="button"

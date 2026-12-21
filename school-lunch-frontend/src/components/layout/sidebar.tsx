@@ -10,8 +10,10 @@ import {
   X,
   ShieldCheck,
   Lock,
+  Globe,
 } from 'lucide-react';
 import { MAIN_NAV_ITEMS } from '@/lib/constants/navigation';
+import { getActiveSchoolId, getActiveSchoolName } from '@/lib/api/client';
 import { useRole } from '@/lib/auth/roles';
 import { cn } from '@/lib/utils/cn';
 
@@ -30,11 +32,29 @@ export function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
   const currentPath = pathname || '';
-  const { hasPermission, activeRole } = useRole();
+  const { hasPermission, activeRole, isSuperAdmin, currentUser } = useRole();
+  const [monitoredSchoolId, setMonitoredSchoolId] = React.useState('');
+  const [monitoredSchoolName, setMonitoredSchoolName] = React.useState('');
+
+  React.useEffect(() => {
+    const syncSchool = () => {
+      setMonitoredSchoolId(getActiveSchoolId());
+      setMonitoredSchoolName(getActiveSchoolName());
+    };
+    syncSchool();
+    window.addEventListener('nk:school-changed', syncSchool);
+    return () => window.removeEventListener('nk:school-changed', syncSchool);
+  }, []);
 
   React.useEffect(() => {
     setIsMobileOpen(false);
   }, [currentPath, setIsMobileOpen]);
+
+  const workspaceLabel = isSuperAdmin
+    ? monitoredSchoolId
+      ? monitoredSchoolName || 'Monitoring School'
+      : 'Platform Owner'
+    : currentUser?.schoolName || 'School Workspace';
 
   React.useEffect(() => {
     if (!isMobileOpen) return;
@@ -95,6 +115,21 @@ export function Sidebar({
         aria-label="Dashboard navigation"
         className="relative z-10 min-h-0 flex-1 space-y-1 overflow-y-auto p-3"
       >
+        {isSuperAdmin && (
+          <Link
+            href="/super-admin"
+            title="Super Admin Console"
+            className={cn(
+              'mb-2 flex select-none items-center gap-3 rounded-xl border border-violet-400/30 bg-violet-500/15 px-3 py-2.5 text-xs font-semibold text-violet-100 transition hover:bg-violet-500/25 hover:text-white',
+              !showLabels && 'justify-center px-2'
+            )}
+          >
+            <Globe className="h-4 w-4 shrink-0 text-violet-300" aria-hidden="true" />
+            {showLabels && (
+              <span className="min-w-0 flex-1 truncate">Super Admin Console</span>
+            )}
+          </Link>
+        )}
         {MAIN_NAV_ITEMS.map((item) => {
           const isAuthorized =
             !item.requiredPermission || hasPermission(item.requiredPermission);
@@ -184,7 +219,7 @@ export function Sidebar({
                   {activeRole}
                 </span>
                 <span className="truncate text-[10px] text-slate-400">
-                  Lincoln District
+                  {workspaceLabel}
                 </span>
               </div>
             </div>

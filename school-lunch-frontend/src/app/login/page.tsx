@@ -56,7 +56,9 @@ export default function StaffLoginPage() {
         role: profile.role,
         path: '/login',
       });
-      router.replace('/dashboard');
+      router.replace(
+        profile.role === 'Super Admin' ? '/super-admin' : '/dashboard'
+      );
     } catch (err) {
       setFormError(
         err instanceof Error && err.message
@@ -197,10 +199,10 @@ export default function StaffLoginPage() {
                 Signed in as <strong>{currentUser.name}</strong> ({currentUser.role}).
               </span>
               <Link
-                href="/dashboard"
+                href={currentUser.role === 'Super Admin' ? '/super-admin' : '/dashboard'}
                 className="font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-950"
               >
-                Go to Dashboard
+                {currentUser.role === 'Super Admin' ? 'Open Super Admin Console' : 'Go to Dashboard'}
               </Link>
             </div>
           )}
@@ -334,7 +336,13 @@ export default function StaffLoginPage() {
               Reset it with a 6-digit email code
             </Link>
             . Need staff access? Ask your school Administrator to add your
-            account in Settings.
+            account in Settings.{' '}
+            <Link
+              href="/super-admin/login"
+              className="text-slate-400 underline underline-offset-2 hover:text-slate-600"
+            >
+              Platform owner?
+            </Link>
           </p>
         </form>
       </div>

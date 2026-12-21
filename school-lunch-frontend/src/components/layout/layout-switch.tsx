@@ -5,33 +5,14 @@ import { type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { AppLayout } from '@/components/layout/app-layout';
 import { FeedbackWidget } from '@/components/shared/feedback-widget';
-
-const PUBLIC_PATHS = [
-  '/',
-  '/about',
-  '/services',
-  '/blog',
-  '/careers',
-  '/clients',
-  '/testimonials',
-  '/faqs',
-  '/contact',
-  '/privacy-terms',
-  '/login',
-  '/onboarding',
-];
-
-function normalizePath(pathname: string | null): string {
-  if (!pathname) return '/';
-  return pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-}
+import { isPublicPath, normalizePath } from '@/lib/constants/routes';
 
 export function LayoutSwitch({ children }: { children: ReactNode }) {
   const currentPath = normalizePath(usePathname());
-  const isPublicPage =
-    PUBLIC_PATHS.includes(currentPath) || currentPath.startsWith('/blog/');
+  const isSuperAdminRoute =
+    currentPath === '/super-admin' || currentPath.startsWith('/super-admin/');
 
-  if (isPublicPage) {
+  if (isPublicPath(currentPath) || isSuperAdminRoute) {
     return <>{children}</>;
   }
 

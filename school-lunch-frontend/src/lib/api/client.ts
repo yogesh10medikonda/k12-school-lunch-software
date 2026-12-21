@@ -46,6 +46,7 @@ export async function simulateLatency(ms: number = 300): Promise<void> {
 }
 
 const ACTIVE_SCHOOL_STORAGE_KEY = 'nk_active_school_id';
+const ACTIVE_SCHOOL_NAME_KEY = 'nk_active_school_name';
 
 function getAuthToken(): string {
   if (typeof window === 'undefined') return '';
@@ -69,15 +70,42 @@ export function getActiveSchoolId(): string {
   }
 }
 
-export function setActiveSchoolId(schoolId: string | null): void {
+export function getActiveSchoolName(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return localStorage.getItem(ACTIVE_SCHOOL_NAME_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setActiveSchoolId(
+  schoolId: string | null,
+  schoolName?: string | null
+): void {
   if (typeof window === 'undefined') return;
   try {
-    if (schoolId && schoolId.trim()) {
-      localStorage.setItem(ACTIVE_SCHOOL_STORAGE_KEY, schoolId.trim());
+    const cleanId = schoolId && schoolId.trim() ? schoolId.trim() : '';
+    let resolvedName: string | null = null;
+    if (cleanId) {
+      localStorage.setItem(ACTIVE_SCHOOL_STORAGE_KEY, cleanId);
+      if (schoolName && schoolName.trim()) {
+        resolvedName = schoolName.trim();
+        localStorage.setItem(ACTIVE_SCHOOL_NAME_KEY, resolvedName);
+      } else if (schoolName === null) {
+        localStorage.removeItem(ACTIVE_SCHOOL_NAME_KEY);
+      } else {
+        resolvedName = localStorage.getItem(ACTIVE_SCHOOL_NAME_KEY) || null;
+      }
     } else {
       localStorage.removeItem(ACTIVE_SCHOOL_STORAGE_KEY);
+      localStorage.removeItem(ACTIVE_SCHOOL_NAME_KEY);
     }
-    window.dispatchEvent(new CustomEvent('nk:school-changed', { detail: { schoolId: schoolId || null } }));
+    window.dispatchEvent(
+      new CustomEvent('nk:school-changed', {
+        detail: { schoolId: cleanId || null, schoolName: resolvedName },
+      })
+    );
   } catch {
     // Ignore storage quota / privacy mode errors
   }

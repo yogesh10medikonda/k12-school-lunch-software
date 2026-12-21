@@ -2,6 +2,7 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import {
   ShieldCheck,
   Users,
@@ -17,15 +18,12 @@ import {
   Lock,
   X,
   Mail,
-  RefreshCw,
-  Building2,
   Send,
-  Clock,
-  Trash2,
   Globe,
+  ArrowUpRight,
 } from 'lucide-react';
 
-import { apiClient, AppApiError, getActiveSchoolId, setActiveSchoolId } from '@/lib/api/client';
+import { apiClient, AppApiError } from '@/lib/api/client';
 import {
   useRole,
   USER_ROLES,
@@ -33,15 +31,6 @@ import {
   type UserRole,
   type BackendUser,
 } from '@/lib/auth/roles';
-import {
-  listOnboardingRequests,
-  updateOnboardingStatus,
-  approveOnboardingRequest,
-  resendOnboardingInvite,
-  type OnboardingRequestRecord,
-  type OnboardingStatus,
-  type EditableOnboardingStatus,
-} from '@/features/onboarding/api';
 import { logProductEvent } from '@/lib/analytics';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -59,20 +48,6 @@ const ROLE_ACCENTS: Record<UserRole, string> = {
     'text-amber-700 bg-gradient-to-br from-amber-50 to-orange-100/70 ring-1 ring-amber-200/70',
 };
 
-const EDITABLE_ONBOARDING_STATUSES: EditableOnboardingStatus[] = [
-  'New',
-  'Contacted',
-  'Done',
-  'Rejected',
-];
-
-const ONBOARDING_STATUS_BADGES: Record<OnboardingStatus, string> = {
-  New: 'bg-sky-50 text-sky-800 ring-1 ring-sky-200',
-  Contacted: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200',
-  Approved: 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200',
-  Done: 'bg-teal-50 text-teal-800 ring-1 ring-teal-200',
-  Rejected: 'bg-rose-50 text-rose-800 ring-1 ring-rose-200',
-};
 
 type ManagedUser = {
   id: string;
@@ -92,19 +67,6 @@ type UserDraft = {
   newPassword: string;
 };
 
-type SchoolRecord = {
-  _id: string;
-  name: string;
-  slug?: string;
-  country?: string;
-  schoolType?: string;
-  gradeRange?: string;
-  approxStudents?: number;
-  status: 'Active' | 'Suspended';
-  userCount?: number;
-  activeUserCount?: number;
-  createdAt?: string;
-};
 
 type SeedResult = {
   resource: string;
@@ -181,35 +143,6 @@ export default function SettingsPage() {
   const [verifyCooldown, setVerifyCooldown] = React.useState(0);
   const [emailJustVerified, setEmailJustVerified] = React.useState(false);
 
-  // School onboarding requests state
-  const [onboardingRequests, setOnboardingRequests] = React.useState<
-    OnboardingRequestRecord[]
-  >([]);
-  const [loadingOnboarding, setLoadingOnboarding] = React.useState(false);
-  const [onboardingError, setOnboardingError] = React.useState('');
-  const [onboardingNotice, setOnboardingNotice] = React.useState<{
-    kind: 'success' | 'warning';
-    text: string;
-  } | null>(null);
-  const [confirmApproveId, setConfirmApproveId] = React.useState<string | null>(
-    null
-  );
-  const [confirmDeleteOnboardingId, setConfirmDeleteOnboardingId] =
-    React.useState<string | null>(null);
-  const [actingOnboardingId, setActingOnboardingId] = React.useState<
-    string | null
-  >(null);
-  const [onboardingRowError, setOnboardingRowError] = React.useState<
-    Record<string, string>
-  >({});
-
-  // Super Admin schools management & monitoring switcher state
-  const [schools, setSchools] = React.useState<SchoolRecord[]>([]);
-  const [loadingSchools, setLoadingSchools] = React.useState(false);
-  const [schoolsError, setSchoolsError] = React.useState('');
-  const [activeSchoolId, setActiveSchoolIdState] = React.useState('');
-  const [actingSchoolId, setActingSchoolId] = React.useState<string | null>(null);
-
   // Sample data seed modal state (used by runSampleDataSeed below)
   const [confirmSeedOpen, setConfirmSeedOpen] = React.useState(false);
   const cancelSeedBtnRef = React.useRef<HTMLButtonElement | null>(null);
@@ -252,78 +185,6 @@ export default function SettingsPage() {
   React.useEffect(() => {
     void loadUsers();
   }, [loadUsers]);
-
-  const loadOnboardingRequests = React.useCallback(async () => {
-    if (!isSuperAdmin) return;
-    setLoadingOnboarding(true);
-    setOnboardingError('');
-    try {
-      const res = await listOnboardingRequests();
-      setOnboardingRequests(Array.isArray(res.data) ? res.data : []);
-    } catch (err) {
-      setOnboardingError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to load school onboarding requests.'
-      );
-    } finally {
-      setLoadingOnboarding(false);
-    }
-  }, [isSuperAdmin]);
-
-  React.useEffect(() => {
-    void loadOnboardingRequests();
-  }, [loadOnboardingRequests]);
-
-  const loadSchools = React.useCallback(async () => {
-    if (!isSuperAdmin) return;
-    setLoadingSchools(true);
-    setSchoolsError('');
-    try {
-      const res = await apiClient<SchoolRecord[]>('/schools');
-      setSchools(Array.isArray(res.data) ? res.data : []);
-    } catch (err) {
-      setSchoolsError(
-        err instanceof Error ? err.message : 'Unable to load schools.'
-      );
-    } finally {
-      setLoadingSchools(false);
-    }
-  }, [isSuperAdmin]);
-
-  React.useEffect(() => {
-    setActiveSchoolIdState(getActiveSchoolId());
-    void loadSchools();
-  }, [loadSchools]);
-
-  const handleSelectMonitoredSchool = (schoolId: string | null) => {
-    setActiveSchoolId(schoolId);
-    setActiveSchoolIdState(schoolId || '');
-    void loadUsers();
-  };
-
-  const handleToggleSchoolStatus = async (school: SchoolRecord) => {
-    const nextStatus = school.status === 'Active' ? 'Suspended' : 'Active';
-    setActingSchoolId(school._id);
-    setSchoolsError('');
-    try {
-      const res = await apiClient<SchoolRecord>(`/schools/${school._id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status: nextStatus }),
-      });
-      if (res.data) {
-        setSchools((prev) =>
-          prev.map((s) => (s._id === school._id ? { ...s, ...res.data } : s))
-        );
-      }
-    } catch (err) {
-      setSchoolsError(
-        err instanceof Error ? err.message : 'Could not update school status.'
-      );
-    } finally {
-      setActingSchoolId(null);
-    }
-  };
 
   React.useEffect(() => {
     if (verifyCooldown <= 0) return;
@@ -388,108 +249,6 @@ export default function SettingsPage() {
       );
     } finally {
       setVerifyingEmail(false);
-    }
-  };
-
-  const handleOnboardingStatusChange = async (
-    requestId: string,
-    status: EditableOnboardingStatus
-  ) => {
-    setActingOnboardingId(requestId);
-    setOnboardingRowError((prev) => ({ ...prev, [requestId]: '' }));
-    setOnboardingNotice(null);
-    try {
-      const res = await updateOnboardingStatus(requestId, status);
-      if (res.data) {
-        setOnboardingRequests((prev) =>
-          prev.map((r) => (r._id === requestId ? res.data : r))
-        );
-      }
-    } catch (err) {
-      setOnboardingRowError((prev) => ({
-        ...prev,
-        [requestId]:
-          err instanceof Error ? err.message : 'Could not update status.',
-      }));
-    } finally {
-      setActingOnboardingId(null);
-    }
-  };
-
-  const handleApproveOnboarding = async (requestId: string) => {
-    setActingOnboardingId(requestId);
-    setOnboardingRowError((prev) => ({ ...prev, [requestId]: '' }));
-    setOnboardingNotice(null);
-    try {
-      const res = await approveOnboardingRequest(requestId);
-      setConfirmApproveId(null);
-      if (res.data?.request) {
-        setOnboardingRequests((prev) =>
-          prev.map((r) => (r._id === requestId ? res.data.request : r))
-        );
-      }
-      setOnboardingNotice({
-        kind: res.data?.emailSent ? 'success' : 'warning',
-        text:
-          res.data?.emailNote ||
-          res.message ||
-          'Account provisioned and onboarding request approved.',
-      });
-      void loadUsers();
-    } catch (err) {
-      setOnboardingRowError((prev) => ({
-        ...prev,
-        [requestId]:
-          err instanceof Error ? err.message : 'Could not approve request.',
-      }));
-    } finally {
-      setActingOnboardingId(null);
-    }
-  };
-
-  const handleResendOnboardingInvite = async (requestId: string) => {
-    setActingOnboardingId(requestId);
-    setOnboardingRowError((prev) => ({ ...prev, [requestId]: '' }));
-    setOnboardingNotice(null);
-    try {
-      const res = await resendOnboardingInvite(requestId);
-      setOnboardingNotice({
-        kind: res.data?.emailSent ? 'success' : 'warning',
-        text: res.data?.emailNote || res.message || 'Setup invite sent.',
-      });
-    } catch (err) {
-      setOnboardingRowError((prev) => ({
-        ...prev,
-        [requestId]:
-          err instanceof Error ? err.message : 'Could not resend setup invite.',
-      }));
-    } finally {
-      setActingOnboardingId(null);
-    }
-  };
-
-  const handleDeleteOnboardingRequest = async (requestId: string) => {
-    setActingOnboardingId(requestId);
-    setOnboardingRowError((prev) => ({ ...prev, [requestId]: '' }));
-    setOnboardingNotice(null);
-    try {
-      await apiClient<unknown>(`/onboarding/requests/${requestId}`, {
-        method: 'DELETE',
-      });
-      setConfirmDeleteOnboardingId(null);
-      setOnboardingRequests((prev) => prev.filter((r) => r._id !== requestId));
-      setOnboardingNotice({
-        kind: 'success',
-        text: 'Onboarding request deleted.',
-      });
-    } catch (err) {
-      setOnboardingRowError((prev) => ({
-        ...prev,
-        [requestId]:
-          err instanceof Error ? err.message : 'Could not delete request.',
-      }));
-    } finally {
-      setActingOnboardingId(null);
     }
   };
 
@@ -1676,442 +1435,34 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
-      {/* SCHOOLS MANAGEMENT & MONITORING (SUPER ADMIN) */}
+      {/* PLATFORM OWNER CONSOLE LINK (SUPER ADMIN ONLY) */}
       {isSuperAdmin && (
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-            <div className="min-w-0 space-y-1">
-              <div className="flex items-center gap-2">
-                <Globe
-                  className="h-5 w-5 shrink-0 text-violet-700"
-                  aria-hidden="true"
-                />
-                <h2 className="break-words text-base font-bold text-slate-900 sm:text-lg">
-                  Schools &amp; Workspace Monitoring
+        <Card className="rounded-3xl border-violet-200/90 bg-gradient-to-br from-violet-50/90 via-white to-slate-50 shadow-sm">
+          <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+            <div className="flex min-w-0 flex-1 items-start gap-3.5">
+              <div className="shrink-0 rounded-2xl bg-violet-100 p-2.5 text-violet-800 ring-1 ring-violet-200">
+                <Globe className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                  Platform Owner Console
                 </h2>
+                <p className="max-w-2xl break-words text-xs leading-relaxed text-slate-600 sm:text-sm">
+                  Client schools, onboarding request approvals, and multi-school monitoring now live in your dedicated Super Admin Console.
+                </p>
               </div>
-              <p className="break-words text-xs text-slate-600 sm:text-sm">
-                Switch active school context (sends <span className="font-mono">X-School-Id</span>) or activate/suspend school workspaces.
-              </p>
             </div>
 
-            <div className="flex items-center gap-2">
-              {activeSchoolId && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => handleSelectMonitoredSchool(null)}
-                  className="h-8 border-violet-300 bg-violet-50 px-3 text-xs font-semibold text-violet-800 hover:bg-violet-100"
-                >
-                  Clear Filter (All Schools)
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="outline"
-                disabled={loadingSchools}
-                onClick={() => void loadSchools()}
-                className="h-8 gap-1.5 px-3 text-xs font-semibold"
-              >
-                <RefreshCw
-                  className={`h-3.5 w-3.5 ${loadingSchools ? 'animate-spin' : ''}`}
-                  aria-hidden="true"
-                />
-                Refresh
-              </Button>
-            </div>
-          </div>
-
-          {schoolsError && (
-            <div
-              role="alert"
-              className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-700"
+            <Link
+              href="/super-admin"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-violet-700 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-800"
             >
-              {schoolsError}
-            </div>
-          )}
-
-          {loadingSchools ? (
-            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
-              <Loader2 className="h-4 w-4 animate-spin text-violet-700" aria-hidden="true" />
-              <span>Loading schools...</span>
-            </div>
-          ) : schools.length === 0 ? (
-            <Card className="rounded-3xl border-dashed border-slate-300 bg-white/80">
-              <CardContent className="p-6 text-center text-xs text-slate-500 sm:text-sm">
-                No school workspaces registered yet. Approve an onboarding request below to create one.
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              {schools.map((school) => {
-                const isSelected = activeSchoolId === school._id;
-                const isBusy = actingSchoolId === school._id;
-                return (
-                  <Card
-                    key={school._id}
-                    className={`rounded-3xl bg-white/95 shadow-sm transition-all ${
-                      isSelected
-                        ? 'border-violet-400 ring-2 ring-violet-200'
-                        : 'border-slate-200/90 hover:border-violet-300'
-                    }`}
-                  >
-                    <CardContent className="space-y-3 p-5">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="break-words text-base font-bold text-slate-900">
-                              {school.name}
-                            </h3>
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                                school.status === 'Active'
-                                  ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
-                                  : 'bg-rose-50 text-rose-800 ring-1 ring-rose-200'
-                              }`}
-                            >
-                              {school.status}
-                            </span>
-                            {isSelected && (
-                              <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-[10px] font-semibold text-violet-800 ring-1 ring-violet-300">
-                                Monitoring
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-slate-500">
-                            {school.country || 'India'} &middot; {school.schoolType || 'Public'} &middot; Grades {school.gradeRange || 'K-12'} &middot;{' '}
-                            {Number(school.userCount ?? 0).toLocaleString('en-IN')} staff
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          disabled={isBusy}
-                          onClick={() => void handleToggleSchoolStatus(school)}
-                          className="h-8 px-3 text-xs font-semibold"
-                        >
-                          {school.status === 'Active' ? 'Suspend' : 'Activate'}
-                        </Button>
-                        <Button
-                          type="button"
-                          onClick={() => handleSelectMonitoredSchool(isSelected ? null : school._id)}
-                          className={`h-8 px-3 text-xs font-semibold text-white ${
-                            isSelected
-                              ? 'bg-violet-700 hover:bg-violet-800'
-                              : 'bg-emerald-700 hover:bg-emerald-800'
-                          }`}
-                        >
-                          {isSelected ? 'Stop Monitoring' : 'Monitor School'}
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
-        </section>
+              <span>Open Super Admin Console</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </CardContent>
+        </Card>
       )}
-
-      {/* SCHOOL ONBOARDING REQUESTS */}
-      {isSuperAdmin && (
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-            <div className="min-w-0 space-y-1">
-              <div className="flex items-center gap-2">
-                <Building2
-                  className="h-5 w-5 shrink-0 text-emerald-700"
-                  aria-hidden="true"
-                />
-                <h2 className="break-words text-base font-bold text-slate-900 sm:text-lg">
-                  School Onboarding Requests
-                </h2>
-              </div>
-              <p className="break-words text-xs text-slate-600 sm:text-sm">
-                Review incoming school setup requests, approve them to create an
-                Administrator login, or resend setup codes.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold tabular-nums text-emerald-900">
-                {onboardingRequests.length.toLocaleString('en-IN')} requests
-              </span>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={loadingOnboarding}
-                onClick={() => void loadOnboardingRequests()}
-                className="h-8 gap-1.5 px-3 text-xs font-semibold"
-              >
-                <RefreshCw
-                  className={`h-3.5 w-3.5 ${loadingOnboarding ? 'animate-spin' : ''}`}
-                  aria-hidden="true"
-                />
-                Refresh
-              </Button>
-            </div>
-          </div>
-
-          {onboardingNotice && (
-            <div
-              role="status"
-              className={`flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-medium ${
-                onboardingNotice.kind === 'success'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                  : 'border-amber-200 bg-amber-50 text-amber-900'
-              }`}
-            >
-              <div className="flex items-start gap-2">
-                {onboardingNotice.kind === 'success' ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-                ) : (
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-                )}
-                <span className="break-words">{onboardingNotice.text}</span>
-              </div>
-              <button
-                type="button"
-                aria-label="Dismiss onboarding notice"
-                onClick={() => setOnboardingNotice(null)}
-                className="rounded p-0.5 hover:bg-black/5"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          )}
-
-          {loadingOnboarding ? (
-            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
-              <Loader2 className="h-4 w-4 animate-spin text-emerald-700" aria-hidden="true" />
-              <span>Loading onboarding requests...</span>
-            </div>
-          ) : onboardingError ? (
-            <div
-              role="alert"
-              className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-700"
-            >
-              {onboardingError}
-            </div>
-          ) : onboardingRequests.length === 0 ? (
-            <Card className="rounded-3xl border-dashed border-slate-300 bg-white/80">
-              <CardContent className="p-6 text-center text-xs text-slate-500 sm:text-sm">
-                No school onboarding requests yet. New submissions from{' '}
-                <span className="font-mono text-slate-700">/onboarding</span>{' '}
-                will appear here.
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              {onboardingRequests.map((req) => {
-                const isBusy = actingOnboardingId === req._id;
-                const badgeClass =
-                  ONBOARDING_STATUS_BADGES[req.status] ??
-                  'bg-slate-100 text-slate-700 ring-1 ring-slate-200';
-                const rowErr = onboardingRowError[req._id];
-
-                return (
-                  <Card
-                    key={req._id}
-                    className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm transition-all duration-200 hover:border-emerald-300 hover:shadow-md"
-                  >
-                    <CardContent className="space-y-3.5 p-5 sm:p-6">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="break-words text-base font-bold text-slate-900">
-                              {req.schoolName}
-                            </h3>
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${badgeClass}`}
-                            >
-                              {req.status}
-                            </span>
-                          </div>
-                          <p className="break-words text-xs font-medium text-slate-700">
-                            {req.contactName} &middot;{' '}
-                            <span className="break-all text-slate-500">
-                              {req.email}
-                            </span>
-                            {req.phone ? ` · ${req.phone}` : ''}
-                          </p>
-                        </div>
-
-                        {req.createdAt && (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
-                            <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                            {new Date(req.createdAt).toLocaleDateString('en-IN')}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap gap-1.5 text-[11px] text-slate-600">
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium">
-                          {req.country}
-                        </span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium">
-                          {req.schoolType}
-                        </span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium">
-                          Grades {req.gradeRange}
-                        </span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium tabular-nums">
-                          {Number(req.approxStudents).toLocaleString('en-IN')} students
-                        </span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium">
-                          {req.mealsPerDay}
-                        </span>
-                      </div>
-
-                      {Array.isArray(req.goals) && req.goals.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {req.goals.map((goal) => (
-                            <span
-                              key={goal}
-                              className="rounded-full border border-emerald-200/70 bg-emerald-50/70 px-2 py-0.5 text-[10px] font-medium text-emerald-800"
-                            >
-                              {goal}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      {rowErr && (
-                        <p
-                          role="alert"
-                          className="break-words rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
-                        >
-                          {rowErr}
-                        </p>
-                      )}
-
-                      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-3.5">
-                        {req.status === 'Approved' ? (
-                          <>
-                            <span className="text-[11px] text-slate-500">
-                              {req.approvedAt
-                                ? `Approved ${new Date(req.approvedAt).toLocaleString('en-IN')}`
-                                : 'Administrator account provisioned'}
-                            </span>
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <Button
-                                type="button"
-                                variant="outline"
-                                disabled={isBusy}
-                                onClick={() => handleResendOnboardingInvite(req._id)}
-                                className="h-8 gap-1.5 border-emerald-300 bg-white px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
-                              >
-                                {isBusy ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                                ) : (
-                                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                                )}
-                                Resend Setup Invite
-                              </Button>
-                              {confirmDeleteOnboardingId === req._id ? (
-                                <>
-                                  <Button
-                                    type="button"
-                                    disabled={isBusy}
-                                    onClick={() => void handleDeleteOnboardingRequest(req._id)}
-                                    className="h-8 bg-rose-600 px-2.5 text-xs font-semibold text-white hover:bg-rose-700"
-                                  >
-                                    Delete?
-                                  </Button>
-                                  <Button
-                                    type="button"
-                                    variant="outline"
-                                    disabled={isBusy}
-                                    onClick={() => setConfirmDeleteOnboardingId(null)}
-                                    className="h-8 px-2 text-xs"
-                                  >
-                                    Cancel
-                                  </Button>
-                                </>
-                              ) : (
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  disabled={isBusy}
-                                  aria-label={`Delete onboarding request for ${req.schoolName}`}
-                                  onClick={() => setConfirmDeleteOnboardingId(req._id)}
-                                  className="h-8 border-rose-200 px-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                </Button>
-                              )}
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <select
-                              aria-label={`Update status for ${req.schoolName}`}
-                              value={req.status}
-                              disabled={isBusy}
-                              onChange={(e) =>
-                                void handleOnboardingStatusChange(
-                                  req._id,
-                                  e.target.value as EditableOnboardingStatus
-                                )
-                              }
-                              className="h-8 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:opacity-60"
-                            >
-                              {EDITABLE_ONBOARDING_STATUSES.map((st) => (
-                                <option key={st} value={st}>
-                                  {st}
-                                </option>
-                              ))}
-                            </select>
-
-                            {req.status !== 'Rejected' &&
-                              (confirmApproveId === req._id ? (
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-[11px] font-medium text-slate-600">
-                                    Create Admin?
-                                  </span>
-                                  <Button
-                                    type="button"
-                                    disabled={isBusy}
-                                    onClick={() => handleApproveOnboarding(req._id)}
-                                    className="h-8 bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800"
-                                  >
-                                    {isBusy ? 'Approving...' : 'Confirm'}
-                                  </Button>
-                                  <Button
-                                    type="button"
-                                    variant="outline"
-                                    disabled={isBusy}
-                                    onClick={() => setConfirmApproveId(null)}
-                                    className="h-8 px-2.5 text-xs"
-                                  >
-                                    Cancel
-                                  </Button>
-                                </div>
-                              ) : (
-                                <Button
-                                  type="button"
-                                  disabled={isBusy}
-                                  onClick={() => setConfirmApproveId(req._id)}
-                                  className="h-8 bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800"
-                                >
-                                  Approve &amp; Send Invite
-                                </Button>
-                              ))}
-                          </>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      )}
-
       {/* STAFF ACCOUNT MANAGEMENT */}
       {canManageUsers && (
       <>

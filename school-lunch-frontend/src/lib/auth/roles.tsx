@@ -9,7 +9,7 @@ import React, {
   useState,
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { apiClient, AppApiError } from '@/lib/api/client';
+import { apiClient, AppApiError, setActiveSchoolId } from '@/lib/api/client';
 
 export type UserRole =
   | 'Super Admin'
@@ -291,6 +291,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(() => {
     sessionSeqRef.current += 1;
     clearStoredAuth();
+    setActiveSchoolId(null);
     setUser(null);
     setIsAuthenticated(false);
     setAuthError(null);
@@ -328,6 +329,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
 
       if (isUnauthorized) {
         clearStoredAuth();
+        setActiveSchoolId(null);
         queryClient.clear();
         setAuthError('Your session has expired. Please sign in again.');
       } else {
@@ -359,6 +361,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
     const handleAuthExpired = () => {
       sessionSeqRef.current += 1;
       clearStoredAuth();
+      setActiveSchoolId(null);
       setUser(null);
       setIsAuthenticated(false);
       setAuthError('Your session has expired. Please sign in again.');
@@ -390,6 +393,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
       }
 
       saveToken(token);
+      setActiveSchoolId(null);
       queryClient.clear();
       setUser(profile);
       setIsAuthenticated(true);

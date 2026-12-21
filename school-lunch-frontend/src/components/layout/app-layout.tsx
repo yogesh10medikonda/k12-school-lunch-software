@@ -4,12 +4,19 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ShieldAlert, ArrowLeft, Leaf, Sprout, Loader2 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { ShieldAlert, ArrowLeft, Leaf, Sprout, Loader2, Eye } from 'lucide-react';
 import { Sidebar } from './sidebar';
 import { TopBar } from './top-bar';
 import { DemoDataBanner } from '@/mocks/demo-badge';
 import { MAIN_NAV_ITEMS, type NavItem } from '@/lib/constants/navigation';
 import { isPublicPath, normalizePath } from '@/lib/constants/routes';
+import {
+  apiClient,
+  getActiveSchoolId,
+  getActiveSchoolName,
+  setActiveSchoolId,
+} from '@/lib/api/client';
 import { useRole } from '@/lib/auth/roles';
 import { cn } from '@/lib/utils/cn';
 
@@ -32,19 +39,57 @@ function findLongestMatchedNav(currentPath: string): NavItem | undefined {
 export function AppLayout({ children }: AppLayoutProps) {
   const currentPath = normalizePath(usePathname());
   const router = useRouter();
-  const { activeRole, isAuthenticated, isReady, hasPermission } = useRole();
+  const queryClient = useQueryClient();
+  const { activeRole, isAuthenticated, isSuperAdmin, isReady, hasPermission } = useRole();
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+  const [monitoredSchoolId, setMonitoredSchoolId] = React.useState('');
+  const [monitoredSchoolName, setMonitoredSchoolName] = React.useState('');
 
   const isPublicRoute = isPublicPath(currentPath);
 
   React.useEffect(() => {
+    const syncSchool = () => {
+      setMonitoredSchoolId(getActiveSchoolId());
+      setMonitoredSchoolName(getActiveSchoolName());
+    };
+    syncSchool();
+    window.addEventListener('nk:school-changed', syncSchool);
+    return () => window.removeEventListener('nk:school-changed', syncSchool);
+  }, []);
+
+  React.useEffect(() => {
+    if (!isSuperAdmin || !monitoredSchoolId || monitoredSchoolName) return;
+    let active = true;
+    apiClient<{ name?: string } | null>('/schools/me')
+      .then((res) => {
+        if (active && res.data?.name) {
+          setActiveSchoolId(monitoredSchoolId, res.data.name);
+        }
+      })
+      .catch(() => {
+        // Ignore lookup failures
+      });
+    return () => {
+      active = false;
+    };
+  }, [isSuperAdmin, monitoredSchoolId, monitoredSchoolName]);
+
+  React.useEffect(() => {
     if (!isReady) return;
     if (!isPublicRoute && !isAuthenticated) {
-      router.replace('/login');
+      router.replace(
+        currentPath.startsWith('/super-admin') ? '/super-admin/login' : '/login'
+      );
     }
-  }, [isReady, isPublicRoute, isAuthenticated, router]);
+  }, [isReady, isPublicRoute, isAuthenticated, currentPath, router]);
+
+  const handleExitMonitoring = () => {
+    setActiveSchoolId(null);
+    queryClient.clear();
+    router.push('/super-admin');
+  };
 
   if (isPublicRoute) {
     return <>{children}</>;
@@ -111,6 +156,31 @@ export function AppLayout({ children }: AppLayoutProps) {
             isSidebarCollapsed ? 'lg:pl-16' : 'lg:pl-64'
           )}
         >
+          {isSuperAdmin && monitoredSchoolId && (
+            <div
+              role="status"
+              className="flex flex-wrap items-center justify-between gap-2 border-b border-violet-500/30 bg-gradient-to-r from-violet-950 via-slate-900 to-violet-950 px-4 py-2 text-xs text-violet-100 sm:px-6"
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <Eye className="h-3.5 w-3.5 shrink-0 text-violet-300" aria-hidden="true" />
+                <span className="truncate">
+                  Monitoring Mode:{' '}
+                  <strong className="font-semibold text-white">
+                    {monitoredSchoolName || 'Selected School'}
+                  </strong>
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleExitMonitoring}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-violet-400/40 bg-violet-500/20 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-violet-500/35"
+              >
+                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                Exit to Super Admin Console
+              </button>
+            </div>
+          )}
+
           <TopBar
             onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
             isSidebarCollapsed={isSidebarCollapsed}
