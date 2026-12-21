@@ -13,6 +13,7 @@ import {
   updateRequestStatus,
   approveRequest,
   resendInvite,
+  deleteRequest,
 } from './onboarding.controller.js';
 
 const router = Router();
@@ -26,30 +27,38 @@ const submitLimiter = rateLimit({
   message: { success: false, message: 'Too many requests. Please try again later.' },
 });
 
+// Public school registration request
 router.post('/requests', submitLimiter, validate(createOnboardingSchema), createRequest);
 
-// Administrator onboarding review & provisioning
-router.get('/requests', authenticate, permit('Administrator'), listRequests);
+// Super Admin-only onboarding review & provisioning
+router.get('/requests', authenticate, permit('Super Admin'), listRequests);
 router.patch(
   '/requests/:id/status',
   authenticate,
-  permit('Administrator'),
+  permit('Super Admin'),
   validate(updateOnboardingStatusSchema),
   updateRequestStatus
 );
 router.post(
   '/requests/:id/approve',
   authenticate,
-  permit('Administrator'),
+  permit('Super Admin'),
   validate(onboardingIdParamSchema),
   approveRequest
 );
 router.post(
   '/requests/:id/resend-invite',
   authenticate,
-  permit('Administrator'),
+  permit('Super Admin'),
   validate(onboardingIdParamSchema),
   resendInvite
+);
+router.delete(
+  '/requests/:id',
+  authenticate,
+  permit('Super Admin'),
+  validate(onboardingIdParamSchema),
+  deleteRequest
 );
 
 export default router;

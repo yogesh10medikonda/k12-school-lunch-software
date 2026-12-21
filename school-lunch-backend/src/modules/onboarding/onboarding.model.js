@@ -22,9 +22,13 @@ const onboardingRequestSchema = new mongoose.Schema(
       enum: ['New', 'Contacted', 'Approved', 'Rejected', 'Done'],
       default: 'New',
     },
+    rejectionReason: { type: String, trim: true, maxlength: 300, default: null },
+    adminAlertSentAt: { type: Date, default: null },
+    adminAlertError: { type: String, trim: true, maxlength: 300, default: null },
     approvedAt: { type: Date, default: null },
     approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     provisionedUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    schoolId: { type: mongoose.Schema.Types.ObjectId, ref: 'School', default: null },
   },
   { timestamps: true }
 );

@@ -26,5 +26,6 @@ export const updateOnboardingStatusSchema = {
   params: onboardingIdParamSchema.params,
   body: z.object({
     status: z.enum(['New', 'Contacted', 'Rejected', 'Done']),
+    rejectionReason: z.string().trim().max(300).optional(),
   }),
 };

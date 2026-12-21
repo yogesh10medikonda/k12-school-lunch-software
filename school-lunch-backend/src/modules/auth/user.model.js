@@ -28,6 +28,12 @@ const userSchema = new mongoose.Schema(
       required: true,
       enum: USER_ROLES,
     },
+    schoolId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'School',
+      default: null,
+      index: true,
+    },
     isActive: {
       type: Boolean,
       default: true,

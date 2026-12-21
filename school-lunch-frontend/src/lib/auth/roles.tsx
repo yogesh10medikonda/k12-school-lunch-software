@@ -12,11 +12,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import { apiClient, AppApiError } from '@/lib/api/client';
 
 export type UserRole =
+  | 'Super Admin'
   | 'Administrator'
   | 'Nutritionist'
   | 'Kitchen Staff'
   | 'Inventory Manager';
 
+// School-assignable roles (kept without Super Admin so staff dropdowns stay safe).
 export const USER_ROLES: UserRole[] = [
   'Administrator',
   'Nutritionist',
@@ -24,11 +26,14 @@ export const USER_ROLES: UserRole[] = [
   'Kitchen Staff',
 ];
 
+export const ALL_USER_ROLES: UserRole[] = ['Super Admin', ...USER_ROLES];
+
 export interface UserProfile {
   id: string;
   name: string;
   email: string;
   role: UserRole;
+  schoolId?: string | null;
   schoolName?: string;
   isActive?: boolean;
   emailVerified?: boolean;
@@ -39,6 +44,7 @@ export interface UserProfile {
 }
 
 export type Permission =
+  | 'manage_platform'
   | 'view_dashboard'
   | 'manage_students'
   | 'view_students'
@@ -67,10 +73,15 @@ export const ROLE_METADATA: Record<
   UserRole,
   { badgeText: string; description: string }
 > = {
-  Administrator: {
-    badgeText: 'Full System & Student Roster Access',
+  'Super Admin': {
+    badgeText: 'Platform Owner · All Schools',
     description:
-      'Full access to all modules, student records, CMS admin, analytics, and staff account management.',
+      'Full control over school approvals, onboarding requests, CMS, analytics, and monitoring across all schools.',
+  },
+  Administrator: {
+    badgeText: 'Full School & Staff Access',
+    description:
+      'Full access to this school’s modules, student records, reports, and staff accounts.',
   },
   Nutritionist: {
     badgeText: 'Menus, Nutrition & Reports',
@@ -89,33 +100,35 @@ export const ROLE_METADATA: Record<
   },
 };
 
-export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
-  Administrator: [
-    'view_dashboard',
-    'manage_students',
-    'view_students',
-    'manage_menus',
-    'publish_menus',
-    'view_menus',
-    'manage_nutrition',
-    'configure_guidelines',
-    'view_nutrition',
-    'manage_inventory',
-    'record_stock_movement',
-    'view_inventory',
-    'manage_vendors',
-    'view_vendors',
-    'create_purchase_order',
-    'approve_purchase_order',
-    'receive_purchase_order',
-    'view_purchase_orders',
-    'record_food_waste',
-    'view_food_waste',
-    'view_reports',
-    'export_reports',
-    'manage_settings',
-  ],
+const ADMIN_PERMISSIONS: Permission[] = [
+  'view_dashboard',
+  'manage_students',
+  'view_students',
+  'manage_menus',
+  'publish_menus',
+  'view_menus',
+  'manage_nutrition',
+  'configure_guidelines',
+  'view_nutrition',
+  'manage_inventory',
+  'record_stock_movement',
+  'view_inventory',
+  'manage_vendors',
+  'view_vendors',
+  'create_purchase_order',
+  'approve_purchase_order',
+  'receive_purchase_order',
+  'view_purchase_orders',
+  'record_food_waste',
+  'view_food_waste',
+  'view_reports',
+  'export_reports',
+  'manage_settings',
+];
 
+export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
+  'Super Admin': ['manage_platform', ...ADMIN_PERMISSIONS],
+  Administrator: ADMIN_PERMISSIONS,
   Nutritionist: [
     'view_dashboard',
     'manage_menus',
@@ -127,7 +140,6 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     'view_reports',
     'export_reports',
   ],
-
   'Inventory Manager': [
     'view_dashboard',
     'manage_inventory',
@@ -141,7 +153,6 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     'view_purchase_orders',
     'view_reports',
   ],
-
   'Kitchen Staff': [
     'view_dashboard',
     'view_menus',
@@ -157,6 +168,8 @@ export interface BackendUser {
   name: string;
   email: string;
   role: string;
+  schoolId?: string | null;
+  schoolName?: string;
   isActive?: boolean;
   emailVerified?: boolean;
   lastLoginAt?: string | null;
@@ -179,7 +192,7 @@ const LEGACY_KEYS = [
 ];
 
 function isValidRole(value: unknown): value is UserRole {
-  return typeof value === 'string' && USER_ROLES.includes(value as UserRole);
+  return typeof value === 'string' && ALL_USER_ROLES.includes(value as UserRole);
 }
 
 function toUserProfile(raw: BackendUser): UserProfile {
@@ -192,7 +205,10 @@ function toUserProfile(raw: BackendUser): UserProfile {
     name: raw.name || raw.email || 'Staff User',
     email: raw.email || '',
     role: raw.role,
-    schoolName: 'NutriKitchen School',
+    schoolId: raw.schoolId ?? null,
+    schoolName:
+      raw.schoolName ||
+      (raw.role === 'Super Admin' ? 'NutriKitchen OS (All Schools)' : 'NutriKitchen School'),
     isActive: raw.isActive,
     emailVerified:
       typeof raw.emailVerified === 'boolean' ? raw.emailVerified : undefined,
@@ -250,6 +266,7 @@ interface RoleContextType {
   currentUser: UserProfile | null;
   activeRole: UserRole;
   isAuthenticated: boolean;
+  isSuperAdmin: boolean;
   isAdminSession: boolean;
   isReady: boolean;
   authError: string | null;
@@ -396,9 +413,11 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  // Fail closed: least-privileged display role and zero permissions when signed out.
   const activeRole: UserRole = user?.role ?? 'Kitchen Staff';
-  const isAdminSession = isAuthenticated && user?.role === 'Administrator';
+  const isSuperAdmin = isAuthenticated && user?.role === 'Super Admin';
+  const isAdminSession =
+    isAuthenticated &&
+    (user?.role === 'Administrator' || user?.role === 'Super Admin');
 
   const hasPermission = useCallback(
     (permission: Permission): boolean => {
@@ -425,6 +444,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
         currentUser: user,
         activeRole,
         isAuthenticated,
+        isSuperAdmin,
         isAdminSession,
         isReady,
         authError,

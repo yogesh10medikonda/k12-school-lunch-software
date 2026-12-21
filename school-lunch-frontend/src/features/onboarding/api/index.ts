@@ -14,6 +14,12 @@ export interface OnboardingPayload {
   consent: boolean;
 }
 
+export interface OnboardingSubmitResult {
+  received: boolean;
+  email?: string;
+  adminNotified?: boolean;
+}
+
 export type OnboardingStatus =
   | 'New'
   | 'Contacted'
@@ -41,19 +47,30 @@ export interface OnboardingRequestRecord {
   phone?: string;
   consent: boolean;
   status: OnboardingStatus;
+  rejectionReason?: string | null;
+  adminAlertSentAt?: string | null;
+  adminAlertError?: string | null;
   approvedAt?: string | null;
   provisionedUserId?: string | null;
+  schoolId?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
 }
 
 export interface ApproveOnboardingResult {
   request: OnboardingRequestRecord;
+  school?: {
+    _id: string;
+    name: string;
+    slug: string;
+    status: string;
+  };
   user: {
     id: string;
     name: string;
     email: string;
     role: string;
+    schoolId?: string | null;
     isActive: boolean;
     emailVerified: boolean;
   };
@@ -67,7 +84,7 @@ export interface ResendInviteResult {
 }
 
 export async function submitOnboarding(payload: OnboardingPayload) {
-  return apiClient<unknown>('/onboarding/requests', {
+  return apiClient<OnboardingSubmitResult>('/onboarding/requests', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
@@ -79,13 +96,14 @@ export async function listOnboardingRequests() {
 
 export async function updateOnboardingStatus(
   id: string,
-  status: EditableOnboardingStatus
+  status: EditableOnboardingStatus,
+  rejectionReason?: string
 ) {
   return apiClient<OnboardingRequestRecord>(
     `/onboarding/requests/${id}/status`,
     {
       method: 'PATCH',
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({ status, ...(rejectionReason ? { rejectionReason } : {}) }),
     }
   );
 }
@@ -106,6 +124,12 @@ export async function resendOnboardingInvite(id: string) {
       method: 'POST',
     }
   );
+}
+
+export async function deleteOnboardingRequest(id: string) {
+  return apiClient<{ id: string }>(`/onboarding/requests/${id}`, {
+    method: 'DELETE',
+  });
 }
 
 export { AppApiError };

@@ -1,26 +1,28 @@
-// src/middleware/auth.js
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { ApiError } from '../utils/ApiError.js';
 
-export const USER_ROLES = [
+export const SCHOOL_ROLES = [
   'Administrator',
   'Nutritionist',
   'Kitchen Staff',
   'Inventory Manager',
 ];
 
+export const USER_ROLES = ['Super Admin', ...SCHOOL_ROLES];
+
 function normalizeRole(role) {
   if (USER_ROLES.includes(role)) return role;
 
-  if (typeof role === 'string' && role.toLowerCase() === 'admin') {
-    return 'Administrator';
+  if (typeof role === 'string') {
+    const lower = role.toLowerCase();
+    if (lower === 'admin') return 'Administrator';
+    if (lower === 'super_admin' || lower === 'superadmin') return 'Super Admin';
   }
 
   return role;
 }
 
-// Bypass is permitted only in explicitly enabled local development.
 function isDevBypassEnabled() {
   return (
     process.env.NODE_ENV === 'development' &&
@@ -76,7 +78,6 @@ function verifyHs256Jwt(token, secret) {
 
   const now = Math.floor(Date.now() / 1000);
 
-  // Expiry is mandatory and must be a valid integer.
   if (!Number.isSafeInteger(payload.exp) || payload.exp <= now) {
     throw new ApiError(401, 'Missing, invalid or expired token expiry');
   }
@@ -92,33 +93,31 @@ function verifyHs256Jwt(token, secret) {
 }
 
 export const authenticate = async (req, _res, next) => {
-  // Never create a development Administrator session implicitly.
   if (isDevBypassEnabled()) {
     req.user = {
       id: 'dev-user-01',
       name: 'Development User',
-      role: 'Administrator',
+      role: 'Super Admin',
+      schoolId: null,
       emailVerified: true,
     };
-
+    req.isSuperAdmin = true;
+    req.schoolId = null;
     return next();
   }
 
   const secret = process.env.JWT_SECRET;
-
   if (!secret) {
     return next(new ApiError(500, 'Authentication secret is not configured'));
   }
 
   const header = req.headers.authorization || '';
-
   if (!header.startsWith('Bearer ')) {
     return next(new ApiError(401, 'Authentication required'));
   }
 
   try {
     const token = header.slice(7).trim();
-
     if (!token) {
       throw new ApiError(401, 'Authentication token is empty');
     }
@@ -144,10 +143,9 @@ export const authenticate = async (req, _res, next) => {
       throw new ApiError(503, 'Database unavailable');
     }
 
-    // Dynamic import avoids circular ES module TDZ with user.model.js
     const { User } = await import('../modules/auth/user.model.js');
     const dbUser = await User.findById(idStr)
-      .select('name email role isActive tokenVersion emailVerified')
+      .select('name email role schoolId isActive tokenVersion emailVerified')
       .lean();
 
     if (!dbUser || !dbUser.isActive) {
@@ -160,11 +158,41 @@ export const authenticate = async (req, _res, next) => {
       throw new ApiError(401, 'Session has been revoked. Please sign in again.');
     }
 
+    const isSuperAdmin = dbUser.role === 'Super Admin';
+    req.isSuperAdmin = isSuperAdmin;
+
+    if (isSuperAdmin) {
+      const headerSchoolId = String(req.headers['x-school-id'] || '').trim();
+      if (headerSchoolId) {
+        if (!mongoose.isValidObjectId(headerSchoolId)) {
+          throw new ApiError(400, 'Invalid X-School-Id header');
+        }
+        req.schoolId = headerSchoolId;
+      } else {
+        req.schoolId = null;
+      }
+    } else {
+      req.schoolId = dbUser.schoolId ? String(dbUser.schoolId) : null;
+      if (req.schoolId) {
+        const { School } = await import('../modules/schools/school.model.js');
+        const school = await School.findById(req.schoolId)
+          .select('status')
+          .lean();
+        if (school && school.status === 'Suspended') {
+          throw new ApiError(
+            403,
+            'This school workspace is currently suspended. Contact NutriKitchen support.'
+          );
+        }
+      }
+    }
+
     req.user = {
       id: String(dbUser._id),
       name: dbUser.name || dbUser.email || 'Staff User',
       email: dbUser.email,
       role: dbUser.role,
+      schoolId: dbUser.schoolId ? String(dbUser.schoolId) : null,
       emailVerified: Boolean(dbUser.emailVerified),
     };
 
@@ -181,7 +209,16 @@ export const permit = (...roles) => (req, _res, next) => {
     return next();
   }
 
-  if (!req.user || !roles.includes(req.user.role)) {
+  if (!req.user) {
+    return next(new ApiError(403, 'Insufficient permissions'));
+  }
+
+  // Super Admin has full platform-wide control across all schools.
+  if (req.user.role === 'Super Admin') {
+    return next();
+  }
+
+  if (!roles.includes(req.user.role)) {
     return next(new ApiError(403, 'Insufficient permissions'));
   }
 

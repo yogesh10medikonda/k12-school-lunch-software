@@ -1,12 +1,21 @@
-
 import { z } from 'zod';
 
 const optionalTrimmed = z.preprocess(
   (value) =>
-    typeof value === 'string' && value.trim() === ''
-      ? undefined
-      : value,
+    typeof value === 'string' && value.trim() === '' ? undefined : value,
   z.string().trim().optional()
+);
+
+const optionalEmail = z.preprocess(
+  (value) =>
+    typeof value === 'string' && value.trim() === '' ? undefined : value,
+  z.string().trim().toLowerCase().email('Must be a valid email address').optional()
+);
+
+const optionalBoolString = z.preprocess(
+  (value) =>
+    typeof value === 'string' && value.trim() === '' ? undefined : value,
+  z.enum(['true', 'false']).optional()
 );
 
 const envSchema = z
@@ -39,6 +48,10 @@ const envSchema = z
         return number >= 300 && number <= 604800;
       }, 'JWT_EXPIRES_IN_SECONDS must be between 300 and 604800'),
 
+    // Onboarding email notifications
+    ADMIN_NOTIFY_EMAIL: optionalEmail,
+    SEND_ONBOARDING_RECEIPT_EMAIL: optionalBoolString,
+
     // Resend HTTPS email provider
     RESEND_API_KEY: optionalTrimmed,
     RESEND_FROM_EMAIL: optionalTrimmed,
@@ -48,20 +61,11 @@ const envSchema = z
 
     SMTP_PORT: z.preprocess(
       (value) =>
-        typeof value === 'string' && value.trim() === ''
-          ? undefined
-          : value,
+        typeof value === 'string' && value.trim() === '' ? undefined : value,
       z.string().regex(/^\d+$/, 'SMTP_PORT must be a number').optional()
     ),
 
-    SMTP_SECURE: z.preprocess(
-      (value) =>
-        typeof value === 'string' && value.trim() === ''
-          ? undefined
-          : value,
-      z.enum(['true', 'false']).optional()
-    ),
-
+    SMTP_SECURE: optionalBoolString,
     SMTP_USER: optionalTrimmed,
     SMTP_PASS: optionalTrimmed,
     SMTP_FROM_EMAIL: optionalTrimmed,

@@ -1,4 +1,3 @@
-// src/app.js
 import 'dotenv/config';
 
 import express from 'express';
@@ -10,13 +9,13 @@ import morgan from 'morgan';
 
 import { env } from './config/env.js';
 import { ApiError } from './utils/ApiError.js';
-import { authenticate } from './middleware/auth.js';
+import { authenticate, permit } from './middleware/auth.js';
 import { sanitize } from './middleware/sanitize.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
-// Route imports
 import onboardingRoutes from './modules/onboarding/onboarding.routes.js';
+import schoolRoutes from './modules/schools/school.routes.js';
 import studentRoutes from './modules/students/student.routes.js';
 import vendorRoutes from './modules/vendors/vendor.routes.js';
 import inventoryRoutes from './modules/inventory/inventory.routes.js';
@@ -28,19 +27,13 @@ import reportRoutes from './modules/reports/report.routes.js';
 import aiRoutes from './modules/ai/ai.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import cmsRoutes from './modules/cms/cms.routes.js';
-// Uncomment after creating src/routes/monitoring.routes.js (omit its duplicate /health):
 import { publicMonitoringRouter, adminMonitoringRouter } from './routes/monitoring.routes.js';
-import { permit } from './middleware/auth.js';
 
 const app = express();
 
-// Trust the Render proxy
 app.set('trust proxy', 1);
-
-// Security middleware
 app.use(helmet());
 
-// CORS configuration
 const defaultOrigins = [
   'https://www.nutrikitchen.cv',
   'https://nutrikitchen.cv',
@@ -63,14 +56,13 @@ const corsOptions = {
     return callback(new ApiError(403, 'Origin not allowed by CORS'));
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-School-Id'],
   credentials: true,
 };
 
 app.use(cors(corsOptions));
 app.options(/.*/, cors(corsOptions));
 
-// API Rate Limiting
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 2000,
@@ -83,7 +75,6 @@ const apiLimiter = rateLimit({
   skip: () => process.env.NODE_ENV === 'test',
 });
 
-// Tighter cap for unauthenticated public write endpoints
 const publicWriteLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 60,
@@ -97,8 +88,6 @@ const publicWriteLimiter = rateLimit({
 });
 
 app.use(apiLimiter);
-
-// Request parsing
 app.use(express.json({ limit: '1mb' }));
 app.use(sanitize);
 app.use(
@@ -107,7 +96,6 @@ app.use(
     : morgan('dev')
 );
 
-// Root route (Render health checks)
 app.get('/', (_req, res) => {
   return res.json({
     success: true,
@@ -115,7 +103,6 @@ app.get('/', (_req, res) => {
   });
 });
 
-// Health check with live MongoDB readiness
 app.get('/api/health', (_req, res) => {
   const dbConnected = mongoose.connection.readyState === 1;
   return res.status(dbConnected ? 200 : 503).json({
@@ -129,29 +116,24 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-// Public onboarding route
 app.use('/api/onboarding', publicWriteLimiter, onboardingRoutes);
 
-// Monitoring & feedback routes (uncomment once created)
-// Scope rate limiting & admin auth strictly to monitoring endpoints
 app.post('/api/events', publicWriteLimiter);
 app.post('/api/feedback', publicWriteLimiter);
-app.get('/api/feedback', authenticate, permit('Administrator'));
-app.patch('/api/feedback/:id', authenticate, permit('Administrator'));
-app.get('/api/analytics/admin-summary', authenticate, permit('Administrator'));
+app.get('/api/feedback', authenticate, permit('Super Admin'));
+app.patch('/api/feedback/:id', authenticate, permit('Super Admin'));
+app.get('/api/analytics/admin-summary', authenticate, permit('Super Admin'));
 
 app.use('/api', publicMonitoringRouter);
 app.use('/api', adminMonitoringRouter);
 
-// Auth routes (login is rate-limited inside authRoutes)
 app.use('/api/auth', authRoutes);
 
-// Public + Admin CMS routes
 app.post('/api/cms/public/contact', publicWriteLimiter);
 app.post('/api/cms/public/careers/:jobId/apply', publicWriteLimiter);
 app.use('/api/cms', cmsRoutes);
 
-// Protected application routes
+app.use('/api/schools', authenticate, schoolRoutes);
 app.use('/api/students', authenticate, studentRoutes);
 app.use('/api/vendors', authenticate, vendorRoutes);
 app.use('/api/inventory', authenticate, inventoryRoutes);
@@ -162,10 +144,7 @@ app.use('/api/purchase-orders', authenticate, purchaseOrderRoutes);
 app.use('/api/reports', authenticate, reportRoutes);
 app.use('/api/ai', authenticate, aiRoutes);
 
-// 404 handler
 app.use(notFound);
-
-// Central error handler (must be last)
 app.use(errorHandler);
 
 export default app;

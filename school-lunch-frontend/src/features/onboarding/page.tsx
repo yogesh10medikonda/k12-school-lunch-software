@@ -11,8 +11,9 @@ import {
   Building2,
   Check,
   CheckCircle2,
+  Clock,
   Leaf,
-  ShieldCheck,
+  MailCheck,
   Sprout,
   UserCheck,
   UtensilsCrossed,
@@ -48,7 +49,7 @@ const STEP_META = [
   },
   {
     title: 'Administrator',
-    subtitle: 'Primary owner account for staff access.',
+    subtitle: 'Primary owner email for activation after review.',
     icon: UserCheck,
   },
 ];
@@ -101,7 +102,6 @@ function extractFieldErrors(details: unknown): Record<string, string> {
       message: string;
     }[]) {
       const key = (d.path ?? d.field ?? '').split('.').pop();
-
       if (key && !out[key]) {
         out[key] = d.message;
       }
@@ -170,7 +170,6 @@ function AmbientBackdrop() {
 
 export default function OnboardingPage() {
   const toast = useToast();
-
   const [step, setStep] = React.useState(0);
 
   const {
@@ -194,7 +193,6 @@ export default function OnboardingPage() {
 
   const next = async () => {
     const ok = await trigger(STEP_FIELDS[step]);
-
     if (ok) {
       setStep((s) => s + 1);
     }
@@ -216,7 +214,6 @@ export default function OnboardingPage() {
         consent: v.consent,
       });
 
-
       void logProductEvent('sign_up', {
         role: 'Administrator',
         path: '/onboarding',
@@ -233,7 +230,6 @@ export default function OnboardingPage() {
         if (error.statusCode === 400) {
           const fields = extractFieldErrors(error.details);
           const keys = Object.keys(fields);
-
           if (keys.length) {
             keys.forEach((k) =>
               setError(k as keyof OnboardingFormValues, {
@@ -241,7 +237,6 @@ export default function OnboardingPage() {
                 message: fields[k],
               })
             );
-
             return;
           }
         }
@@ -251,7 +246,6 @@ export default function OnboardingPage() {
             type: 'server',
             message: error.message,
           });
-
           return;
         }
 
@@ -266,62 +260,80 @@ export default function OnboardingPage() {
     }
   };
 
-  // Successful onboarding screen.
   if (mutation.isSuccess) {
+    const submittedEmail = getValues('email');
     return (
       <PublicShell>
         <section className="relative w-full overflow-x-clip bg-gradient-to-b from-emerald-50/90 via-[#f4f8f6] to-white px-4 py-16 sm:px-6 sm:py-24">
           <AmbientBackdrop />
 
-          <div className="relative z-10 mx-auto max-w-xl rounded-3xl border border-emerald-200/80 bg-white/95 p-6 text-center shadow-2xl shadow-slate-900/10 backdrop-blur-xl sm:p-10 space-y-5">
+          <div className="relative z-10 mx-auto max-w-xl space-y-5 rounded-3xl border border-emerald-200/80 bg-white/95 p-6 text-center shadow-2xl shadow-slate-900/10 backdrop-blur-xl sm:p-10">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-600/20">
-              <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
+              <MailCheck className="h-7 w-7" aria-hidden="true" />
             </div>
 
             <div className="space-y-2">
-              <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 ring-1 ring-emerald-200/80">
-                Setup Complete
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800 ring-1 ring-amber-200/80">
+                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Intimation Sent · Pending Review
               </span>
               <h1 className="break-words text-[clamp(1.5rem,3vw,2rem)] font-extrabold tracking-tight text-slate-900">
-                {getValues('schoolName')} Registered!
+                Request received for {getValues('schoolName')}
               </h1>
               <p className="break-words text-sm leading-relaxed text-slate-600">
-                <strong>{getValues('contactName')}</strong> (
-                <span className="break-all">{getValues('email')}</span>) has been
-                submitted as the primary{' '}
-                <strong>Administrator</strong> contact. Your setup request is now waiting for account provisioning.
+                We have notified our team to review{' '}
+                <strong>{getValues('contactName')}</strong>&apos;s request. No
+                setup code has been sent yet — once activated, we will email
+                your one-time setup code and login instructions to{' '}
+                <strong className="break-all text-slate-900">
+                  {submittedEmail}
+                </strong>
+                .
               </p>
             </div>
 
-            <div className="space-y-2 rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/80 to-teal-50/40 p-5 text-left text-xs text-emerald-950">
-              <div className="flex items-center gap-2 text-sm font-bold">
-                <ShieldCheck
-                  className="h-4 w-4 shrink-0 text-emerald-700"
-                  aria-hidden="true"
-                />
-                Next Step: Staff Login
-              </div>
-
-              <p className="leading-relaxed text-emerald-900/90">
-                Sign in using your Administrator account. After logging in, you
-                can access School Settings and register your Nutritionist,
-                Inventory Manager, and Kitchen Staff accounts.
-              </p>
+            <div className="space-y-2.5 rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/80 to-teal-50/40 p-5 text-left text-xs text-emerald-950">
+              <p className="text-sm font-bold">What happens next</p>
+              <ol className="list-decimal space-y-1.5 pl-4 leading-relaxed text-emerald-900/90">
+                <li>Our team reviews and activates your school workspace.</li>
+                <li>
+                  An activation email with your 6-digit setup code is sent to{' '}
+                  <span className="break-all font-semibold">
+                    {submittedEmail}
+                  </span>
+                  .
+                </li>
+                <li>
+                  Set your password and add your Nutritionist, Inventory
+                  Manager, and Kitchen Staff.
+                </li>
+              </ol>
             </div>
 
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <Link
-                href="/login"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-700/20 transition hover:-translate-y-0.5 hover:from-emerald-800 hover:to-teal-800"
+            <p className="text-xs text-slate-500">
+              Spotted a typo in the email address above? Contact{' '}
+              <a
+                href="mailto:care@nutrikitchen.cv"
+                className="font-semibold text-emerald-700 underline underline-offset-2"
               >
-                <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Proceed to Staff Login
-              </Link>
+                care@nutrikitchen.cv
+              </a>
+              .
+            </p>
+
+            <div className="flex flex-wrap justify-center gap-3 pt-1">
               <Link
                 href="/"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-700/20 transition hover:-translate-y-0.5 hover:from-emerald-800 hover:to-teal-800"
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Back to Home
+              </Link>
+              <Link
+                href="/login"
                 className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800"
               >
-                Back to Home
+                Already activated? Sign In
               </Link>
             </div>
           </div>
@@ -352,19 +364,18 @@ export default function OnboardingPage() {
               <div className="space-y-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                   <Leaf className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  School Administrator Setup
+                  School Onboarding Request
                 </span>
                 <h1 className="break-words text-[clamp(1.6rem,3vw,2.15rem)] font-extrabold leading-tight tracking-tight">
                   Set up your school
                 </h1>
-                <p className="break-words text-xs sm:text-sm leading-relaxed text-slate-300">
-                  Register your campus and primary Administrator account in
-                  three short steps. You can invite kitchen, nutrition, and
-                  inventory staff right after signing in.
+                <p className="break-words text-xs leading-relaxed text-slate-300 sm:text-sm">
+                  Submit your campus details in three quick steps. Our team
+                  reviews every school and emails your activation code once
+                  approved.
                 </p>
               </div>
 
-              {/* Interactive Step Tracker */}
               <ol className="space-y-3">
                 {STEP_META.map(({ title, subtitle, icon: Icon }, i) => {
                   const isCurrent = i === step;
@@ -413,7 +424,7 @@ export default function OnboardingPage() {
             </div>
 
             <div className="relative z-10 mt-8 border-t border-white/10 pt-5 text-xs text-slate-300">
-              Already registered your school?{' '}
+              Already activated your school?{' '}
               <Link
                 href="/login"
                 className="font-semibold text-emerald-300 underline decoration-emerald-400/50 underline-offset-4 transition hover:text-white"
@@ -442,7 +453,6 @@ export default function OnboardingPage() {
               </span>
             </div>
 
-            {/* Progress Bar */}
             <div className="mt-4 flex gap-2" aria-hidden="true">
               {STEPS.map((s, i) => (
                 <div
@@ -460,13 +470,9 @@ export default function OnboardingPage() {
               onSubmit={handleSubmit(onSubmit)}
               className="mt-7 space-y-5"
             >
-              {/* Step 1: School details */}
               {step === 0 && (
                 <>
-                  <Field
-                    label="School name *"
-                    error={errors.schoolName?.message}
-                  >
+                  <Field label="School name *">
                     <Input
                       {...register('schoolName')}
                       placeholder="e.g. Green Valley School"
@@ -474,10 +480,7 @@ export default function OnboardingPage() {
                     />
                   </Field>
 
-                  <Field
-                    label="Country or region *"
-                    error={errors.country?.message}
-                  >
+                  <Field label="Country or region *">
                     <Input
                       {...register('country')}
                       placeholder="e.g. India"
@@ -487,7 +490,7 @@ export default function OnboardingPage() {
 
                   <Field
                     label="School type *"
-                    error={errors.schoolType?.message}
+                    
                   >
                     <Select
                       {...register('schoolType')}
@@ -496,7 +499,6 @@ export default function OnboardingPage() {
                       <option value="" disabled>
                         Select type
                       </option>
-
                       {SCHOOL_TYPES.map((t) => (
                         <option key={t} value={t}>
                           {t}
@@ -507,13 +509,12 @@ export default function OnboardingPage() {
                 </>
               )}
 
-              {/* Step 2: Program details */}
               {step === 1 && (
                 <>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Field
                       label="Grade range *"
-                      error={errors.gradeRange?.message}
+                      
                     >
                       <Select
                         {...register('gradeRange')}
@@ -522,7 +523,6 @@ export default function OnboardingPage() {
                         <option value="" disabled>
                           Select range
                         </option>
-
                         {GRADE_RANGES.map((g) => (
                           <option key={g} value={g}>
                             {g}
@@ -531,10 +531,7 @@ export default function OnboardingPage() {
                       </Select>
                     </Field>
 
-                    <Field
-                      label="Approximate number of students *"
-                      error={errors.approxStudents?.message}
-                    >
+                    <Field label="Approximate number of students *">
                       <Input
                         {...register('approxStudents')}
                         inputMode="numeric"
@@ -546,7 +543,7 @@ export default function OnboardingPage() {
 
                   <Field
                     label="Meals served per day *"
-                    error={errors.mealsPerDay?.message}
+                    
                   >
                     <Select
                       {...register('mealsPerDay')}
@@ -555,7 +552,6 @@ export default function OnboardingPage() {
                       <option value="" disabled>
                         Select
                       </option>
-
                       {MEALS.map((m) => (
                         <option key={m} value={m}>
                           {m}
@@ -594,13 +590,9 @@ export default function OnboardingPage() {
                 </>
               )}
 
-              {/* Step 3: Administrator details */}
               {step === 2 && (
                 <>
-                  <Field
-                    label="Administrator Full Name *"
-                    error={errors.contactName?.message}
-                  >
+                  <Field label="Administrator Full Name *">
                     <Input
                       {...register('contactName')}
                       placeholder="e.g. Eleanor Vance"
@@ -608,10 +600,7 @@ export default function OnboardingPage() {
                     />
                   </Field>
 
-                  <Field
-                    label="Administrator Work Email *"
-                    error={errors.email?.message}
-                  >
+                  <Field label="Administrator Work Email *">
                     <Input
                       {...register('email')}
                       type="email"
@@ -620,10 +609,7 @@ export default function OnboardingPage() {
                     />
                   </Field>
 
-                  <Field
-                    label="Phone (optional)"
-                    error={errors.phone?.message}
-                  >
+                  <Field label="Phone (optional)">
                     <Input
                       {...register('phone')}
                       type="tel"
@@ -639,8 +625,8 @@ export default function OnboardingPage() {
                         className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-700"
                       />
                       <span className="min-w-0 break-words">
-                        I agree to register as the primary Administrator for
-                        this school.
+                        I agree to submit this setup request as the primary
+                        Administrator for this school.
                       </span>
                     </label>
 
@@ -656,7 +642,6 @@ export default function OnboardingPage() {
                 </>
               )}
 
-              {/* Navigation buttons */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
                 <Button
                   type="button"
@@ -677,10 +662,10 @@ export default function OnboardingPage() {
                   <Button
                     type="submit"
                     isLoading={mutation.isPending}
-                    loadingText="Registering..."
+                    loadingText="Submitting..."
                     disabled={mutation.isPending}
                   >
-                    Register School &amp; Admin
+                    Submit Setup Request
                   </Button>
                 )}
               </div>

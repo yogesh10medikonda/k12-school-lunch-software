@@ -45,6 +45,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
 const ROLE_ACCENTS: Record<UserRole, string> = {
+  'Super Admin':
+    'text-violet-700 bg-gradient-to-br from-violet-50 to-purple-100/80 ring-1 ring-violet-200/70',
   Administrator:
     'text-emerald-700 bg-gradient-to-br from-emerald-50 to-teal-100/80 ring-1 ring-emerald-200/70',
   Nutritionist:
@@ -110,6 +112,14 @@ function makePoPrefix(): string {
 export default function SettingsPage() {
   const { currentUser, hasPermission, refreshSession, applyAuthSession } = useRole();
   const canManageUsers = hasPermission('manage_settings');
+  const isSuperAdmin = currentUser?.role === 'Super Admin';
+  const assignableRoles = React.useMemo(
+    () =>
+      isSuperAdmin
+        ? USER_ROLES
+        : USER_ROLES.filter((r) => r !== 'Super Admin'),
+    [isSuperAdmin]
+  );
 
   // Staff account management state (backed by /api/auth/users)
   const [users, setUsers] = React.useState<ManagedUser[]>([]);
@@ -1911,7 +1921,7 @@ export default function SettingsPage() {
                 }
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
               >
-                {USER_ROLES.map((r) => (
+                {assignableRoles.map((r) => (
                   <option key={r} value={r}>
                     {r}
                   </option>
@@ -1998,6 +2008,7 @@ export default function SettingsPage() {
               newPassword: '',
             };
             const isSelf = u.id === currentUser?.id;
+            const isLockedSuperAdmin = u.role === 'Super Admin' && !isSuperAdmin;
             const pwVisible = Boolean(visiblePasswords[u.id]);
             const rowError = userErrors[u.id];
 
@@ -2059,8 +2070,9 @@ export default function SettingsPage() {
                         id={`user-name-${u.id}`}
                         type="text"
                         value={draft.name}
+                        disabled={isLockedSuperAdmin}
                         onChange={(e) => handleDraftChange(u.id, 'name', e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-slate-50 disabled:text-slate-500"
                       />
                     </div>
 
@@ -2072,13 +2084,13 @@ export default function SettingsPage() {
                         <select
                           id={`user-role-${u.id}`}
                           value={draft.role}
-                          disabled={isSelf}
+                          disabled={isSelf || isLockedSuperAdmin}
                           onChange={(e) =>
                             handleDraftChange(u.id, 'role', e.target.value as UserRole)
                           }
                           className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-slate-50 disabled:text-slate-500"
                         >
-                          {USER_ROLES.map((r) => (
+                          {(isLockedSuperAdmin ? USER_ROLES : assignableRoles).map((r) => (
                             <option key={r} value={r}>
                               {r}
                             </option>
@@ -2094,7 +2106,7 @@ export default function SettingsPage() {
                           <input
                             type="checkbox"
                             checked={draft.isActive}
-                            disabled={isSelf}
+                            disabled={isSelf || isLockedSuperAdmin}
                             onChange={(e) =>
                               handleDraftChange(u.id, 'isActive', e.target.checked)
                             }
@@ -2114,12 +2126,13 @@ export default function SettingsPage() {
                           id={`user-pw-${u.id}`}
                           type={pwVisible ? 'text' : 'password'}
                           autoComplete="new-password"
+                          disabled={isLockedSuperAdmin}
                           value={draft.newPassword}
                           onChange={(e) =>
                             handleDraftChange(u.id, 'newPassword', e.target.value)
                           }
                           placeholder="Leave blank to keep current password"
-                          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-slate-50 disabled:text-slate-500"
                         />
                         <button
                           type="button"
@@ -2168,7 +2181,7 @@ export default function SettingsPage() {
                     <Button
                       type="button"
                       onClick={() => handleSaveUser(u)}
-                      disabled={savingUserId !== null}
+                      disabled={savingUserId !== null || isLockedSuperAdmin}
                       className="bg-emerald-700 font-semibold text-white hover:bg-emerald-800"
                     >
                       {savingUserId === u.id ? (

@@ -460,6 +460,9 @@ export async function listUsers(_req, res, next) {
 export async function createUser(req, res, next) {
   try {
     const data = createUserSchema.parse(req.body || {});
+    if (data.role === 'Super Admin' && req.user?.role !== 'Super Admin') {
+      throw new ApiError(403, 'Only a Super Admin can create a Super Admin account');
+    }
     const existing = await User.findOne({ email: data.email }).lean();
     if (existing) {
       throw new ApiError(409, 'A user with this email already exists');
@@ -499,13 +502,21 @@ export async function updateUser(req, res, next) {
     if (isSelf && data.isActive === false) {
       throw new ApiError(400, 'You cannot deactivate your own account');
     }
-    if (isSelf && data.role && data.role !== 'Administrator') {
-      throw new ApiError(400, 'You cannot remove your own Administrator role');
-    }
 
     const existing = await User.findById(id).lean();
     if (!existing) {
       throw new ApiError(404, 'User not found');
+    }
+
+    if (
+      (existing.role === 'Super Admin' || data.role === 'Super Admin') &&
+      req.user?.role !== 'Super Admin'
+    ) {
+      throw new ApiError(403, 'Only a Super Admin can modify or assign the Super Admin role');
+    }
+
+    if (isSelf && data.role && data.role !== existing.role) {
+      throw new ApiError(400, 'You cannot change your own role');
     }
 
     const updates = {};
