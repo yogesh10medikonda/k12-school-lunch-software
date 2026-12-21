@@ -3,6 +3,8 @@ import { Ingredient } from './ingredient.model.js';
 import { StockMovement } from './stockMovement.model.js';
 import { getPagination, getMeta } from '../../utils/pagination.js';
 import { ApiError } from '../../utils/ApiError.js';
+import { applyTenantScope, toSchoolObjectId } from '../../utils/tenant.js';
+import { Vendor } from '../vendors/vendor.model.js';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -11,6 +13,15 @@ const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
 function assertValidId(id, label = 'ingredient') {
   if (!OBJECT_ID_RE.test(id)) {
     throw new ApiError(400, `Invalid ${label} ID format`);
+  }
+}
+
+async function assertVendorInSchool(vendorId, schoolId) {
+  if (!vendorId) return;
+  assertValidId(String(vendorId), 'vendor');
+  const exists = await Vendor.exists(applyTenantScope({ _id: vendorId }, schoolId));
+  if (!exists) {
+    throw new ApiError(404, 'Vendor not found');
   }
 }
 
@@ -53,22 +64,33 @@ function decorate(ing) {
 
 // ─── Ingredient CRUD ──────────────────────────────────────────────────────────
 
-export const createIngredient = async (data) => {
+export const createIngredient = async (data, schoolId = null) => {
+  const { schoolId: _ignored, ...safeData } = data;
+  const tenantSchoolId = toSchoolObjectId(schoolId);
   // Case-insensitive duplicate check (Mongo unique index is case-sensitive by default)
-  const existing = await Ingredient.findOne({
-    name: { $regex: `^${data.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' },
-  }).lean();
+  const existing = await Ingredient.findOne(
+    applyTenantScope(
+      {
+        name: { $regex: `^${safeData.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' },
+      },
+      tenantSchoolId
+    )
+  ).lean();
   if (existing) {
-    throw new ApiError(409, `Ingredient "${data.name}" already exists`);
+    throw new ApiError(409, `Ingredient "${safeData.name}" already exists`);
   }
 
-  const ingredient = await Ingredient.create(data);
+  if (safeData.vendor) {
+    await assertVendorInSchool(safeData.vendor, tenantSchoolId);
+  }
+
+  const ingredient = await Ingredient.create({ ...safeData, schoolId: tenantSchoolId });
   return decorate(ingredient.toObject ? ingredient.toObject() : ingredient);
 };
 
-export const listIngredients = async (query) => {
+export const listIngredients = async (query, schoolId = null) => {
   const { page, limit, skip } = getPagination(query.page, query.limit);
-  const filter = {};
+  const filter = applyTenantScope({}, schoolId);
 
   if (query.search) {
     filter.name = { $regex: query.search, $options: 'i' };
@@ -135,44 +157,62 @@ export const listIngredients = async (query) => {
   };
 };
 
-export const getIngredientById = async (id) => {
+export const getIngredientById = async (id, schoolId = null) => {
   assertValidId(id);
-  const ingredient = await Ingredient.findById(id).lean();
+  const ingredient = await Ingredient.findOne(applyTenantScope({ _id: id }, schoolId)).lean();
   if (!ingredient) throw new ApiError(404, 'Ingredient not found');
   return decorate(ingredient);
 };
 
-export const updateIngredient = async (id, data) => {
+export const updateIngredient = async (id, data, schoolId = null) => {
   assertValidId(id);
+  const { schoolId: _ignored, ...safeData } = data;
 
-  if (data.name) {
-    const existing = await Ingredient.findOne({
-      name: {
-        $regex: `^${data.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
-        $options: 'i',
-      },
-      _id: { $ne: id },
-    }).lean();
+  const current = await Ingredient.findOne(applyTenantScope({ _id: id }, schoolId)).lean();
+  if (!current) throw new ApiError(404, 'Ingredient not found');
+  const effectiveSchoolId = current.schoolId ?? toSchoolObjectId(schoolId);
+
+  if (safeData.name) {
+    const existing = await Ingredient.findOne(
+      applyTenantScope(
+        {
+          name: {
+            $regex: `^${safeData.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
+            $options: 'i',
+          },
+          _id: { $ne: id },
+        },
+        effectiveSchoolId
+      )
+    ).lean();
     if (existing) {
-      throw new ApiError(409, `Ingredient "${data.name}" already exists`);
+      throw new ApiError(409, `Ingredient "${safeData.name}" already exists`);
     }
   }
 
-  const ingredient = await Ingredient.findByIdAndUpdate(id, data, {
-    returnDocument: 'after',
-    runValidators: true,
-  }).lean();
+  if (safeData.vendor) {
+    await assertVendorInSchool(safeData.vendor, effectiveSchoolId);
+  }
+
+  const ingredient = await Ingredient.findOneAndUpdate(
+    applyTenantScope({ _id: id }, schoolId),
+    safeData,
+    { returnDocument: 'after', runValidators: true }
+  ).lean();
   if (!ingredient) throw new ApiError(404, 'Ingredient not found');
   return decorate(ingredient);
 };
 
-export const deleteIngredient = async (id) => {
+export const deleteIngredient = async (id, schoolId = null) => {
   assertValidId(id);
 
-  const ingredient = await Ingredient.findById(id).lean();
+  const ingredient = await Ingredient.findOne(applyTenantScope({ _id: id }, schoolId)).lean();
   if (!ingredient) throw new ApiError(404, 'Ingredient not found');
 
-  const movementCount = await StockMovement.countDocuments({ ingredient: id });
+  const effectiveSchoolId = ingredient.schoolId ?? toSchoolObjectId(schoolId);
+  const movementCount = await StockMovement.countDocuments(
+    applyTenantScope({ ingredient: id }, effectiveSchoolId)
+  );
   if (movementCount > 0) {
     throw new ApiError(
       409,
@@ -181,7 +221,7 @@ export const deleteIngredient = async (id) => {
     );
   }
 
-  await Ingredient.findByIdAndDelete(id);
+  await Ingredient.findOneAndDelete(applyTenantScope({ _id: id }, schoolId));
   return ingredient;
 };
 
@@ -191,19 +231,20 @@ export const deleteIngredient = async (id) => {
  * Stock-in: add quantity unconditionally, record the movement.
  * Uses two-step (fetch quantityBefore → $inc) with movement rollback on failure.
  */
-export const stockIn = async (id, { quantity, reason, reference }) => {
+export const stockIn = async (id, { quantity, reason, reference }, schoolId = null) => {
   assertValidId(id);
   if (quantity <= 0) throw new ApiError(400, 'Quantity must be greater than zero');
 
-  const ingredient = await Ingredient.findById(id).lean();
+  const ingredient = await Ingredient.findOne(applyTenantScope({ _id: id }, schoolId)).lean();
   if (!ingredient) throw new ApiError(404, 'Ingredient not found');
 
+  const effectiveSchoolId = ingredient.schoolId ?? toSchoolObjectId(schoolId);
   const quantityBefore = ingredient.quantity;
   const quantityAfter = quantityBefore + quantity;
 
   // Atomically increment quantity
-  const updated = await Ingredient.findByIdAndUpdate(
-    id,
+  const updated = await Ingredient.findOneAndUpdate(
+    applyTenantScope({ _id: id }, schoolId),
     { $inc: { quantity } },
     { returnDocument: 'after' }
   ).lean();
@@ -212,6 +253,7 @@ export const stockIn = async (id, { quantity, reason, reference }) => {
   let movement;
   try {
     movement = await StockMovement.create({
+      schoolId: effectiveSchoolId,
       ingredient: id,
       type: 'IN',
       quantity,
@@ -222,7 +264,10 @@ export const stockIn = async (id, { quantity, reason, reference }) => {
     });
   } catch (movErr) {
     // Roll back
-    await Ingredient.findByIdAndUpdate(id, { $inc: { quantity: -quantity } });
+    await Ingredient.findOneAndUpdate(
+      applyTenantScope({ _id: id }, schoolId),
+      { $inc: { quantity: -quantity } }
+    );
     throw movErr;
   }
 
@@ -237,19 +282,20 @@ export const stockIn = async (id, { quantity, reason, reference }) => {
  * Uses a filter { _id, quantity: { $gte: requested } } + $inc to prevent race
  * conditions with concurrent requests.
  */
-export const stockOut = async (id, { quantity, reason, reference }) => {
+export const stockOut = async (id, { quantity, reason, reference }, schoolId = null) => {
   assertValidId(id);
   if (quantity <= 0) throw new ApiError(400, 'Quantity must be greater than zero');
 
   // Read current ingredient to get quantityBefore (and validate existence)
-  const current = await Ingredient.findById(id).lean();
+  const current = await Ingredient.findOne(applyTenantScope({ _id: id }, schoolId)).lean();
   if (!current) throw new ApiError(404, 'Ingredient not found');
 
+  const effectiveSchoolId = current.schoolId ?? toSchoolObjectId(schoolId);
   const quantityBefore = current.quantity;
 
   // Atomic conditional decrement: only succeeds if quantity >= requested
   const updated = await Ingredient.findOneAndUpdate(
-    { _id: id, quantity: { $gte: quantity } },
+    applyTenantScope({ _id: id, quantity: { $gte: quantity } }, schoolId),
     { $inc: { quantity: -quantity } },
     { returnDocument: 'after' }
   ).lean();
@@ -268,6 +314,7 @@ export const stockOut = async (id, { quantity, reason, reference }) => {
   let movement;
   try {
     movement = await StockMovement.create({
+      schoolId: effectiveSchoolId,
       ingredient: id,
       type: 'OUT',
       quantity,
@@ -278,7 +325,10 @@ export const stockOut = async (id, { quantity, reason, reference }) => {
     });
   } catch (movErr) {
     // Roll back the decrement
-    await Ingredient.findByIdAndUpdate(id, { $inc: { quantity } });
+    await Ingredient.findOneAndUpdate(
+      applyTenantScope({ _id: id }, schoolId),
+      { $inc: { quantity } }
+    );
     throw movErr;
   }
 
@@ -288,21 +338,25 @@ export const stockOut = async (id, { quantity, reason, reference }) => {
   };
 };
 
-export const listMovements = async (ingredientId, query) => {
+export const listMovements = async (ingredientId, query, schoolId = null) => {
   assertValidId(ingredientId);
 
-  const ingredient = await Ingredient.findById(ingredientId).lean();
+  const ingredient = await Ingredient.findOne(
+    applyTenantScope({ _id: ingredientId }, schoolId)
+  ).lean();
   if (!ingredient) throw new ApiError(404, 'Ingredient not found');
 
+  const effectiveSchoolId = ingredient.schoolId ?? toSchoolObjectId(schoolId);
+  const movementFilter = applyTenantScope({ ingredient: ingredientId }, effectiveSchoolId);
   const { page, limit, skip } = getPagination(query.page, query.limit);
 
   const [movements, total] = await Promise.all([
-    StockMovement.find({ ingredient: ingredientId })
+    StockMovement.find(movementFilter)
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
       .lean(),
-    StockMovement.countDocuments({ ingredient: ingredientId }),
+    StockMovement.countDocuments(movementFilter),
   ]);
 
   return {
@@ -313,33 +367,48 @@ export const listMovements = async (ingredientId, query) => {
 
 // ─── Alerts ───────────────────────────────────────────────────────────────────
 
-export const getAlerts = async (days = 7) => {
+export const getAlerts = async (days = 7, schoolId = null) => {
   const daysNum = Math.max(Number(days) || 7, 0);
   const now = new Date();
   const soonDate = new Date(now.getTime() + daysNum * 24 * 60 * 60 * 1000);
 
   const [lowStock, expired, expiringSoon] = await Promise.all([
     // Low stock: quantity > 0 but <= minStockLevel, or quantity === 0
-    Ingredient.find({
-      status: 'Active',
-      $expr: { $lte: ['$quantity', '$minStockLevel'] },
-    })
+    Ingredient.find(
+      applyTenantScope(
+        {
+          status: 'Active',
+          $expr: { $lte: ['$quantity', '$minStockLevel'] },
+        },
+        schoolId
+      )
+    )
       .sort({ quantity: 1 })
       .lean(),
 
     // Expired
-    Ingredient.find({
-      status: 'Active',
-      expiryDate: { $lt: now, $ne: null },
-    })
+    Ingredient.find(
+      applyTenantScope(
+        {
+          status: 'Active',
+          expiryDate: { $lt: now, $ne: null },
+        },
+        schoolId
+      )
+    )
       .sort({ expiryDate: 1 })
       .lean(),
 
     // Expiring soon (within N days, not yet expired)
-    Ingredient.find({
-      status: 'Active',
-      expiryDate: { $gte: now, $lte: soonDate },
-    })
+    Ingredient.find(
+      applyTenantScope(
+        {
+          status: 'Active',
+          expiryDate: { $gte: now, $lte: soonDate },
+        },
+        schoolId
+      )
+    )
       .sort({ expiryDate: 1 })
       .lean(),
   ]);
@@ -354,7 +423,7 @@ export const getAlerts = async (days = 7) => {
 
 // ─── Availability check ───────────────────────────────────────────────────────
 
-export const checkAvailability = async (items) => {
+export const checkAvailability = async (items, schoolId = null) => {
   const ids = items.map((item) => item.ingredientId);
 
   // Validate all IDs
@@ -362,7 +431,7 @@ export const checkAvailability = async (items) => {
     assertValidId(id, 'ingredient');
   }
 
-  const ingredients = await Ingredient.find({ _id: { $in: ids } })
+  const ingredients = await Ingredient.find(applyTenantScope({ _id: { $in: ids } }, schoolId))
     .select('_id name quantity unit')
     .lean();
 
@@ -402,27 +471,32 @@ export const checkAvailability = async (items) => {
 
 // ─── Expiring ingredients (FEFO / AI Food Waste Prevention) ───────────────────
 
-export const getExpiringIngredients = async (days = 3) => {
+export const getExpiringIngredients = async (days = 3, schoolId = null) => {
   const daysNum = Math.max(Number(days) || 3, 0);
   const now = new Date();
   const cutoff = new Date(now.getTime() + daysNum * 24 * 60 * 60 * 1000);
 
-  const ingredients = await Ingredient.find({
-    status: 'Active',
-    $or: [
+  const ingredients = await Ingredient.find(
+    applyTenantScope(
       {
-        batches: {
-          $elemMatch: {
-            quantity: { $gt: 0 },
+        status: 'Active',
+        $or: [
+          {
+            batches: {
+              $elemMatch: {
+                quantity: { $gt: 0 },
+                expiryDate: { $gte: now, $lte: cutoff },
+              },
+            },
+          },
+          {
             expiryDate: { $gte: now, $lte: cutoff },
           },
-        },
+        ],
       },
-      {
-        expiryDate: { $gte: now, $lte: cutoff },
-      },
-    ],
-  })
+      schoolId
+    )
+  )
     .select('_id name category unit quantity minStockLevel expiryDate batches')
     .lean();
 

@@ -2,6 +2,7 @@ import { FoodItem } from './foodItem.model.js';
 import { NutritionGuideline } from './nutritionGuideline.model.js';
 import { getPagination, getMeta } from '../../utils/pagination.js';
 import { ApiError } from '../../utils/ApiError.js';
+import { applyTenantScope, toSchoolObjectId } from '../../utils/tenant.js';
 
 const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
 
@@ -13,21 +14,28 @@ function assertValidId(id, label = 'item') {
 
 // ─── FoodItem CRUD ─────────────────────────────────────────────────────────────
 
-export const createFoodItem = async (data) => {
-  const existing = await FoodItem.findOne({
-    name: { $regex: `^${data.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' },
-  }).lean();
+export const createFoodItem = async (data, schoolId = null) => {
+  const { schoolId: _ignored, ...safeData } = data;
+  const tenantSchoolId = toSchoolObjectId(schoolId);
+  const existing = await FoodItem.findOne(
+    applyTenantScope(
+      {
+        name: { $regex: `^${safeData.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' },
+      },
+      tenantSchoolId
+    )
+  ).lean();
   if (existing) {
-    throw new ApiError(409, `Food item "${data.name}" already exists`);
+    throw new ApiError(409, `Food item "${safeData.name}" already exists`);
   }
 
-  const foodItem = await FoodItem.create(data);
+  const foodItem = await FoodItem.create({ ...safeData, schoolId: tenantSchoolId });
   return foodItem.toObject ? foodItem.toObject() : foodItem;
 };
 
-export const listFoodItems = async (query) => {
+export const listFoodItems = async (query, schoolId = null) => {
   const { page, limit, skip } = getPagination(query.page, query.limit);
-  const filter = {};
+  const filter = applyTenantScope({}, schoolId);
 
   if (query.search) {
     filter.name = { $regex: query.search, $options: 'i' };
@@ -50,61 +58,79 @@ export const listFoodItems = async (query) => {
   return { data: items, meta: getMeta(page, limit, total) };
 };
 
-export const getFoodItemById = async (id) => {
+export const getFoodItemById = async (id, schoolId = null) => {
   assertValidId(id, 'food item');
-  const item = await FoodItem.findById(id).lean();
+  const item = await FoodItem.findOne(applyTenantScope({ _id: id }, schoolId)).lean();
   if (!item) throw new ApiError(404, 'Food item not found');
   return item;
 };
 
-export const updateFoodItem = async (id, data) => {
+export const updateFoodItem = async (id, data, schoolId = null) => {
   assertValidId(id, 'food item');
+  const { schoolId: _ignored, ...safeData } = data;
 
-  if (data.name) {
-    const existing = await FoodItem.findOne({
-      name: {
-        $regex: `^${data.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
-        $options: 'i',
-      },
-      _id: { $ne: id },
-    }).lean();
+  const current = await FoodItem.findOne(applyTenantScope({ _id: id }, schoolId)).lean();
+  if (!current) throw new ApiError(404, 'Food item not found');
+  const effectiveSchoolId = current.schoolId ?? toSchoolObjectId(schoolId);
+
+  if (safeData.name) {
+    const existing = await FoodItem.findOne(
+      applyTenantScope(
+        {
+          name: {
+            $regex: `^${safeData.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
+            $options: 'i',
+          },
+          _id: { $ne: id },
+        },
+        effectiveSchoolId
+      )
+    ).lean();
     if (existing) {
-      throw new ApiError(409, `Food item "${data.name}" already exists`);
+      throw new ApiError(409, `Food item "${safeData.name}" already exists`);
     }
   }
 
-  const item = await FoodItem.findByIdAndUpdate(id, data, {
-    returnDocument: 'after',
-    runValidators: true,
-  }).lean();
+  const item = await FoodItem.findOneAndUpdate(
+    applyTenantScope({ _id: id }, schoolId),
+    safeData,
+    { returnDocument: 'after', runValidators: true }
+  ).lean();
   if (!item) throw new ApiError(404, 'Food item not found');
   return item;
 };
 
-export const deleteFoodItem = async (id) => {
+export const deleteFoodItem = async (id, schoolId = null) => {
   assertValidId(id, 'food item');
-  const item = await FoodItem.findByIdAndDelete(id).lean();
+  const item = await FoodItem.findOneAndDelete(applyTenantScope({ _id: id }, schoolId)).lean();
   if (!item) throw new ApiError(404, 'Food item not found');
   return item;
 };
 
 // ─── NutritionGuideline CRUD ───────────────────────────────────────────────────
 
-export const createNutritionGuideline = async (data) => {
-  const existing = await NutritionGuideline.findOne({
-    name: { $regex: `^${data.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' },
-  }).lean();
+export const createNutritionGuideline = async (data, schoolId = null) => {
+  const { schoolId: _ignored, ...safeData } = data;
+  const tenantSchoolId = toSchoolObjectId(schoolId);
+  const existing = await NutritionGuideline.findOne(
+    applyTenantScope(
+      {
+        name: { $regex: `^${safeData.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' },
+      },
+      tenantSchoolId
+    )
+  ).lean();
   if (existing) {
-    throw new ApiError(409, `Nutrition guideline "${data.name}" already exists`);
+    throw new ApiError(409, `Nutrition guideline "${safeData.name}" already exists`);
   }
 
-  const guideline = await NutritionGuideline.create(data);
+  const guideline = await NutritionGuideline.create({ ...safeData, schoolId: tenantSchoolId });
   return guideline.toObject ? guideline.toObject() : guideline;
 };
 
-export const listNutritionGuidelines = async (query) => {
+export const listNutritionGuidelines = async (query, schoolId = null) => {
   const { page, limit, skip } = getPagination(query.page, query.limit);
-  const filter = {};
+  const filter = applyTenantScope({}, schoolId);
 
   if (query.search) {
     filter.name = { $regex: query.search, $options: 'i' };
@@ -130,40 +156,53 @@ export const listNutritionGuidelines = async (query) => {
   return { data: guidelines, meta: getMeta(page, limit, total) };
 };
 
-export const getNutritionGuidelineById = async (id) => {
+export const getNutritionGuidelineById = async (id, schoolId = null) => {
   assertValidId(id, 'nutrition guideline');
-  const guideline = await NutritionGuideline.findById(id).lean();
+  const guideline = await NutritionGuideline.findOne(applyTenantScope({ _id: id }, schoolId)).lean();
   if (!guideline) throw new ApiError(404, 'Nutrition guideline not found');
   return guideline;
 };
 
-export const updateNutritionGuideline = async (id, data) => {
+export const updateNutritionGuideline = async (id, data, schoolId = null) => {
   assertValidId(id, 'nutrition guideline');
+  const { schoolId: _ignored, ...safeData } = data;
 
-  if (data.name) {
-    const existing = await NutritionGuideline.findOne({
-      name: {
-        $regex: `^${data.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
-        $options: 'i',
-      },
-      _id: { $ne: id },
-    }).lean();
+  const current = await NutritionGuideline.findOne(applyTenantScope({ _id: id }, schoolId)).lean();
+  if (!current) throw new ApiError(404, 'Nutrition guideline not found');
+  const effectiveSchoolId = current.schoolId ?? toSchoolObjectId(schoolId);
+
+  if (safeData.name) {
+    const existing = await NutritionGuideline.findOne(
+      applyTenantScope(
+        {
+          name: {
+            $regex: `^${safeData.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
+            $options: 'i',
+          },
+          _id: { $ne: id },
+        },
+        effectiveSchoolId
+      )
+    ).lean();
     if (existing) {
-      throw new ApiError(409, `Nutrition guideline "${data.name}" already exists`);
+      throw new ApiError(409, `Nutrition guideline "${safeData.name}" already exists`);
     }
   }
 
-  const guideline = await NutritionGuideline.findByIdAndUpdate(id, data, {
-    returnDocument: 'after',
-    runValidators: true,
-  }).lean();
+  const guideline = await NutritionGuideline.findOneAndUpdate(
+    applyTenantScope({ _id: id }, schoolId),
+    safeData,
+    { returnDocument: 'after', runValidators: true }
+  ).lean();
   if (!guideline) throw new ApiError(404, 'Nutrition guideline not found');
   return guideline;
 };
 
-export const deleteNutritionGuideline = async (id) => {
+export const deleteNutritionGuideline = async (id, schoolId = null) => {
   assertValidId(id, 'nutrition guideline');
-  const guideline = await NutritionGuideline.findByIdAndDelete(id).lean();
+  const guideline = await NutritionGuideline.findOneAndDelete(
+    applyTenantScope({ _id: id }, schoolId)
+  ).lean();
   if (!guideline) throw new ApiError(404, 'Nutrition guideline not found');
   return guideline;
 };
@@ -174,18 +213,22 @@ export const deleteNutritionGuideline = async (id) => {
  * Evaluate a meal against a nutrition guideline.
  * Returns per-serving and total nutrients, plus compliance status per nutrient.
  */
-export const evaluateMeal = async (items, guidelineId) => {
+export const evaluateMeal = async (items, guidelineId, schoolId = null) => {
   assertValidId(guidelineId, 'nutrition guideline');
 
-  // Fetch all food items
+  // Fetch guideline first to enforce same-school food items even for Super Admin
+  const guideline = await NutritionGuideline.findOne(
+    applyTenantScope({ _id: guidelineId }, schoolId)
+  ).lean();
+  if (!guideline) throw new ApiError(404, 'Nutrition guideline not found');
+
+  const effectiveSchoolId = guideline.schoolId ?? toSchoolObjectId(schoolId);
   const foodItemIds = items.map((item) => item.foodItemId);
-  const foodItems = await FoodItem.find({ _id: { $in: foodItemIds } }).lean();
+  const foodItems = await FoodItem.find(
+    applyTenantScope({ _id: { $in: foodItemIds } }, effectiveSchoolId)
+  ).lean();
 
   const foodItemMap = new Map(foodItems.map((fi) => [String(fi._id), fi]));
-
-  // Fetch guideline
-  const guideline = await NutritionGuideline.findById(guidelineId).lean();
-  if (!guideline) throw new ApiError(404, 'Nutrition guideline not found');
 
   // Calculate total nutrients
   const totals = {

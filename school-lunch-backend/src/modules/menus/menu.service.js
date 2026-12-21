@@ -3,7 +3,9 @@ import { FoodItem } from '../nutrition/foodItem.model.js';
 import { NutritionGuideline } from '../nutrition/nutritionGuideline.model.js';
 import { convertUnit, getUnitCategory } from '../../utils/units.js';
 import { getPagination, getMeta } from '../../utils/pagination.js';
+import Menu from './menu.model.js';
 import { ApiError } from '../../utils/ApiError.js';
+import { applyTenantScope, toSchoolObjectId } from '../../utils/tenant.js';
 
 const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
 
@@ -15,23 +17,24 @@ function assertValidId(id, label = 'menu') {
 
 // ─── Menu CRUD ─────────────────────────────────────────────────────────────────
 
-export const createMenu = async (data) => {
+export const createMenu = async (data, schoolId = null) => {
+  const { schoolId: _ignored, ...safeData } = data;
+  const tenantSchoolId = toSchoolObjectId(schoolId);
   // Check for duplicate (same date and mealType)
-  const existing = await Menu.findOne({
-    date: new Date(data.date),
-    mealType: data.mealType,
-  }).lean();
+  const existing = await Menu.findOne(
+    applyTenantScope({ date: new Date(safeData.date), mealType: safeData.mealType }, tenantSchoolId)
+  ).lean();
   if (existing) {
-    throw new ApiError(409, `Menu for ${data.mealType} on ${data.date} already exists`);
+    throw new ApiError(409, `Menu for ${safeData.mealType} on ${safeData.date} already exists`);
   }
 
-  const menu = await Menu.create(data);
+  const menu = await Menu.create({ ...safeData, schoolId: tenantSchoolId });
   return menu.toObject ? menu.toObject() : menu;
 };
 
-export const listMenus = async (query) => {
+export const listMenus = async (query, schoolId = null) => {
   const { page, limit, skip } = getPagination(query.page, query.limit);
-  const filter = {};
+  const filter = applyTenantScope({}, schoolId);
 
   if (query.mealType) filter.mealType = query.mealType;
   if (query.status) filter.status = query.status;
@@ -60,47 +63,51 @@ export const listMenus = async (query) => {
   return { data: menus, meta: getMeta(page, limit, total) };
 };
 
-export const getMenuById = async (id) => {
+export const getMenuById = async (id, schoolId = null) => {
   assertValidId(id, 'menu');
-  const menu = await Menu.findById(id).lean();
+  const menu = await Menu.findOne(applyTenantScope({ _id: id }, schoolId)).lean();
   if (!menu) throw new ApiError(404, 'Menu not found');
   return menu;
 };
 
-export const updateMenu = async (id, data) => {
+export const updateMenu = async (id, data, schoolId = null) => {
   assertValidId(id, 'menu');
+  const { schoolId: _ignored, ...safeData } = data;
+
+  const current = await Menu.findOne(applyTenantScope({ _id: id }, schoolId)).lean();
+  if (!current) throw new ApiError(404, 'Menu not found');
+  const effectiveSchoolId = current.schoolId ?? toSchoolObjectId(schoolId);
 
   // If date or mealType is being changed, check for duplicates
-  if (data.date || data.mealType) {
-    const current = await Menu.findById(id).lean();
-    if (!current) throw new ApiError(404, 'Menu not found');
-
-    const newDate = data.date ? new Date(data.date) : current.date;
-    const newMealType = data.mealType || current.mealType;
+  if (safeData.date || safeData.mealType) {
+    const newDate = safeData.date ? new Date(safeData.date) : current.date;
+    const newMealType = safeData.mealType || current.mealType;
 
     if (newDate.getTime() !== current.date.getTime() || newMealType !== current.mealType) {
-      const existing = await Menu.findOne({
-        date: newDate,
-        mealType: newMealType,
-        _id: { $ne: id },
-      }).lean();
+      const existing = await Menu.findOne(
+        applyTenantScope(
+          { date: newDate, mealType: newMealType, _id: { $ne: id } },
+          effectiveSchoolId
+        )
+      ).lean();
       if (existing) {
         throw new ApiError(409, `Menu for ${newMealType} on ${newDate.toISOString().split('T')[0]} already exists`);
       }
     }
   }
 
-  const menu = await Menu.findByIdAndUpdate(id, data, {
-    returnDocument: 'after',
-    runValidators: true,
-  }).lean();
+  const menu = await Menu.findOneAndUpdate(
+    applyTenantScope({ _id: id }, schoolId),
+    safeData,
+    { returnDocument: 'after', runValidators: true }
+  ).lean();
   if (!menu) throw new ApiError(404, 'Menu not found');
   return menu;
 };
 
-export const deleteMenu = async (id) => {
+export const deleteMenu = async (id, schoolId = null) => {
   assertValidId(id, 'menu');
-  const menu = await Menu.findByIdAndDelete(id).lean();
+  const menu = await Menu.findOneAndDelete(applyTenantScope({ _id: id }, schoolId)).lean();
   if (!menu) throw new ApiError(404, 'Menu not found');
   return menu;
 };
@@ -121,15 +128,16 @@ function checkCompliance(value, limit, name) {
   return { status: 'met', message: 'Within limits', value, min: limit.min, max: limit.max };
 }
 
-export const getMenuNutrition = async (id, guidelineId) => {
+export const getMenuNutrition = async (id, guidelineId, schoolId = null) => {
   assertValidId(id, 'menu');
-  const menu = await Menu.findById(id).lean();
+  const menu = await Menu.findOne(applyTenantScope({ _id: id }, schoolId)).lean();
   if (!menu) throw new ApiError(404, 'Menu not found');
 
+  const effectiveSchoolId = menu.schoolId ?? toSchoolObjectId(schoolId);
   const items = menu.items ?? [];
   const foodIds = [...new Set(items.map((i) => String(i.foodItem)))];
   const foodDocs = foodIds.length
-    ? await FoodItem.find({ _id: { $in: foodIds } }).lean()
+    ? await FoodItem.find(applyTenantScope({ _id: { $in: foodIds } }, effectiveSchoolId)).lean()
     : [];
   const foodMap = new Map(foodDocs.map((f) => [String(f._id), f]));
 
@@ -179,7 +187,7 @@ export const getMenuNutrition = async (id, guidelineId) => {
 
   if (guidelineId) {
     assertValidId(guidelineId, 'nutrition guideline');
-    const guideline = await NutritionGuideline.findById(guidelineId).lean();
+    const guideline = await NutritionGuideline.findOne(applyTenantScope({ _id: guidelineId }, effectiveSchoolId)).lean();
     if (!guideline) throw new ApiError(404, 'Nutrition guideline not found');
     const limits = guideline.limits || {};
     const compliance = {};
@@ -208,10 +216,10 @@ export const getMenuNutrition = async (id, guidelineId) => {
 };
 
 // ─── Daily / Weekly ────────────────────────────────────────────────────────────
-export const getDailyMenus = async (dateStr) => {
+export const getDailyMenus = async (dateStr, schoolId = null) => {
   const start = new Date(dateStr + 'T00:00:00.000Z');
   const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
-  const menus = await Menu.find({ date: { $gte: start, $lt: end } })
+  const menus = await Menu.find(applyTenantScope({ date: { $gte: start, $lt: end } }, schoolId))
     .populate('items.foodItem', 'name')
     .lean();
   const grouped = { Breakfast: [], Lunch: [], Snack: [] };
@@ -228,14 +236,14 @@ export const getDailyMenus = async (dateStr) => {
   return { date: dateStr, menus: grouped };
 };
 
-export const getWeeklyMenus = async (startStr) => {
+export const getWeeklyMenus = async (startStr, schoolId = null) => {
   const start = new Date(startStr + 'T00:00:00.000Z');
   const days = [];
   for (let i = 0; i < 7; i++) {
     const dayStart = new Date(start.getTime() + i * 24 * 60 * 60 * 1000);
     const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
     const dateStr = dayStart.toISOString().split('T')[0];
-    const menus = await Menu.find({ date: { $gte: dayStart, $lt: dayEnd } })
+    const menus = await Menu.find(applyTenantScope({ date: { $gte: dayStart, $lt: dayEnd } }, schoolId))
       .populate('items.foodItem', 'name')
       .lean();
     const grouped = { Breakfast: [], Lunch: [], Snack: [] };
@@ -254,17 +262,17 @@ export const getWeeklyMenus = async (startStr) => {
   return { start: startStr, days };
 };
 
-export const duplicateMenu = async (id, newDate) => {
+export const duplicateMenu = async (id, newDate, schoolId = null) => {
   assertValidId(id, 'menu');
 
-  const original = await Menu.findById(id).lean();
+  const original = await Menu.findOne(applyTenantScope({ _id: id }, schoolId)).lean();
   if (!original) throw new ApiError(404, 'Menu not found');
 
+  const effectiveSchoolId = original.schoolId ?? toSchoolObjectId(schoolId);
   // Check if menu already exists for the new date and mealType
-  const existing = await Menu.findOne({
-    date: new Date(newDate),
-    mealType: original.mealType,
-  }).lean();
+  const existing = await Menu.findOne(
+    applyTenantScope({ date: new Date(newDate), mealType: original.mealType }, effectiveSchoolId)
+  ).lean();
   if (existing) {
     throw new ApiError(409, `Menu for ${original.mealType} on ${newDate} already exists`);
   }
@@ -272,6 +280,7 @@ export const duplicateMenu = async (id, newDate) => {
   const duplicated = await Menu.create({
     ...original,
     _id: undefined, // Let MongoDB generate new _id
+    schoolId: effectiveSchoolId,
     date: new Date(newDate),
     createdAt: undefined,
     updatedAt: undefined,

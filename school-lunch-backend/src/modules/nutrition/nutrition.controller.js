@@ -1,11 +1,12 @@
 import { asyncHandler } from '../../middleware/asyncHandler.js';
 import { apiResponse } from '../../utils/apiResponse.js';
+import { resolveSchoolId, getWriteSchoolId } from '../../utils/tenant.js';
 import * as nutritionService from './nutrition.service.js';
 
 // ─── FoodItem CRUD ─────────────────────────────────────────────────────────────
 
 export const createFoodItem = asyncHandler(async (req, res) => {
-  const foodItem = await nutritionService.createFoodItem(req.body);
+  const foodItem = await nutritionService.createFoodItem(req.body, getWriteSchoolId(req));
   return apiResponse(res, 201, {
     success: true,
     data: foodItem,
@@ -14,7 +15,7 @@ export const createFoodItem = asyncHandler(async (req, res) => {
 });
 
 export const listFoodItems = asyncHandler(async (req, res) => {
-  const { data, meta } = await nutritionService.listFoodItems(req.validatedQuery ?? req.query);
+  const { data, meta } = await nutritionService.listFoodItems(req.validatedQuery ?? req.query, resolveSchoolId(req));
   return apiResponse(res, 200, {
     success: true,
     data,
@@ -24,7 +25,7 @@ export const listFoodItems = asyncHandler(async (req, res) => {
 });
 
 export const getFoodItem = asyncHandler(async (req, res) => {
-  const foodItem = await nutritionService.getFoodItemById(req.params.id);
+  const foodItem = await nutritionService.getFoodItemById(req.params.id, resolveSchoolId(req));
   return apiResponse(res, 200, {
     success: true,
     data: foodItem,
@@ -33,7 +34,7 @@ export const getFoodItem = asyncHandler(async (req, res) => {
 });
 
 export const updateFoodItem = asyncHandler(async (req, res) => {
-  const foodItem = await nutritionService.updateFoodItem(req.params.id, req.body);
+  const foodItem = await nutritionService.updateFoodItem(req.params.id, req.body, resolveSchoolId(req));
   return apiResponse(res, 200, {
     success: true,
     data: foodItem,
@@ -42,7 +43,7 @@ export const updateFoodItem = asyncHandler(async (req, res) => {
 });
 
 export const deleteFoodItem = asyncHandler(async (req, res) => {
-  await nutritionService.deleteFoodItem(req.params.id);
+  await nutritionService.deleteFoodItem(req.params.id, resolveSchoolId(req));
   return apiResponse(res, 200, {
     success: true,
     data: null,
@@ -53,7 +54,7 @@ export const deleteFoodItem = asyncHandler(async (req, res) => {
 // ─── NutritionGuideline CRUD ───────────────────────────────────────────────────
 
 export const createNutritionGuideline = asyncHandler(async (req, res) => {
-  const guideline = await nutritionService.createNutritionGuideline(req.body);
+  const guideline = await nutritionService.createNutritionGuideline(req.body, getWriteSchoolId(req));
   return apiResponse(res, 201, {
     success: true,
     data: guideline,
@@ -62,7 +63,7 @@ export const createNutritionGuideline = asyncHandler(async (req, res) => {
 });
 
 export const listNutritionGuidelines = asyncHandler(async (req, res) => {
-  const { data, meta } = await nutritionService.listNutritionGuidelines(req.validatedQuery ?? req.query);
+  const { data, meta } = await nutritionService.listNutritionGuidelines(req.validatedQuery ?? req.query, resolveSchoolId(req));
   return apiResponse(res, 200, {
     success: true,
     data,
@@ -72,7 +73,7 @@ export const listNutritionGuidelines = asyncHandler(async (req, res) => {
 });
 
 export const getNutritionGuideline = asyncHandler(async (req, res) => {
-  const guideline = await nutritionService.getNutritionGuidelineById(req.params.id);
+  const guideline = await nutritionService.getNutritionGuidelineById(req.params.id, resolveSchoolId(req));
   return apiResponse(res, 200, {
     success: true,
     data: guideline,
@@ -81,7 +82,7 @@ export const getNutritionGuideline = asyncHandler(async (req, res) => {
 });
 
 export const updateNutritionGuideline = asyncHandler(async (req, res) => {
-  const guideline = await nutritionService.updateNutritionGuideline(req.params.id, req.body);
+  const guideline = await nutritionService.updateNutritionGuideline(req.params.id, req.body, resolveSchoolId(req));
   return apiResponse(res, 200, {
     success: true,
     data: guideline,
@@ -90,7 +91,7 @@ export const updateNutritionGuideline = asyncHandler(async (req, res) => {
 });
 
 export const deleteNutritionGuideline = asyncHandler(async (req, res) => {
-  await nutritionService.deleteNutritionGuideline(req.params.id);
+  await nutritionService.deleteNutritionGuideline(req.params.id, resolveSchoolId(req));
   return apiResponse(res, 200, {
     success: true,
     data: null,
@@ -102,7 +103,7 @@ export const deleteNutritionGuideline = asyncHandler(async (req, res) => {
 
 export const evaluateMeal = asyncHandler(async (req, res) => {
   const { items, guidelineId } = req.body;
-  const result = await nutritionService.evaluateMeal(items, guidelineId);
+  const result = await nutritionService.evaluateMeal(items, guidelineId, resolveSchoolId(req));
   return apiResponse(res, 200, {
     success: true,
     data: result,

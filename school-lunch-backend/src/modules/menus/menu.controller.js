@@ -1,6 +1,13 @@
 import mongoose from 'mongoose';
 import Menu, { INGREDIENT_MODEL, FOOD_ITEM_MODEL } from './menu.model.js';
 import { calculateIngredientNeed, getUnitCategory } from '../../utils/units.js';
+import {
+  resolveSchoolId,
+  getWriteSchoolId,
+  applyTenantScope,
+  toSchoolObjectId,
+} from '../../utils/tenant.js';
+import { checkAvailability } from '../inventory/inventory.service.js';
 import * as menuService from './menu.service.js';
 
 const httpError = (status, message) => {
@@ -9,27 +16,31 @@ const httpError = (status, message) => {
   return err;
 };
 
-async function assertReferencesExist(items = []) {
+async function assertReferencesExist(items = [], schoolId = null) {
   const foodIds = [...new Set(items.map((i) => i.foodItem))];
   const ingredientIds = [
     ...new Set(items.flatMap((i) => (i.ingredients ?? []).map((l) => l.ingredient))),
   ];
   if (foodIds.length) {
-    const found = await mongoose.model(FOOD_ITEM_MODEL).countDocuments({ _id: { $in: foodIds } });
+    const found = await mongoose
+      .model(FOOD_ITEM_MODEL)
+      .countDocuments(applyTenantScope({ _id: { $in: foodIds } }, schoolId));
     if (found !== foodIds.length) throw httpError(400, 'One or more food items do not exist');
   }
   if (ingredientIds.length) {
     const found = await mongoose
       .model(INGREDIENT_MODEL)
-      .countDocuments({ _id: { $in: ingredientIds } });
+      .countDocuments(applyTenantScope({ _id: { $in: ingredientIds } }, schoolId));
     if (found !== ingredientIds.length) throw httpError(400, 'One or more ingredients do not exist');
   }
 }
 
 export const createMenu = async (req, res, next) => {
   try {
-    await assertReferencesExist(req.body.items);
-    const menu = await Menu.create({ ...req.body, status: 'Draft' });
+    const tenantSchoolId = toSchoolObjectId(getWriteSchoolId(req));
+    const { schoolId: _ignored, ...safeBody } = req.body;
+    await assertReferencesExist(safeBody.items, tenantSchoolId);
+    const menu = await Menu.create({ ...safeBody, schoolId: tenantSchoolId, status: 'Draft' });
     res.status(201).json({ success: true, message: 'Menu created successfully', data: menu });
   } catch (err) {
     next(err);
@@ -39,7 +50,7 @@ export const createMenu = async (req, res, next) => {
 export const listMenus = async (req, res, next) => {
   try {
     const q = req.validatedQuery ?? req.query;
-    const filter = {};
+    const filter = applyTenantScope({}, resolveSchoolId(req));
     if (q.mealType) filter.mealType = q.mealType;
     if (q.status) filter.status = q.status;
     if (q.dateFrom || q.dateTo) {
@@ -67,7 +78,7 @@ export const listMenus = async (req, res, next) => {
 
 export const getMenu = async (req, res, next) => {
   try {
-    const menu = await Menu.findById(req.params.id)
+    const menu = await Menu.findOne(applyTenantScope({ _id: req.params.id }, resolveSchoolId(req)))
       .populate('items.foodItem', 'name')
       .populate('items.ingredients.ingredient', 'name unit');
     if (!menu) throw httpError(404, 'Menu not found');
@@ -79,14 +90,15 @@ export const getMenu = async (req, res, next) => {
 
 export const updateMenu = async (req, res, next) => {
   try {
-    const existing = await Menu.findById(req.params.id).lean();
+    const schoolId = resolveSchoolId(req);
+    const existing = await Menu.findOne(applyTenantScope({ _id: req.params.id }, schoolId)).lean();
     if (!existing) throw httpError(404, 'Menu not found');
 
     if (existing.status === 'Completed') {
       throw httpError(409, 'Completed menus cannot be edited');
     }
 
-    const { confirmPublishedEdit, ...updates } = req.body;
+    const { confirmPublishedEdit, schoolId: _ignored, ...updates } = req.body;
     if (existing.status === 'Published' && confirmPublishedEdit !== true) {
       throw httpError(
         409,
@@ -94,10 +106,11 @@ export const updateMenu = async (req, res, next) => {
       );
     }
 
-    if (updates.items) await assertReferencesExist(updates.items);
+    const effectiveSchoolId = existing.schoolId ?? toSchoolObjectId(schoolId);
+    if (updates.items) await assertReferencesExist(updates.items, effectiveSchoolId);
 
-    const menu = await Menu.findByIdAndUpdate(
-      req.params.id,
+    const menu = await Menu.findOneAndUpdate(
+      applyTenantScope({ _id: req.params.id }, schoolId),
       { $set: updates },
       { returnDocument: 'after', runValidators: true }
     );
@@ -110,12 +123,13 @@ export const updateMenu = async (req, res, next) => {
 
 export const deleteMenu = async (req, res, next) => {
   try {
-    const existing = await Menu.findById(req.params.id).lean();
+    const schoolId = resolveSchoolId(req);
+    const existing = await Menu.findOne(applyTenantScope({ _id: req.params.id }, schoolId)).lean();
     if (!existing) throw httpError(404, 'Menu not found');
     if (existing.status === 'Completed') {
       throw httpError(409, 'Completed menus cannot be deleted');
     }
-    await Menu.findByIdAndDelete(req.params.id);
+    await Menu.findOneAndDelete(applyTenantScope({ _id: req.params.id }, schoolId));
     res.json({ success: true, message: 'Menu deleted successfully', data: null });
   } catch (err) {
     next(err);
@@ -124,9 +138,11 @@ export const deleteMenu = async (req, res, next) => {
 
 export const duplicateMenu = async (req, res, next) => {
   try {
-    const source = await Menu.findById(req.params.id).lean();
+    const schoolId = resolveSchoolId(req);
+    const source = await Menu.findOne(applyTenantScope({ _id: req.params.id }, schoolId)).lean();
     if (!source) throw httpError(404, 'Menu not found');
     const copy = await Menu.create({
+      schoolId: source.schoolId ?? toSchoolObjectId(schoolId),
       date: req.body?.date ?? source.date,
       mealType: source.mealType,
       expectedServings: source.expectedServings,
@@ -141,7 +157,8 @@ export const duplicateMenu = async (req, res, next) => {
 
 export const publishMenu = async (req, res, next) => {
   try {
-    const existing = await Menu.findById(req.params.id).lean();
+    const schoolId = resolveSchoolId(req);
+    const existing = await Menu.findOne(applyTenantScope({ _id: req.params.id }, schoolId)).lean();
     if (!existing) throw httpError(404, 'Menu not found');
 
     if (existing.status !== 'Draft') {
@@ -158,7 +175,7 @@ export const publishMenu = async (req, res, next) => {
     }
 
     const menu = await Menu.findOneAndUpdate(
-      { _id: req.params.id, status: 'Draft' },
+      applyTenantScope({ _id: req.params.id, status: 'Draft' }, schoolId),
       { $set: { status: 'Published', publishedAt: new Date() } },
       { returnDocument: 'after', runValidators: true }
     );
@@ -172,7 +189,7 @@ export const publishMenu = async (req, res, next) => {
 
 export const getMenuNutrition = async (req, res, next) => {
   try {
-    const data = await menuService.getMenuNutrition(req.params.id, req.query.guidelineId);
+    const data = await menuService.getMenuNutrition(req.params.id, req.query.guidelineId, resolveSchoolId(req));
     res.json({ success: true, message: 'Menu nutrition retrieved successfully', data });
   } catch (err) {
     next(err);
@@ -181,7 +198,7 @@ export const getMenuNutrition = async (req, res, next) => {
 
 export const getDailyMenus = async (req, res, next) => {
   try {
-    const data = await menuService.getDailyMenus(req.validatedQuery?.date ?? req.query.date);
+    const data = await menuService.getDailyMenus(req.validatedQuery?.date ?? req.query.date, resolveSchoolId(req));
     res.json({ success: true, message: 'Daily menus retrieved successfully', data });
   } catch (err) {
     next(err);
@@ -190,7 +207,7 @@ export const getDailyMenus = async (req, res, next) => {
 
 export const getWeeklyMenus = async (req, res, next) => {
   try {
-    const data = await menuService.getWeeklyMenus(req.validatedQuery?.start ?? req.query.start);
+    const data = await menuService.getWeeklyMenus(req.validatedQuery?.start ?? req.query.start, resolveSchoolId(req));
     res.json({ success: true, message: 'Weekly menus retrieved successfully', data });
   } catch (err) {
     next(err);
@@ -199,7 +216,8 @@ export const getWeeklyMenus = async (req, res, next) => {
 
 export const completeMenu = async (req, res, next) => {
   try {
-    const existing = await Menu.findById(req.params.id).lean();
+    const schoolId = resolveSchoolId(req);
+    const existing = await Menu.findOne(applyTenantScope({ _id: req.params.id }, schoolId)).lean();
     if (!existing) throw httpError(404, 'Menu not found');
 
     if (existing.status !== 'Published') {
@@ -207,7 +225,7 @@ export const completeMenu = async (req, res, next) => {
     }
 
     const menu = await Menu.findOneAndUpdate(
-      { _id: req.params.id, status: 'Published' },
+      applyTenantScope({ _id: req.params.id, status: 'Published' }, schoolId),
       { $set: { status: 'Completed', completedAt: new Date() } },
       { returnDocument: 'after', runValidators: true }
     );
@@ -223,8 +241,10 @@ const round4 = (n) => Number(Number(n).toFixed(4));
 
 export const getMenuRequirements = async (req, res, next) => {
   try {
-    const menu = await Menu.findById(req.params.id).lean();
+    const schoolId = resolveSchoolId(req);
+    const menu = await Menu.findOne(applyTenantScope({ _id: req.params.id }, schoolId)).lean();
     if (!menu) throw httpError(404, 'Menu not found');
+    const effectiveSchoolId = menu.schoolId ?? toSchoolObjectId(schoolId);
 
     const lines = (menu.items ?? []).flatMap((item) => item.ingredients ?? []);
     if (lines.length === 0) {
@@ -247,7 +267,7 @@ export const getMenuRequirements = async (req, res, next) => {
     const ingredientIds = [...new Set(lines.map((l) => String(l.ingredient)))];
     const ingredientDocs = await mongoose
       .model(INGREDIENT_MODEL)
-      .find({ _id: { $in: ingredientIds } })
+      .find(applyTenantScope({ _id: { $in: ingredientIds } }, effectiveSchoolId))
       .select('_id name unit')
       .lean();
     const ingredientMap = new Map(ingredientDocs.map((doc) => [String(doc._id), doc]));
@@ -294,7 +314,7 @@ export const getMenuRequirements = async (req, res, next) => {
       })
     );
 
-    const availability = await checkAvailability(availabilityInput);
+    const availability = await checkAvailability(availabilityInput, effectiveSchoolId);
 
     const requirements = availability.results.map((r) => {
       const required = round4(r.required);
