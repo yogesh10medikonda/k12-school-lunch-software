@@ -109,6 +109,7 @@ function ForgotPasswordContent() {
         method: 'POST',
         body: JSON.stringify({ email: trimmed }),
       });
+      setCode('');
       setInfo(
         res.message ||
           'If an active account exists for that email, a fresh 6-digit code has been sent.'

@@ -57,51 +57,88 @@ function issueUserToken(user, secret) {
 }
 
 async function consumeMatchingOtp({ userId, email, purposes, code, secret }) {
-  const record = await AuthCode.findOne({
+  const now = new Date();
+  const records = await AuthCode.find({
     userId,
     email,
     purpose: { $in: purposes },
     consumedAt: null,
-    expiresAt: { $gt: new Date() },
+    expiresAt: { $gt: now },
   })
     .select('+codeHash')
-    .sort({ createdAt: -1 });
+    .sort({ createdAt: -1 })
+    .limit(5);
 
-  if (!record) {
+  if (records.length === 0) {
+    console.warn('[auth][otp] rejected: no_active_code', { purposes });
     return false;
   }
 
-  if (record.attempts >= MAX_OTP_ATTEMPTS) {
-    await AuthCode.updateOne(
-      { _id: record._id, consumedAt: null },
-      { $set: { consumedAt: new Date() } }
-    );
-    return false;
-  }
-
-  const matched = verifyOtpHash(record.purpose, email, code, record.codeHash, secret);
-  if (!matched) {
-    const bumped = await AuthCode.findByIdAndUpdate(
-      record._id,
-      { $inc: { attempts: 1 } },
-      { returnDocument: 'after' }
-    ).lean();
-    if (bumped && bumped.attempts >= MAX_OTP_ATTEMPTS) {
+  const activeRecords = [];
+  for (const record of records) {
+    if (record.attempts >= MAX_OTP_ATTEMPTS) {
       await AuthCode.updateOne(
         { _id: record._id, consumedAt: null },
         { $set: { consumedAt: new Date() } }
       );
+      continue;
     }
+    activeRecords.push(record);
+  }
+
+  if (activeRecords.length === 0) {
+    console.warn('[auth][otp] rejected: attempts_exhausted', { purposes });
+    return false;
+  }
+
+  let matchedRecord = null;
+  for (const record of activeRecords) {
+    if (verifyOtpHash(record.purpose, email, code, record.codeHash, secret)) {
+      matchedRecord = record;
+      break;
+    }
+  }
+
+  if (!matchedRecord) {
+    for (const record of activeRecords) {
+      const bumped = await AuthCode.findByIdAndUpdate(
+        record._id,
+        { $inc: { attempts: 1 } },
+        { returnDocument: 'after' }
+      ).lean();
+      if (bumped && bumped.attempts >= MAX_OTP_ATTEMPTS) {
+        await AuthCode.updateOne(
+          { _id: record._id, consumedAt: null },
+          { $set: { consumedAt: new Date() } }
+        );
+      }
+    }
+    const latest = activeRecords[0];
+    console.warn('[auth][otp] rejected: hash_mismatch', {
+      checkedPurposes: activeRecords.map((r) => r.purpose),
+      latestAgeSec: latest.createdAt
+        ? Math.round((Date.now() - new Date(latest.createdAt).getTime()) / 1000)
+        : null,
+      latestTtlLeftSec: Math.round((new Date(latest.expiresAt).getTime() - Date.now()) / 1000),
+      latestAttempts: latest.attempts + 1,
+    });
     return false;
   }
 
   const claimed = await AuthCode.findOneAndUpdate(
-    { _id: record._id, consumedAt: null },
+    { _id: matchedRecord._id, consumedAt: null },
     { $set: { consumedAt: new Date() } },
     { returnDocument: 'after' }
   ).lean();
 
-  return Boolean(claimed);
+  if (!claimed) {
+    console.warn('[auth][otp] rejected: race_claim_failed', {
+      purpose: matchedRecord.purpose,
+    });
+    return false;
+  }
+
+  return true;
 }
 
 export async function login(req, res, next) {
@@ -243,6 +280,7 @@ export async function forgotPassword(req, res, next) {
     }).lean();
 
     if (recent) {
+      console.warn('[auth][otp] skipped_send: cooldown_active', { purpose: 'password_reset' });
       return res.json({ success: true, message: genericMessage });
     }
 
@@ -292,6 +330,7 @@ export async function resetPassword(req, res, next) {
 
     const user = await User.findOne({ email }).select('+passwordHash');
     if (!user || !user.isActive) {
+      console.warn('[auth][otp] rejected:', !user ? 'user_not_found' : 'user_inactive');
       throw new ApiError(400, 'Invalid or expired verification code');
     }
 
