@@ -46,6 +46,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [monitoredSchoolId, setMonitoredSchoolId] = React.useState('');
   const [monitoredSchoolName, setMonitoredSchoolName] = React.useState('');
+  const [schoolChecked, setSchoolChecked] = React.useState(false);
 
   const isPublicRoute = isPublicPath(currentPath);
 
@@ -53,6 +54,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     const syncSchool = () => {
       setMonitoredSchoolId(getActiveSchoolId());
       setMonitoredSchoolName(getActiveSchoolName());
+      setSchoolChecked(true);
     };
     syncSchool();
     window.addEventListener('nk:school-changed', syncSchool);
@@ -76,6 +78,21 @@ export function AppLayout({ children }: AppLayoutProps) {
     };
   }, [isSuperAdmin, monitoredSchoolId, monitoredSchoolName]);
 
+  const isAllowedWithoutSchool =
+    currentPath === '/settings' ||
+    currentPath === '/reports/admin-analytics' ||
+    currentPath === '/admin/cms' ||
+    currentPath.startsWith('/admin/') ||
+    currentPath.startsWith('/super-admin');
+
+  const shouldBlockSchoolView =
+    !isPublicRoute &&
+    isReady &&
+    isAuthenticated &&
+    isSuperAdmin &&
+    !isAllowedWithoutSchool &&
+    (!schoolChecked || !monitoredSchoolId);
+
   React.useEffect(() => {
     if (!isReady) return;
     if (!isPublicRoute && !isAuthenticated) {
@@ -84,12 +101,6 @@ export function AppLayout({ children }: AppLayoutProps) {
       );
       return;
     }
-    const isAllowedWithoutSchool =
-      currentPath === '/settings' ||
-      currentPath === '/reports/admin-analytics' ||
-      currentPath === '/admin/cms' ||
-      currentPath.startsWith('/admin/') ||
-      currentPath.startsWith('/super-admin');
     if (
       !isPublicRoute &&
       isAuthenticated &&
@@ -99,7 +110,15 @@ export function AppLayout({ children }: AppLayoutProps) {
     ) {
       router.replace('/super-admin');
     }
-  }, [isReady, isPublicRoute, isAuthenticated, isSuperAdmin, currentPath, router]);
+  }, [
+    isReady,
+    isPublicRoute,
+    isAuthenticated,
+    isSuperAdmin,
+    isAllowedWithoutSchool,
+    currentPath,
+    router,
+  ]);
 
   const handleExitMonitoring = () => {
     setActiveSchoolId(null);
@@ -172,6 +191,13 @@ export function AppLayout({ children }: AppLayoutProps) {
             isSidebarCollapsed ? 'lg:pl-16' : 'lg:pl-64'
           )}
         >
+          {shouldBlockSchoolView && (
+            <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center gap-3 bg-slate-950 text-slate-100">
+              <Loader2 className="h-6 w-6 animate-spin text-violet-400" aria-hidden="true" />
+              <p className="text-sm font-semibold">Opening Super Admin Console...</p>
+            </div>
+          )}
+
           {isSuperAdmin && monitoredSchoolId && (
             <div
               role="status"

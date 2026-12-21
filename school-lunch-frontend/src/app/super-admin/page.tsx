@@ -27,6 +27,11 @@ import {
   Eye,
   EyeOff,
   Inbox,
+  Download,
+  UserPlus,
+  Sparkles,
+  Copy,
+  Check,
 } from 'lucide-react';
 
 import {
@@ -35,7 +40,7 @@ import {
   getActiveSchoolName,
   setActiveSchoolId,
 } from '@/lib/api/client';
-import { useRole } from '@/lib/auth/roles';
+import { useRole, USER_ROLES, type UserRole } from '@/lib/auth/roles';
 import {
   listOnboardingRequests,
   updateOnboardingStatus,
@@ -67,7 +72,11 @@ type SchoolRecord = {
   createdAt?: string;
 };
 
-type RequestFilter = 'All' | 'Pending' | 'Approved' | 'Rejected';
+type SchoolStatusFilter = 'All' | 'Active' | 'Suspended' | 'NoStaff';
+type SchoolSort = 'newest' | 'name' | 'students' | 'staff';
+type RequestFilter = 'All' | 'Pending' | 'Stale' | 'Approved' | 'Rejected';
+
+const STALE_REQUEST_MS = 3 * 24 * 60 * 60 * 1000;
 
 const EDITABLE_ONBOARDING_STATUSES: EditableOnboardingStatus[] = [
   'New',
@@ -103,21 +112,67 @@ const EMPTY_CREATE_FORM = {
   adminPassword: '',
 };
 
+const EMPTY_STAFF_FORM = {
+  name: '',
+  email: '',
+  role: 'Administrator' as UserRole,
+  password: '',
+};
+
+function escapeCsvCell(value: unknown): string {
+  const str = String(value ?? '');
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function downloadCsv(filename: string, headers: string[], rows: unknown[][]): void {
+  const csvLines = [
+    headers.map(escapeCsvCell).join(','),
+    ...rows.map((row) => row.map(escapeCsvCell).join(',')),
+  ];
+  const blob = new Blob([csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+function normalizeKey(value?: string): string {
+  return (value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function isStalePendingRequest(req: OnboardingRequestRecord): boolean {
+  if (req.status !== 'New' && req.status !== 'Contacted') return false;
+  if (!req.createdAt) return false;
+  return Date.now() - new Date(req.createdAt).getTime() >= STALE_REQUEST_MS;
+}
+
 export default function SuperAdminConsolePage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { currentUser, isAuthenticated, isSuperAdmin, isReady, logout } = useRole();
+
+  const schoolRoleOptions = React.useMemo(
+    () => USER_ROLES.filter((role) => role !== 'Super Admin'),
+    []
+  );
 
   const [schools, setSchools] = React.useState<SchoolRecord[]>([]);
   const [loadingSchools, setLoadingSchools] = React.useState(false);
   const [schoolsError, setSchoolsError] = React.useState('');
   const [actingSchoolId, setActingSchoolId] = React.useState<string | null>(null);
   const [schoolSearch, setSchoolSearch] = React.useState('');
-  const [schoolStatusFilter, setSchoolStatusFilter] = React.useState<'All' | 'Active' | 'Suspended'>('All');
+  const [schoolStatusFilter, setSchoolStatusFilter] = React.useState<SchoolStatusFilter>('All');
+  const [schoolSort, setSchoolSort] = React.useState<SchoolSort>('newest');
 
   const [requests, setRequests] = React.useState<OnboardingRequestRecord[]>([]);
   const [loadingRequests, setLoadingRequests] = React.useState(false);
   const [requestsError, setRequestsError] = React.useState('');
+  const [requestSearch, setRequestSearch] = React.useState('');
   const [requestFilter, setRequestFilter] = React.useState<RequestFilter>('All');
   const [confirmApproveId, setConfirmApproveId] = React.useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(null);
@@ -139,7 +194,16 @@ export default function SuperAdminConsolePage() {
   const [showAdminPw, setShowAdminPw] = React.useState(false);
   const [creatingSchool, setCreatingSchool] = React.useState(false);
   const [createError, setCreateError] = React.useState('');
+
+  // School Summary modal (summary first -> full workspace)
   const [summarySchool, setSummarySchool] = React.useState<SchoolRecord | null>(null);
+  const [copiedSchoolId, setCopiedSchoolId] = React.useState(false);
+  const [showAddStaffForm, setShowAddStaffForm] = React.useState(false);
+  const [staffForm, setStaffForm] = React.useState(EMPTY_STAFF_FORM);
+  const [showStaffPw, setShowStaffPw] = React.useState(false);
+  const [addingStaff, setAddingStaff] = React.useState(false);
+  const [addStaffError, setAddStaffError] = React.useState('');
+  const [addStaffSuccess, setAddStaffSuccess] = React.useState('');
 
   React.useEffect(() => {
     const syncSchool = () => {
@@ -194,6 +258,26 @@ export default function SuperAdminConsolePage() {
     void loadRequests();
   }, [isSuperAdmin, loadSchools, loadRequests]);
 
+  const openSchoolSummary = (school: SchoolRecord) => {
+    setSummarySchool(school);
+    setCopiedSchoolId(false);
+    setShowAddStaffForm(false);
+    setStaffForm(EMPTY_STAFF_FORM);
+    setShowStaffPw(false);
+    setAddStaffError('');
+    setAddStaffSuccess('');
+  };
+
+  const handleCopySchoolId = async (id: string) => {
+    try {
+      await navigator.clipboard.writeText(id);
+      setCopiedSchoolId(true);
+      window.setTimeout(() => setCopiedSchoolId(false), 1800);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
+
   const handleRefreshAll = () => {
     void loadSchools();
     void loadRequests();
@@ -224,6 +308,9 @@ export default function SuperAdminConsolePage() {
           prev.map((s) => (s._id === school._id ? { ...s, ...res.data } : s))
         );
       }
+      setSummarySchool((prev) =>
+        prev && prev._id === school._id ? { ...prev, status: nextStatus } : prev
+      );
       setNotice({
         kind: 'success',
         text: `${school.name} is now ${nextStatus}.`,
@@ -233,6 +320,25 @@ export default function SuperAdminConsolePage() {
     } finally {
       setActingSchoolId(null);
     }
+  };
+
+  const handlePrefillMentorDemo = () => {
+    setCreateError('');
+    setCreateForm({
+      ...EMPTY_CREATE_FORM,
+      name: 'NutriKitchen Demo School',
+      country: 'India',
+      schoolType: 'Private',
+      gradeRange: 'K-12',
+      approxStudents: '450',
+      mealsPerDay: 'Breakfast and lunch',
+      contactName: 'Demo School Admin',
+      contactEmail: 'demo@nutrikitchen.cv',
+      createAdmin: true,
+      adminName: 'Demo School Admin',
+      adminEmail: 'demo@nutrikitchen.cv',
+      adminPassword: '',
+    });
   };
 
   const handleCreateSchool = async (e: React.FormEvent) => {
@@ -341,6 +447,58 @@ export default function SuperAdminConsolePage() {
     }
   };
 
+  const handleAddStaffToSchool = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!summarySchool || addingStaff) return;
+
+    const cleanName = staffForm.name.trim();
+    const cleanEmail = staffForm.email.trim().toLowerCase();
+    if (cleanName.length < 2) {
+      setAddStaffError('Staff name must be at least 2 characters.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setAddStaffError('Enter a valid email address.');
+      return;
+    }
+    if (staffForm.password.length < 10) {
+      setAddStaffError('Password must be at least 10 characters.');
+      return;
+    }
+
+    setAddingStaff(true);
+    setAddStaffError('');
+    setAddStaffSuccess('');
+    try {
+      await apiClient<unknown>('/auth/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+          password: staffForm.password,
+          role: staffForm.role,
+          schoolId: summarySchool._id,
+        }),
+      });
+      setStaffForm(EMPTY_STAFF_FORM);
+      setAddStaffSuccess(`Added ${cleanEmail} as ${staffForm.role}. Ready to sign in at /login.`);
+      setSummarySchool((prev) =>
+        prev
+          ? {
+              ...prev,
+              userCount: Number(prev.userCount ?? 0) + 1,
+              activeUserCount: Number(prev.activeUserCount ?? prev.userCount ?? 0) + 1,
+            }
+          : prev
+      );
+      await loadSchools();
+    } catch (err) {
+      setAddStaffError(err instanceof Error ? err.message : 'Could not add staff account.');
+    } finally {
+      setAddingStaff(false);
+    }
+  };
+
   const handleRequestStatusChange = async (
     requestId: string,
     status: EditableOnboardingStatus
@@ -430,42 +588,190 @@ export default function SuperAdminConsolePage() {
     }
   };
 
+  const handleExportSchoolsCsv = () => {
+    downloadCsv(
+      `nutrikitchen-schools-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        'School ID',
+        'Name',
+        'Status',
+        'Country',
+        'Type',
+        'Grade Range',
+        'Approx. Students',
+        'Meals Per Day',
+        'Active Staff',
+        'Total Staff',
+        'Contact Name',
+        'Contact Email',
+        'Contact Phone',
+        'Created Date',
+      ],
+      filteredSchools.map((s) => [
+        s._id,
+        s.name,
+        s.status,
+        s.country || 'India',
+        s.schoolType || 'Public',
+        s.gradeRange || 'K-12',
+        Number(s.approxStudents ?? 0),
+        s.mealsPerDay || '',
+        Number(s.activeUserCount ?? s.userCount ?? 0),
+        Number(s.userCount ?? 0),
+        s.contactName || '',
+        s.contactEmail || '',
+        s.contactPhone || '',
+        s.createdAt ? new Date(s.createdAt).toLocaleDateString('en-IN') : '',
+      ])
+    );
+  };
+
+  const handleExportRequestsCsv = () => {
+    downloadCsv(
+      `nutrikitchen-onboarding-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        'School Name',
+        'Status',
+        'Contact Name',
+        'Email',
+        'Phone',
+        'Country',
+        'Type',
+        'Grade Range',
+        'Approx. Students',
+        'Meals Per Day',
+        'Submitted Date',
+      ],
+      filteredRequests.map((r) => [
+        r.schoolName,
+        r.status,
+        r.contactName,
+        r.email,
+        r.phone || '',
+        r.country,
+        r.schoolType,
+        r.gradeRange,
+        Number(r.approxStudents ?? 0),
+        r.mealsPerDay,
+        r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-IN') : '',
+      ])
+    );
+  };
+
   const handleSignOut = () => {
     logout();
     router.replace('/super-admin/login');
   };
 
+  // Platform Health & Duplicate checks
+  const healthInsights = React.useMemo(() => {
+    const noStaffSchools = schools.filter(
+      (s) => Number(s.activeUserCount ?? s.userCount ?? 0) === 0
+    );
+    const staleRequests = requests.filter(isStalePendingRequest);
+
+    const nameCounts = new Map<string, number>();
+    const emailCounts = new Map<string, number>();
+    for (const s of schools) {
+      const nKey = normalizeKey(s.name);
+      if (nKey) nameCounts.set(nKey, (nameCounts.get(nKey) || 0) + 1);
+      const eKey = normalizeKey(s.contactEmail);
+      if (eKey) emailCounts.set(eKey, (emailCounts.get(eKey) || 0) + 1);
+    }
+    const duplicateSchoolNames = Array.from(nameCounts.entries())
+      .filter(([, count]) => count > 1)
+      .map(([name]) => name);
+    const duplicateSchoolEmails = Array.from(emailCounts.entries())
+      .filter(([, count]) => count > 1)
+      .map(([email]) => email);
+
+    return {
+      noStaffSchools,
+      staleRequests,
+      duplicateSchoolNames,
+      duplicateSchoolEmails,
+    };
+  }, [schools, requests]);
+
+  const schoolTypeBreakdown = React.useMemo(() => {
+    const counts: Record<string, number> = {
+      Public: 0,
+      Private: 0,
+      Charter: 0,
+      Other: 0,
+    };
+    for (const s of schools) {
+      const key = s.schoolType && s.schoolType in counts ? s.schoolType : 'Other';
+      counts[key] += 1;
+    }
+    return counts;
+  }, [schools]);
+
   const filteredSchools = React.useMemo(() => {
     const q = schoolSearch.trim().toLowerCase();
-    return schools.filter((s) => {
-      if (schoolStatusFilter !== 'All' && s.status !== schoolStatusFilter) {
+    const list = schools.filter((s) => {
+      if (schoolStatusFilter === 'Active' && s.status !== 'Active') return false;
+      if (schoolStatusFilter === 'Suspended' && s.status !== 'Suspended') return false;
+      if (
+        schoolStatusFilter === 'NoStaff' &&
+        Number(s.activeUserCount ?? s.userCount ?? 0) > 0
+      ) {
         return false;
       }
       if (!q) return true;
       return (
         s.name.toLowerCase().includes(q) ||
         (s.contactEmail || '').toLowerCase().includes(q) ||
-        (s.country || '').toLowerCase().includes(q)
+        (s.country || '').toLowerCase().includes(q) ||
+        (s.slug || '').toLowerCase().includes(q)
       );
     });
-  }, [schools, schoolSearch, schoolStatusFilter]);
+
+    return [...list].sort((a, b) => {
+      if (schoolSort === 'name') return a.name.localeCompare(b.name);
+      if (schoolSort === 'students') {
+        return Number(b.approxStudents ?? 0) - Number(a.approxStudents ?? 0);
+      }
+      if (schoolSort === 'staff') {
+        return Number(b.userCount ?? 0) - Number(a.userCount ?? 0);
+      }
+      return (
+        new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+      );
+    });
+  }, [schools, schoolSearch, schoolStatusFilter, schoolSort]);
 
   const filteredRequests = React.useMemo(() => {
+    const q = requestSearch.trim().toLowerCase();
     return requests.filter((r) => {
-      if (requestFilter === 'All') return true;
-      if (requestFilter === 'Pending') {
-        return r.status === 'New' || r.status === 'Contacted';
+      if (requestFilter === 'Pending' && r.status !== 'New' && r.status !== 'Contacted') {
+        return false;
       }
-      return r.status === requestFilter;
+      if (requestFilter === 'Stale' && !isStalePendingRequest(r)) return false;
+      if (requestFilter === 'Approved' && r.status !== 'Approved') return false;
+      if (requestFilter === 'Rejected' && r.status !== 'Rejected') return false;
+      if (!q) return true;
+      return (
+        r.schoolName.toLowerCase().includes(q) ||
+        r.contactName.toLowerCase().includes(q) ||
+        r.email.toLowerCase().includes(q) ||
+        (r.country || '').toLowerCase().includes(q)
+      );
     });
-  }, [requests, requestFilter]);
+  }, [requests, requestSearch, requestFilter]);
 
   const activeSchoolsCount = schools.filter((s) => s.status === 'Active').length;
   const suspendedSchoolsCount = schools.filter((s) => s.status === 'Suspended').length;
   const pendingRequestsCount = requests.filter(
     (r) => r.status === 'New' || r.status === 'Contacted'
   ).length;
+  const approvedRequestsCount = requests.filter((r) => r.status === 'Approved').length;
+  const approvalRate =
+    requests.length > 0 ? Math.round((approvedRequestsCount / requests.length) * 100) : 0;
   const totalStaffCount = schools.reduce((sum, s) => sum + Number(s.userCount ?? 0), 0);
+  const totalStudentsServed = schools
+    .filter((s) => s.status === 'Active')
+    .reduce((sum, s) => sum + Number(s.approxStudents ?? 0), 0);
 
   if (!isReady || !isAuthenticated) {
     return (
@@ -510,6 +816,12 @@ export default function SuperAdminConsolePage() {
     );
   }
 
+  const hasHealthAlerts =
+    healthInsights.noStaffSchools.length > 0 ||
+    healthInsights.staleRequests.length > 0 ||
+    healthInsights.duplicateSchoolNames.length > 0 ||
+    healthInsights.duplicateSchoolEmails.length > 0;
+
   return (
     <div className="min-h-[100dvh] bg-[#f4f5f9] text-slate-900">
       {/* Standalone Platform Owner Header */}
@@ -524,7 +836,7 @@ export default function SuperAdminConsolePage() {
                 NutriKitchen OS · Super Admin Console
               </div>
               <div className="truncate text-[11px] text-violet-300">
-                {currentUser?.email} · All Client Schools
+                {currentUser?.email} · Central Platform Owner
               </div>
             </div>
           </div>
@@ -580,7 +892,7 @@ export default function SuperAdminConsolePage() {
                 onClick={() => router.push('/dashboard')}
                 className="h-8 gap-1 bg-violet-700 px-3 text-xs font-semibold text-white hover:bg-violet-800"
               >
-                Open Dashboard
+                Open Workspace
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
               <Button
@@ -627,7 +939,7 @@ export default function SuperAdminConsolePage() {
                   }
                   className="h-7 gap-1 bg-emerald-700 px-2.5 text-[11px] font-semibold text-white hover:bg-emerald-800"
                 >
-                  Monitor Now
+                  Open Workspace
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </Button>
               )}
@@ -665,16 +977,16 @@ export default function SuperAdminConsolePage() {
           <Card className="rounded-2xl border-slate-200/90 bg-white shadow-sm">
             <CardContent className="flex items-center justify-between p-5">
               <div>
-                <p className="text-xs font-medium text-slate-500">Pending Requests</p>
+                <p className="text-xs font-medium text-slate-500">Active Students Covered</p>
                 <p className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">
-                  {pendingRequestsCount.toLocaleString('en-IN')}
+                  {totalStudentsServed.toLocaleString('en-IN')}
                 </p>
                 <p className="mt-0.5 text-[11px] text-slate-500">
-                  New &amp; contacted awaiting approval
+                  Across {activeSchoolsCount} active school{activeSchoolsCount === 1 ? '' : 's'}
                 </p>
               </div>
-              <div className="rounded-2xl bg-sky-50 p-3 text-sky-700 ring-1 ring-sky-200/80">
-                <Inbox className="h-5 w-5" aria-hidden="true" />
+              <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700 ring-1 ring-emerald-200/80">
+                <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               </div>
             </CardContent>
           </Card>
@@ -682,16 +994,16 @@ export default function SuperAdminConsolePage() {
           <Card className="rounded-2xl border-slate-200/90 bg-white shadow-sm">
             <CardContent className="flex items-center justify-between p-5">
               <div>
-                <p className="text-xs font-medium text-slate-500">Total Requests</p>
+                <p className="text-xs font-medium text-slate-500">Pending Requests</p>
                 <p className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">
-                  {requests.length.toLocaleString('en-IN')}
+                  {pendingRequestsCount.toLocaleString('en-IN')}
                 </p>
                 <p className="mt-0.5 text-[11px] text-slate-500">
-                  {requests.filter((r) => r.status === 'Approved').length} approved
+                  {approvalRate}% approval rate ({approvedRequestsCount}/{requests.length})
                 </p>
               </div>
-              <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700 ring-1 ring-emerald-200/80">
-                <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+              <div className="rounded-2xl bg-sky-50 p-3 text-sky-700 ring-1 ring-sky-200/80">
+                <Inbox className="h-5 w-5" aria-hidden="true" />
               </div>
             </CardContent>
           </Card>
@@ -714,16 +1026,139 @@ export default function SuperAdminConsolePage() {
           </Card>
         </div>
 
+        {/* Portfolio Snapshot + Health Alerts */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <Card className="rounded-2xl border-slate-200/90 bg-white shadow-sm lg:col-span-2">
+            <CardContent className="space-y-3 p-5">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Portfolio Mix by School Type
+                </h2>
+                <span className="text-xs font-semibold tabular-nums text-slate-600">
+                  {schools.length} total
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {(['Public', 'Private', 'Charter', 'Other'] as const).map((typeKey) => {
+                  const count = schoolTypeBreakdown[typeKey] || 0;
+                  const pct =
+                    schools.length > 0 ? Math.round((count / schools.length) * 100) : 0;
+                  return (
+                    <div
+                      key={typeKey}
+                      className="rounded-xl border border-slate-100 bg-slate-50/80 p-3"
+                    >
+                      <div className="flex items-baseline justify-between">
+                        <span className="text-xs font-semibold text-slate-700">{typeKey}</span>
+                        <span className="text-sm font-extrabold tabular-nums text-slate-900">
+                          {count}
+                        </span>
+                      </div>
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                        <div
+                          className="h-full rounded-full bg-violet-600 transition-all"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <p className="mt-1 text-[10px] tabular-nums text-slate-500">{pct}%</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card
+            className={`rounded-2xl shadow-sm ${
+              hasHealthAlerts
+                ? 'border-amber-300 bg-amber-50/70'
+                : 'border-emerald-200 bg-emerald-50/60'
+            }`}
+          >
+            <CardContent className="space-y-2.5 p-5">
+              <div className="flex items-center gap-2">
+                {hasHealthAlerts ? (
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                ) : (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                )}
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Platform Health Checks
+                </h2>
+              </div>
+
+              {!hasHealthAlerts ? (
+                <p className="text-xs leading-relaxed text-emerald-900">
+                  All schools have active staff accounts, no duplicate names or emails detected, and no pending onboarding requests older than 3 days.
+                </p>
+              ) : (
+                <div className="space-y-1.5 text-xs text-amber-950">
+                  {healthInsights.noStaffSchools.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSchoolStatusFilter('NoStaff')}
+                      className="flex w-full items-center justify-between rounded-lg bg-white/80 px-2.5 py-1.5 text-left font-medium transition hover:bg-white"
+                    >
+                      <span>Schools with 0 active staff</span>
+                      <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold">
+                        {healthInsights.noStaffSchools.length}
+                      </span>
+                    </button>
+                  )}
+                  {healthInsights.staleRequests.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setRequestFilter('Stale')}
+                      className="flex w-full items-center justify-between rounded-lg bg-white/80 px-2.5 py-1.5 text-left font-medium transition hover:bg-white"
+                    >
+                      <span>Requests waiting 3+ days</span>
+                      <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold">
+                        {healthInsights.staleRequests.length}
+                      </span>
+                    </button>
+                  )}
+                  {(healthInsights.duplicateSchoolNames.length > 0 ||
+                    healthInsights.duplicateSchoolEmails.length > 0) && (
+                    <div className="rounded-lg bg-white/80 px-2.5 py-1.5 text-[11px] font-medium text-rose-800">
+                      Duplicate detected:{' '}
+                      {healthInsights.duplicateSchoolNames.length > 0
+                        ? `${healthInsights.duplicateSchoolNames.length} name(s)`
+                        : ''}
+                      {healthInsights.duplicateSchoolNames.length > 0 &&
+                      healthInsights.duplicateSchoolEmails.length > 0
+                        ? ' & '
+                        : ''}
+                      {healthInsights.duplicateSchoolEmails.length > 0
+                        ? `${healthInsights.duplicateSchoolEmails.length} email(s)`
+                        : ''}
+                    </div>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
         {/* CLIENT SCHOOLS SECTION */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-slate-900">Client Schools &amp; Monitoring</h2>
               <p className="text-xs text-slate-600 sm:text-sm">
-                Create a client or demo school workspace, suspend/activate tenants, or jump into any school&apos;s dashboard.
+                Click <strong>Monitor School</strong> to inspect its summary snapshot first, add staff, or jump straight into the full school workspace.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={filteredSchools.length === 0}
+                onClick={handleExportSchoolsCsv}
+                className="h-9 gap-1.5 px-3 text-xs font-semibold"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Export CSV
+              </Button>
               <Button
                 type="button"
                 variant="outline"
@@ -766,21 +1201,42 @@ export default function SuperAdminConsolePage() {
               />
             </div>
 
-            <div className="flex items-center gap-1.5">
-              {(['All', 'Active', 'Suspended'] as const).map((status) => (
-                <button
-                  key={status}
-                  type="button"
-                  onClick={() => setSchoolStatusFilter(status)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                    schoolStatusFilter === status
-                      ? 'bg-slate-900 text-white'
-                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                  }`}
-                >
-                  {status}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { key: 'All', label: 'All' },
+                    { key: 'Active', label: 'Active' },
+                    { key: 'Suspended', label: 'Suspended' },
+                    { key: 'NoStaff', label: 'No Staff' },
+                  ] as const
+                ).map(({ key, label }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setSchoolStatusFilter(key)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      schoolStatusFilter === key
+                        ? 'bg-slate-900 text-white'
+                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <select
+                aria-label="Sort client schools"
+                value={schoolSort}
+                onChange={(e) => setSchoolSort(e.target.value as SchoolSort)}
+                className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 outline-none focus:border-violet-500"
+              >
+                <option value="newest">Sort: Newest</option>
+                <option value="name">Sort: Name (A–Z)</option>
+                <option value="students">Sort: Most Students</option>
+                <option value="staff">Sort: Most Staff</option>
+              </select>
             </div>
           </div>
 
@@ -809,6 +1265,7 @@ export default function SuperAdminConsolePage() {
               {filteredSchools.map((school) => {
                 const isSelected = monitoredSchoolId === school._id;
                 const isBusy = actingSchoolId === school._id;
+                const activeCount = Number(school.activeUserCount ?? school.userCount ?? 0);
                 return (
                   <Card
                     key={school._id}
@@ -834,6 +1291,11 @@ export default function SuperAdminConsolePage() {
                             >
                               {school.status}
                             </span>
+                            {activeCount === 0 && (
+                              <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold text-amber-800 ring-1 ring-amber-200">
+                                Needs Admin
+                              </span>
+                            )}
                             {isSelected && (
                               <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-[10px] font-semibold text-violet-800 ring-1 ring-violet-300">
                                 Monitoring
@@ -854,8 +1316,7 @@ export default function SuperAdminConsolePage() {
                           )}
                         </div>
                         <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-slate-700">
-                          {Number(school.activeUserCount ?? school.userCount ?? 0)} /{' '}
-                          {Number(school.userCount ?? 0)} active staff
+                          {activeCount} / {Number(school.userCount ?? 0)} active staff
                         </span>
                       </div>
 
@@ -877,7 +1338,7 @@ export default function SuperAdminConsolePage() {
                           </Button>
                           <Button
                             type="button"
-                            onClick={() => setSummarySchool(school)}
+                            onClick={() => openSchoolSummary(school)}
                             className="h-8 gap-1 bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800"
                           >
                             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
@@ -902,19 +1363,56 @@ export default function SuperAdminConsolePage() {
                 Accept new schools from <span className="font-mono">/onboarding</span>, create their Administrator login, and send or resend setup codes.
               </p>
             </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={filteredRequests.length === 0}
+                onClick={handleExportRequestsCsv}
+                className="h-8 gap-1.5 px-3 text-xs font-semibold"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Export CSV
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="relative w-full max-w-sm">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                value={requestSearch}
+                onChange={(e) => setRequestSearch(e.target.value)}
+                placeholder="Search requests by school, contact, email..."
+                className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              />
+            </div>
+
             <div className="flex flex-wrap items-center gap-1.5">
-              {(['All', 'Pending', 'Approved', 'Rejected'] as const).map((tab) => (
+              {(
+                [
+                  { key: 'All', label: 'All' },
+                  { key: 'Pending', label: 'Pending' },
+                  { key: 'Stale', label: 'Stale 3d+' },
+                  { key: 'Approved', label: 'Approved' },
+                  { key: 'Rejected', label: 'Rejected' },
+                ] as const
+              ).map(({ key, label }) => (
                 <button
-                  key={tab}
+                  key={key}
                   type="button"
-                  onClick={() => setRequestFilter(tab)}
+                  onClick={() => setRequestFilter(key)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                    requestFilter === tab
+                    requestFilter === key
                       ? 'bg-slate-900 text-white'
                       : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                   }`}
                 >
-                  {tab}
+                  {label}
                 </button>
               ))}
             </div>
@@ -948,6 +1446,7 @@ export default function SuperAdminConsolePage() {
                   ONBOARDING_STATUS_BADGES[req.status] ??
                   'bg-slate-100 text-slate-700 ring-1 ring-slate-200';
                 const rowErr = requestRowError[req._id];
+                const isStale = isStalePendingRequest(req);
                 const linkedSchool =
                   req.status === 'Approved'
                     ? schools.find(
@@ -961,7 +1460,11 @@ export default function SuperAdminConsolePage() {
                 return (
                   <Card
                     key={req._id}
-                    className="rounded-3xl border-slate-200/90 bg-white shadow-sm transition-all hover:border-emerald-300"
+                    className={`rounded-3xl bg-white shadow-sm transition-all ${
+                      isStale
+                        ? 'border-amber-300 hover:border-amber-400'
+                        : 'border-slate-200/90 hover:border-emerald-300'
+                    }`}
                   >
                     <CardContent className="space-y-3.5 p-5">
                       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -973,6 +1476,11 @@ export default function SuperAdminConsolePage() {
                             <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${badgeClass}`}>
                               {req.status}
                             </span>
+                            {isStale && (
+                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+                                3d+ waiting
+                              </span>
+                            )}
                           </div>
                           <p className="break-words text-xs font-medium text-slate-700">
                             {req.contactName} ·{' '}
@@ -1033,13 +1541,11 @@ export default function SuperAdminConsolePage() {
                               {linkedSchool && (
                                 <Button
                                   type="button"
-                                  onClick={() =>
-                                    handleMonitorSchool(linkedSchool._id, linkedSchool.name)
-                                  }
+                                  onClick={() => openSchoolSummary(linkedSchool)}
                                   className="h-8 gap-1 bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800"
                                 >
                                   <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                                  Monitor
+                                  Summary
                                 </Button>
                               )}
                               <Button
@@ -1160,20 +1666,22 @@ export default function SuperAdminConsolePage() {
         </section>
       </main>
 
-      {/* SCHOOL SUMMARY MODAL (SUMMARY FIRST -> FULL WORKSPACE) */}
+      {/* SCHOOL SUMMARY MODAL (SUMMARY FIRST -> ADD STAFF OR FULL WORKSPACE) */}
       {summarySchool && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
-          onClick={() => setSummarySchool(null)}
+          onClick={() => {
+            if (!addingStaff) setSummarySchool(null);
+          }}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="summary-school-title"
-            className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-5 flex items-start justify-between gap-3">
+            <div className="mb-4 flex items-start justify-between gap-3">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 id="summary-school-title" className="break-words text-lg font-bold text-slate-900">
@@ -1189,19 +1697,47 @@ export default function SuperAdminConsolePage() {
                     {summarySchool.status}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500">
-                  Quick school snapshot — open the full workspace below to inspect menus, inventory, waste, and POs.
-                </p>
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                  <span className="font-mono">ID: {summarySchool._id}</span>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopySchoolId(summarySchool._id)}
+                    className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-semibold text-violet-700 hover:bg-violet-50"
+                  >
+                    {copiedSchoolId ? (
+                      <>
+                        <Check className="h-3 w-3" aria-hidden="true" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" aria-hidden="true" />
+                        Copy ID
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
               <button
                 type="button"
                 aria-label="Close summary"
-                onClick={() => setSummarySchool(null)}
+                onClick={() => {
+                  if (!addingStaff) setSummarySchool(null);
+                }}
                 className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
+
+            {Number(summarySchool.activeUserCount ?? summarySchool.userCount ?? 0) === 0 && (
+              <div className="mb-4 flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                <span>
+                  This school has <strong>0 active staff logins</strong>. Use <strong>Add Staff / Admin</strong> below to create an Administrator login immediately.
+                </span>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
@@ -1211,11 +1747,30 @@ export default function SuperAdminConsolePage() {
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
-                <p className="text-[11px] font-medium text-slate-500">Active Staff</p>
+                <p className="text-[11px] font-medium text-slate-500">Active / Total Staff</p>
                 <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900">
                   {Number(summarySchool.activeUserCount ?? summarySchool.userCount ?? 0)} /{' '}
                   {Number(summarySchool.userCount ?? 0)}
                 </p>
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                  <div
+                    className="h-full rounded-full bg-emerald-600"
+                    style={{
+                      width: `${
+                        Number(summarySchool.userCount ?? 0) > 0
+                          ? Math.min(
+                              100,
+                              Math.round(
+                                (Number(summarySchool.activeUserCount ?? 0) /
+                                  Number(summarySchool.userCount ?? 1)) *
+                                  100
+                              )
+                            )
+                          : 0
+                      }%`,
+                    }}
+                  />
+                </div>
               </div>
               <div className="col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 sm:col-span-1">
                 <p className="text-[11px] font-medium text-slate-500">Grade Range</p>
@@ -1243,8 +1798,14 @@ export default function SuperAdminConsolePage() {
                   {summarySchool.contactEmail ? ` (${summarySchool.contactEmail})` : ''}
                 </span>
               </div>
+              {summarySchool.contactPhone && (
+                <div className="flex flex-wrap justify-between gap-2">
+                  <span className="font-medium text-slate-500">Phone</span>
+                  <span className="font-semibold">{summarySchool.contactPhone}</span>
+                </div>
+              )}
               <div className="flex flex-wrap justify-between gap-2">
-                <span className="font-medium text-slate-500">Created</span>
+                <span className="font-medium text-slate-500">Added On</span>
                 <span className="font-semibold">
                   {summarySchool.createdAt
                     ? new Date(summarySchool.createdAt).toLocaleDateString('en-IN')
@@ -1253,20 +1814,117 @@ export default function SuperAdminConsolePage() {
               </div>
             </div>
 
+            {/* Inline Add Staff / Admin Panel */}
+            <div className="mt-4 rounded-2xl border border-violet-200/80 bg-violet-50/50 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-violet-950">
+                  <UserPlus className="h-4 w-4 text-violet-700" aria-hidden="true" />
+                  <span>Provision Staff / Admin for this School</span>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setShowAddStaffForm((v) => !v);
+                    setAddStaffError('');
+                    setAddStaffSuccess('');
+                  }}
+                  className="h-7 border-violet-300 bg-white px-2.5 text-[11px] font-semibold text-violet-800 hover:bg-violet-100"
+                >
+                  {showAddStaffForm ? 'Hide Form' : 'Add Staff / Admin'}
+                </Button>
+              </div>
+
+              {addStaffSuccess && (
+                <p className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+                  {addStaffSuccess}
+                </p>
+              )}
+
+              {showAddStaffForm && (
+                <form onSubmit={handleAddStaffToSchool} className="mt-3 space-y-3">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <input
+                      type="text"
+                      required
+                      value={staffForm.name}
+                      onChange={(e) => setStaffForm((p) => ({ ...p, name: e.target.value }))}
+                      placeholder="Full name"
+                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-violet-500"
+                    />
+                    <input
+                      type="email"
+                      required
+                      value={staffForm.email}
+                      onChange={(e) => setStaffForm((p) => ({ ...p, email: e.target.value }))}
+                      placeholder="Email (e.g. demo@nutrikitchen.cv)"
+                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-violet-500"
+                    />
+                    <select
+                      aria-label="Staff role"
+                      value={staffForm.role}
+                      onChange={(e) =>
+                        setStaffForm((p) => ({ ...p, role: e.target.value as UserRole }))
+                      }
+                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-violet-500"
+                    >
+                      {schoolRoleOptions.map((role) => (
+                        <option key={role} value={role}>
+                          {role}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="relative">
+                      <input
+                        type={showStaffPw ? 'text' : 'password'}
+                        required
+                        minLength={10}
+                        autoComplete="new-password"
+                        value={staffForm.password}
+                        onChange={(e) =>
+                          setStaffForm((p) => ({ ...p, password: e.target.value }))
+                        }
+                        placeholder="Password (min 10 chars)"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 pr-9 text-xs outline-none focus:border-violet-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowStaffPw((v) => !v)}
+                        aria-label={showStaffPw ? 'Hide password' : 'Show password'}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                      >
+                        {showStaffPw ? (
+                          <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  {addStaffError && (
+                    <p role="alert" className="text-xs font-medium text-rose-700">
+                      {addStaffError}
+                    </p>
+                  )}
+                  <div className="flex justify-end">
+                    <Button
+                      type="submit"
+                      disabled={addingStaff}
+                      className="h-8 bg-violet-700 px-3.5 text-xs font-semibold text-white hover:bg-violet-800"
+                    >
+                      {addingStaff ? 'Creating...' : 'Create User'}
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </div>
+
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5">
               <Button
                 type="button"
                 variant="outline"
                 disabled={actingSchoolId === summarySchool._id}
-                onClick={async () => {
-                  const target = summarySchool;
-                  await handleToggleSchoolStatus(target);
-                  setSummarySchool((prev) =>
-                    prev && prev._id === target._id
-                      ? { ...prev, status: prev.status === 'Active' ? 'Suspended' : 'Active' }
-                      : prev
-                  );
-                }}
+                onClick={() => void handleToggleSchoolStatus(summarySchool)}
                 className="text-xs font-semibold"
               >
                 {summarySchool.status === 'Active' ? 'Suspend School' : 'Activate School'}
@@ -1314,25 +1972,36 @@ export default function SuperAdminConsolePage() {
             className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-4 flex items-start justify-between gap-3">
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 id="create-school-title" className="text-lg font-bold text-slate-900">
                   Create School Workspace
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Spin up a new client school or mentor demo school (e.g. demo@nutrikitchen.cv).
+                  Spin up a client school or mentor demo school ready immediately at /login.
                 </p>
               </div>
-              <button
-                type="button"
-                aria-label="Close modal"
-                onClick={() => {
-                  if (!creatingSchool) setShowCreateModal(false);
-                }}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handlePrefillMentorDemo}
+                  className="h-8 gap-1.5 border-violet-300 bg-violet-50 px-2.5 text-[11px] font-semibold text-violet-800 hover:bg-violet-100"
+                >
+                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  Prefill Mentor Demo
+                </Button>
+                <button
+                  type="button"
+                  aria-label="Close modal"
+                  onClick={() => {
+                    if (!creatingSchool) setShowCreateModal(false);
+                  }}
+                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
             <form onSubmit={handleCreateSchool} className="space-y-4">
@@ -1428,7 +2097,7 @@ export default function SuperAdminConsolePage() {
                   </select>
                 </div>
 
-                <div className="space-y-1 sm:col-span-2">
+                <div className="space-y-1">
                   <label htmlFor="cs-meals" className="block text-xs font-semibold text-slate-700">
                     Meals Per Day
                   </label>
@@ -1453,9 +2122,25 @@ export default function SuperAdminConsolePage() {
                     </option>
                   </select>
                 </div>
+
+                <div className="space-y-1">
+                  <label htmlFor="cs-phone" className="block text-xs font-semibold text-slate-700">
+                    Contact Phone (optional)
+                  </label>
+                  <input
+                    id="cs-phone"
+                    type="tel"
+                    value={createForm.contactPhone}
+                    onChange={(e) =>
+                      setCreateForm((p) => ({ ...p, contactPhone: e.target.value }))
+                    }
+                    placeholder="+91 ..."
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                  />
+                </div>
               </div>
 
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3">
+              <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
                 <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-emerald-950">
                   <input
                     type="checkbox"
