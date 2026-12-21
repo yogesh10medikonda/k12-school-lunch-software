@@ -139,6 +139,7 @@ export default function SuperAdminConsolePage() {
   const [showAdminPw, setShowAdminPw] = React.useState(false);
   const [creatingSchool, setCreatingSchool] = React.useState(false);
   const [createError, setCreateError] = React.useState('');
+  const [summarySchool, setSummarySchool] = React.useState<SchoolRecord | null>(null);
 
   React.useEffect(() => {
     const syncSchool = () => {
@@ -876,7 +877,7 @@ export default function SuperAdminConsolePage() {
                           </Button>
                           <Button
                             type="button"
-                            onClick={() => handleMonitorSchool(school._id, school.name)}
+                            onClick={() => setSummarySchool(school)}
                             className="h-8 gap-1 bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800"
                           >
                             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1158,6 +1159,145 @@ export default function SuperAdminConsolePage() {
           )}
         </section>
       </main>
+
+      {/* SCHOOL SUMMARY MODAL (SUMMARY FIRST -> FULL WORKSPACE) */}
+      {summarySchool && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+          onClick={() => setSummarySchool(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="summary-school-title"
+            className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-5 flex items-start justify-between gap-3">
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 id="summary-school-title" className="break-words text-lg font-bold text-slate-900">
+                    {summarySchool.name}
+                  </h2>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                      summarySchool.status === 'Active'
+                        ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
+                        : 'bg-rose-50 text-rose-800 ring-1 ring-rose-200'
+                    }`}
+                  >
+                    {summarySchool.status}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Quick school snapshot — open the full workspace below to inspect menus, inventory, waste, and POs.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close summary"
+                onClick={() => setSummarySchool(null)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+                <p className="text-[11px] font-medium text-slate-500">Approx. Students</p>
+                <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900">
+                  {Number(summarySchool.approxStudents ?? 0).toLocaleString('en-IN')}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+                <p className="text-[11px] font-medium text-slate-500">Active Staff</p>
+                <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900">
+                  {Number(summarySchool.activeUserCount ?? summarySchool.userCount ?? 0)} /{' '}
+                  {Number(summarySchool.userCount ?? 0)}
+                </p>
+              </div>
+              <div className="col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 sm:col-span-1">
+                <p className="text-[11px] font-medium text-slate-500">Grade Range</p>
+                <p className="mt-1 text-xl font-extrabold text-slate-900">
+                  {summarySchool.gradeRange || 'K-12'}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-4 text-xs text-slate-700">
+              <div className="flex flex-wrap justify-between gap-2">
+                <span className="font-medium text-slate-500">Type &amp; Country</span>
+                <span className="font-semibold">
+                  {summarySchool.schoolType || 'Public'} · {summarySchool.country || 'India'}
+                </span>
+              </div>
+              <div className="flex flex-wrap justify-between gap-2">
+                <span className="font-medium text-slate-500">Meals Per Day</span>
+                <span className="font-semibold">{summarySchool.mealsPerDay || '—'}</span>
+              </div>
+              <div className="flex flex-wrap justify-between gap-2">
+                <span className="font-medium text-slate-500">Primary Contact</span>
+                <span className="break-all font-semibold">
+                  {summarySchool.contactName || '—'}
+                  {summarySchool.contactEmail ? ` (${summarySchool.contactEmail})` : ''}
+                </span>
+              </div>
+              <div className="flex flex-wrap justify-between gap-2">
+                <span className="font-medium text-slate-500">Created</span>
+                <span className="font-semibold">
+                  {summarySchool.createdAt
+                    ? new Date(summarySchool.createdAt).toLocaleDateString('en-IN')
+                    : '—'}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={actingSchoolId === summarySchool._id}
+                onClick={async () => {
+                  const target = summarySchool;
+                  await handleToggleSchoolStatus(target);
+                  setSummarySchool((prev) =>
+                    prev && prev._id === target._id
+                      ? { ...prev, status: prev.status === 'Active' ? 'Suspended' : 'Active' }
+                      : prev
+                  );
+                }}
+                className="text-xs font-semibold"
+              >
+                {summarySchool.status === 'Active' ? 'Suspend School' : 'Activate School'}
+              </Button>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setSummarySchool(null)}
+                  className="text-xs"
+                >
+                  Close
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    const target = summarySchool;
+                    setSummarySchool(null);
+                    handleMonitorSchool(target._id, target.name);
+                  }}
+                  className="gap-1.5 bg-emerald-700 text-xs font-semibold text-white hover:bg-emerald-800"
+                >
+                  <span>Open Full School Workspace</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* CREATE SCHOOL / DEMO MODAL */}
       {showCreateModal && (

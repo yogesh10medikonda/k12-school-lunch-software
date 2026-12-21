@@ -82,8 +82,24 @@ export function AppLayout({ children }: AppLayoutProps) {
       router.replace(
         currentPath.startsWith('/super-admin') ? '/super-admin/login' : '/login'
       );
+      return;
     }
-  }, [isReady, isPublicRoute, isAuthenticated, currentPath, router]);
+    const isAllowedWithoutSchool =
+      currentPath === '/settings' ||
+      currentPath === '/reports/admin-analytics' ||
+      currentPath === '/admin/cms' ||
+      currentPath.startsWith('/admin/') ||
+      currentPath.startsWith('/super-admin');
+    if (
+      !isPublicRoute &&
+      isAuthenticated &&
+      isSuperAdmin &&
+      !getActiveSchoolId() &&
+      !isAllowedWithoutSchool
+    ) {
+      router.replace('/super-admin');
+    }
+  }, [isReady, isPublicRoute, isAuthenticated, isSuperAdmin, currentPath, router]);
 
   const handleExitMonitoring = () => {
     setActiveSchoolId(null);
