@@ -61,8 +61,6 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
     href: '/inventory',
     icon: PackageOpen,
     requiredPermission: 'view_inventory',
-    badge: '3 Low',
-    badgeVariant: 'warning',
     description: 'Stock tracking, non-negative checks, and expiry alerts',
   },
   {
@@ -77,8 +75,6 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
     href: '/purchase-orders',
     icon: Receipt,
     requiredPermission: 'view_purchase_orders',
-    badge: '2 Pending',
-    badgeVariant: 'default',
     description: 'Shortage procurement, order lifecycle, and receiving',
   },
   {
