@@ -114,6 +114,14 @@ export async function apiClient<T>(
     }
 
     if (!response.ok) {
+      if (
+        response.status === 401 &&
+        !endpoint.startsWith('/auth/login') &&
+        !endpoint.startsWith('/auth/change-password') &&
+        typeof window !== 'undefined'
+      ) {
+        window.dispatchEvent(new CustomEvent('nk:auth-expired'));
+      }
       const msg =
         (typeof json?.message === 'string' && json.message) ||
         `Request failed with status ${response.status}`;

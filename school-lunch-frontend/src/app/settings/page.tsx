@@ -13,20 +13,21 @@ import {
   Sparkles,
   Eye,
   EyeOff,
+  UserPlus,
+  Lock,
   X,
 } from 'lucide-react';
 
-import { useRole, UserRole } from '@/lib/auth/roles';
+import { apiClient, AppApiError } from '@/lib/api/client';
+import {
+  useRole,
+  USER_ROLES,
+  ROLE_METADATA,
+  type UserRole,
+} from '@/lib/auth/roles';
 import { logProductEvent } from '@/lib/analytics';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-
-const STAFF_ROLES: UserRole[] = [
-  'Administrator',
-  'Nutritionist',
-  'Inventory Manager',
-  'Kitchen Staff',
-];
 
 const ROLE_ACCENTS: Record<UserRole, string> = {
   Administrator:
@@ -39,10 +40,21 @@ const ROLE_ACCENTS: Record<UserRole, string> = {
     'text-amber-700 bg-gradient-to-br from-amber-50 to-orange-100/70 ring-1 ring-amber-200/70',
 };
 
-type StaffDraft = {
+type ManagedUser = {
+  id: string;
   name: string;
   email: string;
-  pin: string;
+  role: UserRole;
+  isActive: boolean;
+  lastLoginAt?: string | null;
+  createdAt?: string | null;
+};
+
+type UserDraft = {
+  name: string;
+  role: UserRole;
+  isActive: boolean;
+  newPassword: string;
 };
 
 type SeedResult = {
@@ -50,10 +62,6 @@ type SeedResult = {
   success: boolean;
   message?: string;
 };
-
-function toSlug(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-}
 
 function formatLocalDate(date: Date): string {
   const y = date.getFullYear();
@@ -69,21 +77,45 @@ function makePoPrefix(): string {
 }
 
 export default function SettingsPage() {
-  const { usersByRole, updateStaffAccount, currentUser } = useRole();
+  const { currentUser, hasPermission, refreshSession } = useRole();
+  const canManageUsers = hasPermission('manage_settings');
 
-  const [savedRole, setSavedRole] = React.useState<UserRole | null>(null);
-  const [savingRole, setSavingRole] = React.useState<UserRole | null>(null);
-  const [roleErrors, setRoleErrors] = React.useState<Partial<Record<UserRole, string>>>({});
-  const [visiblePins, setVisiblePins] = React.useState<Partial<Record<UserRole, boolean>>>({});
-  const dirtyRolesRef = React.useRef<Set<UserRole>>(new Set());
+  // Staff account management state (backed by /api/auth/users)
+  const [users, setUsers] = React.useState<ManagedUser[]>([]);
+  const [drafts, setDrafts] = React.useState<Record<string, UserDraft>>({});
+  const [loadingUsers, setLoadingUsers] = React.useState(false);
+  const [usersError, setUsersError] = React.useState('');
+  const [savingUserId, setSavingUserId] = React.useState<string | null>(null);
+  const [savedUserId, setSavedUserId] = React.useState<string | null>(null);
+  const [userErrors, setUserErrors] = React.useState<Record<string, string>>({});
+  const [visiblePasswords, setVisiblePasswords] = React.useState<Record<string, boolean>>({});
 
-  const [drafts, setDrafts] = React.useState<Record<UserRole, StaffDraft>>({
-    Administrator: { name: '', email: '', pin: '' },
-    Nutritionist: { name: '', email: '', pin: '' },
-    'Inventory Manager': { name: '', email: '', pin: '' },
-    'Kitchen Staff': { name: '', email: '', pin: '' },
+  // Create new staff user form
+  const [newUser, setNewUser] = React.useState<{
+    name: string;
+    email: string;
+    role: UserRole;
+    password: string;
+  }>({
+    name: '',
+    email: '',
+    role: 'Kitchen Staff',
+    password: '',
   });
+  const [showNewPassword, setShowNewPassword] = React.useState(false);
+  const [creatingUser, setCreatingUser] = React.useState(false);
+  const [createUserError, setCreateUserError] = React.useState('');
+  const [createUserSuccess, setCreateUserSuccess] = React.useState('');
 
+  // Current user change-password form
+  const [currentPassword, setCurrentPassword] = React.useState('');
+  const [nextPassword, setNextPassword] = React.useState('');
+  const [confirmNextPassword, setConfirmNextPassword] = React.useState('');
+  const [changingPassword, setChangingPassword] = React.useState(false);
+  const [changePasswordError, setChangePasswordError] = React.useState('');
+  const [changePasswordSuccess, setChangePasswordSuccess] = React.useState('');
+
+  // Sample data seed modal state (used by runSampleDataSeed below)
   const [confirmSeedOpen, setConfirmSeedOpen] = React.useState(false);
   const cancelSeedBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const [seeding, setSeeding] = React.useState(false);
@@ -91,36 +123,40 @@ export default function SettingsPage() {
   const [seedResults, setSeedResults] = React.useState<SeedResult[]>([]);
   const [seedError, setSeedError] = React.useState('');
 
-  // Sync only roles that do not have unsaved local edits
+  const syncDraftsFromUsers = React.useCallback((list: ManagedUser[]) => {
+    const next: Record<string, UserDraft> = {};
+    for (const u of list) {
+      next[u.id] = {
+        name: u.name,
+        role: u.role,
+        isActive: u.isActive,
+        newPassword: '',
+      };
+    }
+    setDrafts(next);
+  }, []);
+
+  const loadUsers = React.useCallback(async () => {
+    if (!canManageUsers) return;
+    setLoadingUsers(true);
+    setUsersError('');
+    try {
+      const res = await apiClient<ManagedUser[]>('/auth/users');
+      const list = Array.isArray(res.data) ? res.data : [];
+      setUsers(list);
+      syncDraftsFromUsers(list);
+    } catch (err) {
+      setUsersError(
+        err instanceof Error ? err.message : 'Unable to load staff accounts.'
+      );
+    } finally {
+      setLoadingUsers(false);
+    }
+  }, [canManageUsers, syncDraftsFromUsers]);
+
   React.useEffect(() => {
-    if (!usersByRole) return;
-
-    setDrafts((previous) => {
-      const updated = { ...previous };
-
-      STAFF_ROLES.forEach((role) => {
-        if (dirtyRolesRef.current.has(role)) return;
-
-        const profile = usersByRole[role] as
-          | {
-              name?: string;
-              email?: string;
-              pin?: string;
-            }
-          | undefined;
-
-        if (profile) {
-          updated[role] = {
-            name: profile.name ?? '',
-            email: profile.email ?? '',
-            pin: profile.pin ?? '',
-          };
-        }
-      });
-
-      return updated;
-    });
-  }, [usersByRole]);
+    void loadUsers();
+  }, [loadUsers]);
 
   React.useEffect(() => {
     if (!confirmSeedOpen) return;
@@ -134,72 +170,187 @@ export default function SettingsPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [confirmSeedOpen, seeding]);
 
-  const handleDraftChange = (
-    role: UserRole,
-    field: keyof StaffDraft,
-    value: string
+  const handleDraftChange = <K extends keyof UserDraft>(
+    userId: string,
+    field: K,
+    value: UserDraft[K]
   ) => {
-    dirtyRolesRef.current.add(role);
-
-    setDrafts((previous) => ({
-      ...previous,
-      [role]: {
-        ...previous[role],
+    setDrafts((prev) => ({
+      ...prev,
+      [userId]: {
+        ...prev[userId],
         [field]: value,
       },
     }));
-
-    if (savedRole === role) setSavedRole(null);
-    if (roleErrors[role]) {
-      setRoleErrors((prev) => ({ ...prev, [role]: undefined }));
+    if (savedUserId === userId) setSavedUserId(null);
+    if (userErrors[userId]) {
+      setUserErrors((prev) => ({ ...prev, [userId]: '' }));
     }
   };
 
-  const handleSaveRole = async (role: UserRole) => {
-    const draft = drafts[role];
-    const trimmedName = draft.name.trim();
-    const trimmedEmail = draft.email.trim();
-    const trimmedPin = draft.pin.trim();
+  const handleCreateUser = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (creatingUser) return;
 
-    if (!trimmedName) {
-      setRoleErrors((prev) => ({ ...prev, [role]: 'Staff name is required.' }));
+    const name = newUser.name.trim();
+    const email = newUser.email.trim().toLowerCase();
+    if (name.length < 2) {
+      setCreateUserError('Name must be at least 2 characters.');
       return;
     }
-    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setRoleErrors((prev) => ({ ...prev, [role]: 'Enter a valid email address.' }));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setCreateUserError('Enter a valid email address.');
       return;
     }
-    if (trimmedPin && trimmedPin.length < 4) {
-      setRoleErrors((prev) => ({ ...prev, [role]: 'PIN must be at least 4 digits.' }));
+    if (newUser.password.length < 10) {
+      setCreateUserError('Initial password must be at least 10 characters.');
       return;
     }
 
+    setCreatingUser(true);
+    setCreateUserError('');
+    setCreateUserSuccess('');
     try {
-      setSavingRole(role);
-      setSavedRole(null);
-      setRoleErrors((prev) => ({ ...prev, [role]: undefined }));
-
-      const cleanDraft: StaffDraft = {
-        name: trimmedName,
-        email: trimmedEmail,
-        pin: trimmedPin,
-      };
-
-      await updateStaffAccount(role, cleanDraft);
-      dirtyRolesRef.current.delete(role);
-      setDrafts((prev) => ({ ...prev, [role]: cleanDraft }));
-      setSavedRole(role);
-    } catch (error) {
-      const msg =
-        error instanceof Error && error.message
-          ? error.message
-          : `Could not save ${role}. Please try again.`;
-      setRoleErrors((prev) => ({ ...prev, [role]: msg }));
+      const res = await apiClient<ManagedUser>('/auth/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          name,
+          email,
+          role: newUser.role,
+          password: newUser.password,
+        }),
+      });
+      if (res.data) {
+        setUsers((prev) => [res.data, ...prev]);
+        setDrafts((prev) => ({
+          ...prev,
+          [res.data.id]: {
+            name: res.data.name,
+            role: res.data.role,
+            isActive: res.data.isActive,
+            newPassword: '',
+          },
+        }));
+      }
+      setNewUser({ name: '', email: '', role: 'Kitchen Staff', password: '' });
+      setCreateUserSuccess(`Created account for ${email}.`);
+    } catch (err) {
+      setCreateUserError(
+        err instanceof AppApiError || err instanceof Error
+          ? err.message
+          : 'Could not create user.'
+      );
     } finally {
-      setSavingRole(null);
+      setCreatingUser(false);
     }
   };
 
+  const handleSaveUser = async (target: ManagedUser) => {
+    const draft = drafts[target.id];
+    if (!draft) return;
+
+    const trimmedName = draft.name.trim();
+    if (trimmedName.length < 2) {
+      setUserErrors((prev) => ({
+        ...prev,
+        [target.id]: 'Name must be at least 2 characters.',
+      }));
+      return;
+    }
+    if (draft.newPassword && draft.newPassword.length < 10) {
+      setUserErrors((prev) => ({
+        ...prev,
+        [target.id]: 'New password must be at least 10 characters.',
+      }));
+      return;
+    }
+
+    const payload: Record<string, unknown> = {
+      name: trimmedName,
+      role: draft.role,
+      isActive: draft.isActive,
+    };
+    if (draft.newPassword) {
+      payload.password = draft.newPassword;
+    }
+
+    setSavingUserId(target.id);
+    setSavedUserId(null);
+    setUserErrors((prev) => ({ ...prev, [target.id]: '' }));
+    try {
+      const res = await apiClient<ManagedUser>(`/auth/users/${target.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+      if (res.data) {
+        setUsers((prev) =>
+          prev.map((u) => (u.id === target.id ? res.data : u))
+        );
+        setDrafts((prev) => ({
+          ...prev,
+          [target.id]: {
+            name: res.data.name,
+            role: res.data.role,
+            isActive: res.data.isActive,
+            newPassword: '',
+          },
+        }));
+      }
+      if (target.id === currentUser?.id) {
+        await refreshSession();
+      }
+      setSavedUserId(target.id);
+    } catch (err) {
+      setUserErrors((prev) => ({
+        ...prev,
+        [target.id]:
+          err instanceof Error ? err.message : 'Could not update user.',
+      }));
+    } finally {
+      setSavingUserId(null);
+    }
+  };
+
+  const handleChangeOwnPassword = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (changingPassword) return;
+
+    if (!currentPassword) {
+      setChangePasswordError('Enter your current password.');
+      return;
+    }
+    if (nextPassword.length < 10) {
+      setChangePasswordError('New password must be at least 10 characters.');
+      return;
+    }
+    if (nextPassword !== confirmNextPassword) {
+      setChangePasswordError('New passwords do not match.');
+      return;
+    }
+
+    setChangingPassword(true);
+    setChangePasswordError('');
+    setChangePasswordSuccess('');
+    try {
+      await apiClient('/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify({
+          currentPassword,
+          newPassword: nextPassword,
+        }),
+      });
+      setCurrentPassword('');
+      setNextPassword('');
+      setConfirmNextPassword('');
+      setChangePasswordSuccess('Your password has been updated.');
+    } catch (err) {
+      setChangePasswordError(
+        err instanceof Error ? err.message : 'Could not update password.'
+      );
+    } finally {
+      setChangingPassword(false);
+    }
+  };
   const runSampleDataSeed = async () => {
     if (seeding) return;
 
@@ -824,7 +975,7 @@ export default function SettingsPage() {
               Settings
             </h1>
             <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
-              Manage school staff accounts, roles, login PINs, and application sample data.
+              Manage school staff accounts, roles, passwords, and application sample data.
             </p>
           </div>
 
@@ -963,194 +1114,459 @@ export default function SettingsPage() {
         </Card>
       )}
 
-      {/* STAFF ROLE MANAGEMENT HEADER */}
+      {/* CHANGE OWN PASSWORD */}
+      <Card className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+        <CardContent className="space-y-4 p-5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <Lock className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Change Your Password
+              </h2>
+              <p className="text-xs text-slate-600">
+                Use a unique password of at least 10 characters for your Administrator account.
+              </p>
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleChangeOwnPassword}
+            className="grid grid-cols-1 gap-3 md:grid-cols-4 md:items-end"
+          >
+            <div className="space-y-1.5">
+              <label
+                htmlFor="own-current-password"
+                className="block text-xs font-semibold text-slate-700"
+              >
+                Current Password
+              </label>
+              <input
+                id="own-current-password"
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => {
+                  setCurrentPassword(e.target.value);
+                  setChangePasswordError('');
+                  setChangePasswordSuccess('');
+                }}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="own-new-password"
+                className="block text-xs font-semibold text-slate-700"
+              >
+                New Password
+              </label>
+              <input
+                id="own-new-password"
+                type="password"
+                autoComplete="new-password"
+                value={nextPassword}
+                onChange={(e) => {
+                  setNextPassword(e.target.value);
+                  setChangePasswordError('');
+                  setChangePasswordSuccess('');
+                }}
+                placeholder="Min 10 characters"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="own-confirm-password"
+                className="block text-xs font-semibold text-slate-700"
+              >
+                Confirm New Password
+              </label>
+              <input
+                id="own-confirm-password"
+                type="password"
+                autoComplete="new-password"
+                value={confirmNextPassword}
+                onChange={(e) => {
+                  setConfirmNextPassword(e.target.value);
+                  setChangePasswordError('');
+                  setChangePasswordSuccess('');
+                }}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              />
+            </div>
+
+            <Button
+              type="submit"
+              disabled={changingPassword}
+              className="bg-emerald-700 font-semibold text-white hover:bg-emerald-800"
+            >
+              {changingPassword ? 'Updating...' : 'Update Password'}
+            </Button>
+          </form>
+
+          {changePasswordError && (
+            <p role="alert" className="text-xs font-medium text-rose-700">
+              {changePasswordError}
+            </p>
+          )}
+          {changePasswordSuccess && (
+            <p role="status" className="text-xs font-medium text-emerald-700">
+              {changePasswordSuccess}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* STAFF ACCOUNT MANAGEMENT HEADER */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
             <Users className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
             <h2 className="break-words text-base font-bold text-slate-900 sm:text-lg">
-              Staff Accounts &amp; Permissions
+              Staff Accounts &amp; Roles
             </h2>
           </div>
           <p className="break-words text-xs text-slate-600 sm:text-sm">
-            Configure the login details and numeric PIN for each school staff role.
+            Create and manage real staff logins stored securely on the backend server.
           </p>
         </div>
 
         <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold tabular-nums text-emerald-900">
-          {STAFF_ROLES.length.toLocaleString('en-IN')} roles
+          {users.length.toLocaleString('en-IN')} accounts
         </span>
       </div>
 
-      {/* STAFF ROLE CARDS */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {STAFF_ROLES.map((role) => {
-          const roleSlug = toSlug(role);
-          const profile = usersByRole?.[role] as
-            | {
-                name?: string;
-                email?: string;
-                pin?: string;
-                badgeText?: string;
-              }
-            | undefined;
-          const pinVisible = Boolean(visiblePins[role]);
-          const roleError = roleErrors[role];
+      {/* CREATE NEW STAFF USER */}
+      <Card className="rounded-3xl border-emerald-200/80 bg-white/95 shadow-sm">
+        <CardContent className="space-y-4 p-5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <UserPlus className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <h3 className="text-sm font-bold text-slate-900">
+              Add Staff Account
+            </h3>
+          </div>
 
-          return (
-            <Card
-              key={role}
-              className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm transition-all duration-200 hover:border-emerald-400 hover:shadow-md motion-reduce:transition-none"
+          <form
+            onSubmit={handleCreateUser}
+            className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5 xl:items-end"
+          >
+            <div className="space-y-1.5">
+              <label htmlFor="new-user-name" className="block text-xs font-semibold text-slate-700">
+                Full Name
+              </label>
+              <input
+                id="new-user-name"
+                type="text"
+                required
+                value={newUser.name}
+                onChange={(e) => {
+                  setNewUser((p) => ({ ...p, name: e.target.value }));
+                  setCreateUserError('');
+                  setCreateUserSuccess('');
+                }}
+                placeholder="Staff full name"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="new-user-email" className="block text-xs font-semibold text-slate-700">
+                Work Email
+              </label>
+              <input
+                id="new-user-email"
+                type="email"
+                required
+                value={newUser.email}
+                onChange={(e) => {
+                  setNewUser((p) => ({ ...p, email: e.target.value }));
+                  setCreateUserError('');
+                  setCreateUserSuccess('');
+                }}
+                placeholder="staff@school.edu"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="new-user-role" className="block text-xs font-semibold text-slate-700">
+                Role
+              </label>
+              <select
+                id="new-user-role"
+                value={newUser.role}
+                onChange={(e) =>
+                  setNewUser((p) => ({ ...p, role: e.target.value as UserRole }))
+                }
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              >
+                {USER_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="new-user-password" className="block text-xs font-semibold text-slate-700">
+                Initial Password
+              </label>
+              <div className="relative">
+                <input
+                  id="new-user-password"
+                  type={showNewPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  value={newUser.password}
+                  onChange={(e) => {
+                    setNewUser((p) => ({ ...p, password: e.target.value }));
+                    setCreateUserError('');
+                    setCreateUserSuccess('');
+                  }}
+                  placeholder="Min 10 characters"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 pr-9 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword((v) => !v)}
+                  aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-700"
+                >
+                  {showNewPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <Button
+              type="submit"
+              disabled={creatingUser}
+              className="bg-emerald-700 font-semibold text-white hover:bg-emerald-800"
             >
-              <CardContent className="space-y-4 p-5 sm:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0 space-y-1">
-                    <h3 className="break-words text-base font-bold text-slate-900">
-                      {role}
-                    </h3>
-                    <span className="inline-flex rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
-                      {profile?.badgeText ?? 'Staff account'}
-                    </span>
-                  </div>
+              {creatingUser ? 'Adding...' : 'Add User'}
+            </Button>
+          </form>
 
-                  <div className={`shrink-0 rounded-2xl p-2.5 ${ROLE_ACCENTS[role]}`}>
-                    <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                </div>
+          {createUserError && (
+            <p role="alert" className="text-xs font-medium text-rose-700">
+              {createUserError}
+            </p>
+          )}
+          {createUserSuccess && (
+            <p role="status" className="text-xs font-medium text-emerald-700">
+              {createUserSuccess}
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
-                <div className="space-y-3.5">
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor={`staff-name-${roleSlug}`}
-                      className="block text-xs font-semibold text-slate-700"
-                    >
-                      Staff Name
-                    </label>
-                    <input
-                      id={`staff-name-${roleSlug}`}
-                      type="text"
-                      value={drafts[role].name}
-                      onChange={(event) =>
-                        handleDraftChange(role, 'name', event.target.value)
-                      }
-                      placeholder="Enter staff name"
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 motion-reduce:transition-none"
-                    />
-                  </div>
+      {/* EXISTING STAFF ACCOUNTS */}
+      {loadingUsers ? (
+        <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+          <Loader2 className="h-4 w-4 animate-spin text-emerald-700" aria-hidden="true" />
+          <span>Loading staff accounts...</span>
+        </div>
+      ) : usersError ? (
+        <div
+          role="alert"
+          className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-700"
+        >
+          {usersError}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          {users.map((u) => {
+            const draft = drafts[u.id] ?? {
+              name: u.name,
+              role: u.role,
+              isActive: u.isActive,
+              newPassword: '',
+            };
+            const isSelf = u.id === currentUser?.id;
+            const pwVisible = Boolean(visiblePasswords[u.id]);
+            const rowError = userErrors[u.id];
 
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor={`staff-email-${roleSlug}`}
-                      className="block text-xs font-semibold text-slate-700"
-                    >
-                      Email Address
-                    </label>
-                    <input
-                      id={`staff-email-${roleSlug}`}
-                      type="email"
-                      value={drafts[role].email}
-                      onChange={(event) =>
-                        handleDraftChange(role, 'email', event.target.value)
-                      }
-                      placeholder="Enter email address"
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 motion-reduce:transition-none"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor={`staff-pin-${roleSlug}`}
-                      className="block text-xs font-semibold text-slate-700"
-                    >
-                      Login PIN
-                    </label>
-                    <div className="relative">
-                      <input
-                        id={`staff-pin-${roleSlug}`}
-                        type={pinVisible ? 'text' : 'password'}
-                        inputMode="numeric"
-                        autoComplete="new-password"
-                        maxLength={6}
-                        value={drafts[role].pin}
-                        onChange={(event) =>
-                          handleDraftChange(
-                            role,
-                            'pin',
-                            event.target.value.replace(/\D/g, '')
-                          )
-                        }
-                        placeholder="4–6 digit PIN"
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 pr-10 font-mono text-sm tracking-widest text-slate-900 placeholder:font-sans placeholder:tracking-normal placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 motion-reduce:transition-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setVisiblePins((prev) => ({ ...prev, [role]: !pinVisible }))
-                        }
-                        aria-label={`${pinVisible ? 'Hide' : 'Show'} PIN for ${role}`}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
-                      >
-                        {pinVisible ? (
-                          <EyeOff className="h-4 w-4" aria-hidden="true" />
-                        ) : (
-                          <Eye className="h-4 w-4" aria-hidden="true" />
+            return (
+              <Card
+                key={u.id}
+                className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm transition-all duration-200 hover:border-emerald-400 hover:shadow-md"
+              >
+                <CardContent className="space-y-4 p-5 sm:p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="break-words text-base font-bold text-slate-900">
+                          {u.name}
+                        </h3>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            u.isActive
+                              ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
+                              : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200'
+                          }`}
+                        >
+                          {u.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                        {isSelf && (
+                          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 ring-1 ring-amber-200">
+                            You
+                          </span>
                         )}
-                      </button>
+                      </div>
+                      <p className="break-all text-xs text-slate-500">{u.email}</p>
+                      <span className="inline-flex rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                        {ROLE_METADATA[draft.role]?.badgeText ?? draft.role}
+                      </span>
+                    </div>
+
+                    <div className={`shrink-0 rounded-2xl p-2.5 ${ROLE_ACCENTS[draft.role]}`}>
+                      <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                     </div>
                   </div>
-                </div>
 
-                {roleError && (
-                  <p
-                    role="alert"
-                    className="break-words rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
-                  >
-                    {roleError}
-                  </p>
-                )}
+                  <div className="space-y-3.5">
+                    <div className="space-y-1.5">
+                      <label htmlFor={`user-name-${u.id}`} className="block text-xs font-semibold text-slate-700">
+                        Full Name
+                      </label>
+                      <input
+                        id={`user-name-${u.id}`}
+                        type="text"
+                        value={draft.name}
+                        onChange={(e) => handleDraftChange(u.id, 'name', e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                      />
+                    </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                  {savedRole === role ? (
-                    <span
-                      role="status"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700"
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <label htmlFor={`user-role-${u.id}`} className="block text-xs font-semibold text-slate-700">
+                          Role
+                        </label>
+                        <select
+                          id={`user-role-${u.id}`}
+                          value={draft.role}
+                          disabled={isSelf}
+                          onChange={(e) =>
+                            handleDraftChange(u.id, 'role', e.target.value as UserRole)
+                          }
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-slate-50 disabled:text-slate-500"
+                        >
+                          {USER_ROLES.map((r) => (
+                            <option key={r} value={r}>
+                              {r}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <span className="block text-xs font-semibold text-slate-700">
+                          Account Status
+                        </span>
+                        <label className="flex h-[38px] cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800">
+                          <input
+                            type="checkbox"
+                            checked={draft.isActive}
+                            disabled={isSelf}
+                            onChange={(e) =>
+                              handleDraftChange(u.id, 'isActive', e.target.checked)
+                            }
+                            className="h-4 w-4 accent-emerald-700"
+                          />
+                          <span>{draft.isActive ? 'Active' : 'Deactivated'}</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label htmlFor={`user-pw-${u.id}`} className="block text-xs font-semibold text-slate-700">
+                        Reset Password (optional)
+                      </label>
+                      <div className="relative">
+                        <input
+                          id={`user-pw-${u.id}`}
+                          type={pwVisible ? 'text' : 'password'}
+                          autoComplete="new-password"
+                          value={draft.newPassword}
+                          onChange={(e) =>
+                            handleDraftChange(u.id, 'newPassword', e.target.value)
+                          }
+                          placeholder="Leave blank to keep current password"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setVisiblePasswords((prev) => ({ ...prev, [u.id]: !pwVisible }))
+                          }
+                          aria-label={`${pwVisible ? 'Hide' : 'Show'} password for ${u.name}`}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                        >
+                          {pwVisible ? (
+                            <EyeOff className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <Eye className="h-4 w-4" aria-hidden="true" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {rowError && (
+                    <p
+                      role="alert"
+                      className="break-words rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      Saved successfully
-                    </span>
-                  ) : (
-                    <span className="text-xs text-slate-500">
-                      {dirtyRolesRef.current.has(role)
-                        ? 'Unsaved changes'
-                        : 'Update account details'}
-                    </span>
+                      {rowError}
+                    </p>
                   )}
 
-                  <Button
-                    type="button"
-                    onClick={() => handleSaveRole(role)}
-                    disabled={savingRole !== null}
-                    className="bg-emerald-700 font-semibold text-white hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transition-none"
-                  >
-                    {savingRole === role ? (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Loader2
-                          className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
-                          aria-hidden="true"
-                        />
-                        Saving...
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                    {savedUserId === u.id ? (
+                      <span
+                        role="status"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        Saved successfully
                       </span>
                     ) : (
-                      'Save Role'
+                      <span className="text-xs text-slate-500">
+                        {u.lastLoginAt
+                          ? `Last login: ${new Date(u.lastLoginAt).toLocaleString('en-IN')}`
+                          : 'Never signed in'}
+                      </span>
                     )}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
 
+                    <Button
+                      type="button"
+                      onClick={() => handleSaveUser(u)}
+                      disabled={savingUserId !== null}
+                      className="bg-emerald-700 font-semibold text-white hover:bg-emerald-800"
+                    >
+                      {savingUserId === u.id ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          Saving...
+                        </span>
+                      ) : (
+                        'Save Changes'
+                      )}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
       {/* FOOTER INFORMATION */}
       <div className="rounded-2xl border border-slate-200/90 bg-slate-50/90 p-4">
         <div className="flex items-start gap-2.5">

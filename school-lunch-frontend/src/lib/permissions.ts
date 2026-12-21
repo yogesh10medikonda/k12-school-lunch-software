@@ -3,4 +3,10 @@
  * Import: import { useRole, ROLE_PERMISSIONS } from '@/lib/permissions'
  */
 export type { UserRole, UserProfile, Permission } from './auth/roles';
-export { ROLE_PERMISSIONS, MOCK_USERS, RoleProvider, useRole } from './auth/roles';
+export {
+  USER_ROLES,
+  ROLE_METADATA,
+  ROLE_PERMISSIONS,
+  RoleProvider,
+  useRole,
+} from './auth/roles';

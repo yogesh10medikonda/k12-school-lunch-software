@@ -31,7 +31,6 @@ import {
 
 import { submitOnboarding, AppApiError } from '@/features/onboarding/api';
 
-import { useRole } from '@/lib/auth/roles';
 import { logProductEvent } from '@/lib/analytics';
 
 const STEPS = ['School', 'Program', 'Administrator'];
@@ -171,7 +170,6 @@ function AmbientBackdrop() {
 
 export default function OnboardingPage() {
   const toast = useToast();
-  const { registerSchoolAdmin } = useRole();
 
   const [step, setStep] = React.useState(0);
 
@@ -218,7 +216,6 @@ export default function OnboardingPage() {
         consent: v.consent,
       });
 
-      registerSchoolAdmin(v.schoolName, v.contactName, v.email, '1234');
 
       void logProductEvent('sign_up', {
         role: 'Administrator',
@@ -291,9 +288,8 @@ export default function OnboardingPage() {
               <p className="break-words text-sm leading-relaxed text-slate-600">
                 <strong>{getValues('contactName')}</strong> (
                 <span className="break-all">{getValues('email')}</span>) has been
-                registered as the school&apos;s primary{' '}
-                <strong>Administrator</strong>. Please proceed to Staff Login to
-                access your account.
+                submitted as the primary{' '}
+                <strong>Administrator</strong> contact. Your setup request is now waiting for account provisioning.
               </p>
             </div>
 

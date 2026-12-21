@@ -23,6 +23,9 @@ async function adminRequest(path, options = {}) {
 
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
+    if (res.status === 401 && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('nk:auth-expired'));
+    }
     throw new Error(json.message || `Request failed (${res.status})`);
   }
   return json.data;

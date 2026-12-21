@@ -177,15 +177,17 @@ export default function DashboardPage() {
       setPartialWarning(null);
 
       try {
-        const tasks: Array<{ key: FeedKey; label: string; promise: Promise<unknown> }> = [
-          {
+        const tasks: Array<{ key: FeedKey; label: string; promise: Promise<unknown> }> = [];
+
+        if (canViewReports) {
+          tasks.push({
             key: 'summary',
             label: 'Summary',
             promise: apiClient<{ summary?: DashboardSummary } & Partial<DashboardSummary>>(
               '/reports/summary?period=yearly'
             ),
-          },
-        ];
+          });
+        }
 
         if (canViewInventory || canViewMenus) {
           tasks.push({
@@ -226,7 +228,7 @@ export default function DashboardPage() {
         const settled = await Promise.allSettled(tasks.map((t) => t.promise));
         if (!mountedRef.current || requestId !== requestIdRef.current) return;
 
-        const allFailed = settled.every((r) => r.status === 'rejected');
+        const allFailed = tasks.length > 0 && settled.every((r) => r.status === 'rejected');
         if (allFailed) {
           setLoadError(
             'Unable to reach the lunch management server. Check your connection and try again.'
