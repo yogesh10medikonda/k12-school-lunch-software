@@ -16,36 +16,36 @@ router.use(authenticate);
 
 router.post(
   '/',
+    permit('Administrator'),
   validate(studentCreateSchema),
-  permit('Administrator'),
   studentController.createStudent
 );
 
 router.get(
   '/',
+    permit('Administrator'),
   validate(studentListQuerySchema),
-  permit('Administrator'),
   studentController.listStudents
 );
 
 router.get(
   '/:id',
+    permit('Administrator'),
   validate(studentIdParamSchema),
-  permit('Administrator'),
   studentController.getStudent
 );
 
 router.put(
   '/:id',
+    permit('Administrator'),
   validate({ params: studentIdParamSchema.params, body: studentUpdateSchema.body }),
-  permit('Administrator'),
   studentController.updateStudent
 );
 
 router.delete(
   '/:id',
+    permit('Administrator'),
   validate(studentIdParamSchema),
-  permit('Administrator'),
   studentController.deleteStudent
 );
 

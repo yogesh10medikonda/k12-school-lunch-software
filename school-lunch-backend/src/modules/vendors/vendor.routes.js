@@ -22,15 +22,15 @@ router.use(authenticate);
 
 router.post(
   '/',
+    permit('Administrator', 'Inventory Manager'),
   validate(vendorCreateSchema),
-  permit('Administrator', 'Inventory Manager'),
   vendorController.createVendor
 );
 
 router.get(
   '/',
+    permit('Administrator', 'Inventory Manager'),
   validate(vendorListQuerySchema),
-  permit('Administrator', 'Inventory Manager'),
   vendorController.listVendors
 );
 
@@ -38,22 +38,22 @@ router.get(
 
 router.post(
   '/ingredients',
+    permit('Administrator', 'Inventory Manager'),
   validate(vendorIngredientCreateSchema),
-  permit('Administrator', 'Inventory Manager'),
   vendorController.upsertVendorIngredient
 );
 
 router.get(
   '/:vendorId/ingredients',
+    permit('Administrator', 'Inventory Manager'),
   validate(vendorIngredientIdParamSchema),
-  permit('Administrator', 'Inventory Manager'),
   vendorController.listVendorIngredients
 );
 
 router.delete(
   '/ingredients/:ingredientId',
+    permit('Administrator', 'Inventory Manager'),
   validate(vendorIngredientIdParamSchema),
-  permit('Administrator', 'Inventory Manager'),
   vendorController.deleteVendorIngredient
 );
 
@@ -61,22 +61,22 @@ router.delete(
 
 router.get(
   '/:id',
+    permit('Administrator', 'Inventory Manager'),
   validate(vendorIdParamSchema),
-  permit('Administrator', 'Inventory Manager'),
   vendorController.getVendor
 );
 
 router.put(
   '/:id',
+    permit('Administrator', 'Inventory Manager'),
   validate({ params: vendorIdParamSchema.params, body: vendorUpdateSchema.body }),
-  permit('Administrator', 'Inventory Manager'),
   vendorController.updateVendor
 );
 
 router.delete(
   '/:id',
+    permit('Administrator', 'Inventory Manager'),
   validate(vendorIdParamSchema),
-  permit('Administrator', 'Inventory Manager'),
   vendorController.deleteVendor
 );
 

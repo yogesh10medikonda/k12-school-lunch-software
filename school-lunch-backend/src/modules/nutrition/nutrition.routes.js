@@ -23,36 +23,36 @@ router.use(authenticate);
 
 router.post(
   '/food-items',
+    permit('Administrator', 'Nutritionist'),
   validate(foodItemCreateSchema),
-  permit('Administrator', 'Nutritionist'),
   nutritionController.createFoodItem
 );
 
 router.get(
   '/food-items',
+    permit('Administrator', 'Nutritionist'),
   validate(foodItemListQuerySchema),
-  permit('Administrator', 'Nutritionist'),
   nutritionController.listFoodItems
 );
 
 router.get(
   '/food-items/:id',
+    permit('Administrator', 'Nutritionist'),
   validate(foodItemIdParamSchema),
-  permit('Administrator', 'Nutritionist'),
   nutritionController.getFoodItem
 );
 
 router.put(
   '/food-items/:id',
+    permit('Administrator', 'Nutritionist'),
   validate({ params: foodItemIdParamSchema.params, body: foodItemUpdateSchema.body }),
-  permit('Administrator', 'Nutritionist'),
   nutritionController.updateFoodItem
 );
 
 router.delete(
   '/food-items/:id',
+    permit('Administrator', 'Nutritionist'),
   validate(foodItemIdParamSchema),
-  permit('Administrator', 'Nutritionist'),
   nutritionController.deleteFoodItem
 );
 
@@ -60,36 +60,36 @@ router.delete(
 
 router.post(
   '/guidelines',
+    permit('Administrator', 'Nutritionist'),
   validate(nutritionGuidelineCreateSchema),
-  permit('Administrator', 'Nutritionist'),
   nutritionController.createNutritionGuideline
 );
 
 router.get(
   '/guidelines',
+    permit('Administrator', 'Nutritionist'),
   validate(nutritionGuidelineListQuerySchema),
-  permit('Administrator', 'Nutritionist'),
   nutritionController.listNutritionGuidelines
 );
 
 router.get(
   '/guidelines/:id',
+    permit('Administrator', 'Nutritionist'),
   validate(nutritionGuidelineIdParamSchema),
-  permit('Administrator', 'Nutritionist'),
   nutritionController.getNutritionGuideline
 );
 
 router.put(
   '/guidelines/:id',
+    permit('Administrator', 'Nutritionist'),
   validate({ params: nutritionGuidelineIdParamSchema.params, body: nutritionGuidelineUpdateSchema.body }),
-  permit('Administrator', 'Nutritionist'),
   nutritionController.updateNutritionGuideline
 );
 
 router.delete(
   '/guidelines/:id',
+    permit('Administrator', 'Nutritionist'),
   validate(nutritionGuidelineIdParamSchema),
-  permit('Administrator', 'Nutritionist'),
   nutritionController.deleteNutritionGuideline
 );
 
@@ -97,8 +97,8 @@ router.delete(
 
 router.post(
   '/evaluate',
+    permit('Administrator', 'Nutritionist'),
   validate(evaluateBodySchema),
-  permit('Administrator', 'Nutritionist'),
   nutritionController.evaluateMeal
 );
 
