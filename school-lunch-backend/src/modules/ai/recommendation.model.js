@@ -2,6 +2,11 @@ import mongoose from 'mongoose';
 
 const recommendationSchema = new mongoose.Schema(
   {
+    schoolId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'School',
+      default: null,
+    },
     ingredientId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Ingredient',
@@ -55,6 +60,8 @@ const recommendationSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+recommendationSchema.index({ schoolId: 1, status: 1, createdAt: -1 });
 
 export const Recommendation = mongoose.model('Recommendation', recommendationSchema);
 export default Recommendation;

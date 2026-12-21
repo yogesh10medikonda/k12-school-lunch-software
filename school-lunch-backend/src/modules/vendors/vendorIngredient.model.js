@@ -8,6 +8,11 @@ import mongoose from 'mongoose';
  */
 const vendorIngredientSchema = new mongoose.Schema(
   {
+    schoolId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'School',
+      default: null,
+    },
     vendor: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Vendor',
@@ -31,7 +36,7 @@ const vendorIngredientSchema = new mongoose.Schema(
 );
 
 // A vendor cannot list the same ingredient twice.
-vendorIngredientSchema.index({ vendor: 1, ingredient: 1 }, { unique: true });
+vendorIngredientSchema.index({ schoolId: 1, vendor: 1, ingredient: 1 }, { unique: true });
 
 export const VendorIngredient = mongoose.model(
   'VendorIngredient',

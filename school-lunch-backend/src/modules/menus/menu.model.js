@@ -25,6 +25,11 @@ const menuItemSchema = new mongoose.Schema(
 
 const menuSchema = new mongoose.Schema(
   {
+    schoolId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'School',
+      default: null,
+    },
     date: { type: Date, required: true },
     mealType: { type: String, required: true, enum: MEAL_TYPES },
     expectedServings: { type: Number, required: true, min: 1 },
@@ -36,6 +41,6 @@ const menuSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-menuSchema.index({ date: 1, mealType: 1 });
+menuSchema.index({ schoolId: 1, date: 1, mealType: 1 });
 
 export default mongoose.model('Menu', menuSchema);

@@ -36,11 +36,15 @@ const batchSchema = new mongoose.Schema(
  */
 const ingredientSchema = new mongoose.Schema(
   {
+    schoolId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'School',
+      default: null,
+    },
     name: {
       type: String,
       required: [true, 'Ingredient name is required'],
       trim: true,
-      unique: true,
     },
     category: {
       type: String,
@@ -89,9 +93,10 @@ const ingredientSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-ingredientSchema.index({ category: 1, status: 1 });
-ingredientSchema.index({ status: 1, quantity: 1 });
-ingredientSchema.index({ 'batches.expiryDate': 1 });
+ingredientSchema.index({ schoolId: 1, name: 1 }, { unique: true });
+ingredientSchema.index({ schoolId: 1, category: 1, status: 1 });
+ingredientSchema.index({ schoolId: 1, status: 1, quantity: 1 });
+ingredientSchema.index({ schoolId: 1, 'batches.expiryDate': 1 });
 
 export const Ingredient = mongoose.model('Ingredient', ingredientSchema);
 export default Ingredient;

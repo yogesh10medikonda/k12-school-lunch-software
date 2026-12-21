@@ -7,6 +7,11 @@ import mongoose from 'mongoose';
  */
 const stockMovementSchema = new mongoose.Schema(
   {
+    schoolId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'School',
+      default: null,
+    },
     ingredient: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Ingredient',
@@ -53,7 +58,7 @@ const stockMovementSchema = new mongoose.Schema(
   }
 );
 
-stockMovementSchema.index({ ingredient: 1, createdAt: -1 });
+stockMovementSchema.index({ schoolId: 1, ingredient: 1, createdAt: -1 });
 
 export const StockMovement = mongoose.model('StockMovement', stockMovementSchema);
 export default StockMovement;

@@ -6,12 +6,15 @@ import mongoose from 'mongoose';
  */
 const nutritionGuidelineSchema = new mongoose.Schema(
   {
+    schoolId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'School',
+      default: null,
+    },
     name: {
       type: String,
       required: [true, 'Guideline name is required'],
       trim: true,
-      unique: true,
-      index: true,
     },
     jurisdiction: {
       type: String,
@@ -51,8 +54,8 @@ const nutritionGuidelineSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-nutritionGuidelineSchema.index({ name: 1 });
-nutritionGuidelineSchema.index({ jurisdiction: 1, gradeGroup: 1, mealType: 1 });
+nutritionGuidelineSchema.index({ schoolId: 1, name: 1 }, { unique: true });
+nutritionGuidelineSchema.index({ schoolId: 1, jurisdiction: 1, gradeGroup: 1, mealType: 1 });
 
 export const NutritionGuideline = mongoose.model('NutritionGuideline', nutritionGuidelineSchema);
 export default NutritionGuideline;

@@ -6,12 +6,15 @@ import mongoose from 'mongoose';
  */
 const foodItemSchema = new mongoose.Schema(
   {
+    schoolId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'School',
+      default: null,
+    },
     name: {
       type: String,
       required: [true, 'Food item name is required'],
       trim: true,
-      unique: true,
-      index: true,
     },
     servingSize: {
       type: Number,
@@ -62,7 +65,7 @@ const foodItemSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-foodItemSchema.index({ name: 1 });
+foodItemSchema.index({ schoolId: 1, name: 1 }, { unique: true });
 
 export const FoodItem = mongoose.model('FoodItem', foodItemSchema);
 export default FoodItem;

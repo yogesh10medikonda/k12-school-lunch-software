@@ -11,6 +11,11 @@ export const WASTE_REASONS = [
 
 const foodWasteSchema = new mongoose.Schema(
   {
+    schoolId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'School',
+      default: null,
+    },
     date: { type: Date, required: true, index: true },
     mealType: {
       type: String,
@@ -34,7 +39,7 @@ const foodWasteSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-foodWasteSchema.index({ date: -1, mealType: 1 });
+foodWasteSchema.index({ schoolId: 1, date: -1, mealType: 1 });
 
 export const FoodWaste = mongoose.model('FoodWaste', foodWasteSchema);
 export default FoodWaste;

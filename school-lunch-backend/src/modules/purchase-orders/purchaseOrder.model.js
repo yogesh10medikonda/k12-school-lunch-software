@@ -18,7 +18,12 @@ const poItemSchema = new mongoose.Schema(
 
 const purchaseOrderSchema = new mongoose.Schema(
   {
-    poNumber: { type: String, required: true, unique: true, index: true },
+    schoolId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'School',
+      default: null,
+    },
+    poNumber: { type: String, required: true },
     vendor: { type: mongoose.Schema.Types.ObjectId, ref: 'Vendor', required: true },
     orderDate: { type: Date, default: Date.now },
     expectedDelivery: { type: Date, default: null },
@@ -31,7 +36,9 @@ const purchaseOrderSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-purchaseOrderSchema.index({ createdAt: -1 });
+purchaseOrderSchema.index({ schoolId: 1, poNumber: 1 }, { unique: true });
+purchaseOrderSchema.index({ schoolId: 1, createdAt: -1 });
+purchaseOrderSchema.index({ schoolId: 1, status: 1, createdAt: -1 });
 
 export const PurchaseOrder = mongoose.model('PurchaseOrder', purchaseOrderSchema);
 export default PurchaseOrder;

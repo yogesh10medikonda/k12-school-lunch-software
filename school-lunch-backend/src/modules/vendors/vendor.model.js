@@ -2,12 +2,15 @@ import mongoose from 'mongoose';
 
 const vendorSchema = new mongoose.Schema(
   {
+    schoolId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'School',
+      default: null,
+    },
     name: {
       type: String,
       required: [true, 'Vendor name is required'],
       trim: true,
-      unique: true,
-      index: true,
     },
     contactPerson: { type: String, trim: true },
     email: { type: String, trim: true, lowercase: true },
@@ -25,7 +28,8 @@ const vendorSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-vendorSchema.index({ status: 1, name: 1 });
+vendorSchema.index({ schoolId: 1, name: 1 }, { unique: true });
+vendorSchema.index({ schoolId: 1, status: 1, name: 1 });
 
 export const Vendor = mongoose.model('Vendor', vendorSchema);
 export default Vendor;
