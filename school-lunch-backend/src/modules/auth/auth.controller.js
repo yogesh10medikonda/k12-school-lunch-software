@@ -3,6 +3,7 @@ import { ApiError } from '../../utils/ApiError.js';
 import { env } from '../../config/env.js';
 import { isMailerConfigured, sendOtpEmail } from '../../utils/mailer.util.js';
 import { User } from './user.model.js';
+import { School } from '../schools/school.model.js';
 import { AuthCode } from './authCode.model.js';
 import {
   hashPassword,
@@ -31,6 +32,7 @@ function toSafeUser(user) {
     name: user.name,
     email: user.email,
     role: user.role,
+    schoolId: user.schoolId ? String(user.schoolId) : null,
     isActive: user.isActive,
     emailVerified: Boolean(user.emailVerified),
     lastLoginAt: user.lastLoginAt || null,
@@ -448,9 +450,22 @@ export async function verifyEmail(req, res, next) {
   }
 }
 
-export async function listUsers(_req, res, next) {
+export async function listUsers(req, res, next) {
   try {
-    const users = await User.find().sort({ createdAt: -1 }).lean();
+    const filter = {};
+    if (req.isSuperAdmin) {
+      if (req.schoolId) {
+        filter.schoolId = req.schoolId;
+      }
+    } else {
+      if (!req.schoolId) {
+        throw new ApiError(403, 'Your account is not assigned to a school workspace');
+      }
+      filter.schoolId = req.schoolId;
+      filter.role = { $ne: 'Super Admin' };
+    }
+
+    const users = await User.find(filter).sort({ createdAt: -1 }).lean();
     return res.json({ success: true, data: users.map(toSafeUser) });
   } catch (err) {
     return next(err);
@@ -463,6 +478,28 @@ export async function createUser(req, res, next) {
     if (data.role === 'Super Admin' && req.user?.role !== 'Super Admin') {
       throw new ApiError(403, 'Only a Super Admin can create a Super Admin account');
     }
+
+    let targetSchoolId = null;
+    if (data.role === 'Super Admin') {
+      targetSchoolId = null;
+    } else if (req.isSuperAdmin) {
+      targetSchoolId = data.schoolId ?? req.schoolId ?? null;
+      if (targetSchoolId) {
+        const schoolExists = await School.exists({ _id: targetSchoolId });
+        if (!schoolExists) {
+          throw new ApiError(404, 'School not found');
+        }
+      }
+    } else {
+      if (!req.schoolId) {
+        throw new ApiError(403, 'Your account is not assigned to a school workspace');
+      }
+      if (data.schoolId && data.schoolId !== req.schoolId) {
+        throw new ApiError(403, 'Cannot assign users to another school');
+      }
+      targetSchoolId = req.schoolId;
+    }
+
     const existing = await User.findOne({ email: data.email }).lean();
     if (existing) {
       throw new ApiError(409, 'A user with this email already exists');
@@ -474,6 +511,7 @@ export async function createUser(req, res, next) {
       email: data.email,
       passwordHash,
       role: data.role,
+      schoolId: targetSchoolId,
       isActive: true,
       emailVerified: true,
       emailVerifiedAt: new Date(),
@@ -508,6 +546,15 @@ export async function updateUser(req, res, next) {
       throw new ApiError(404, 'User not found');
     }
 
+    if (!req.isSuperAdmin) {
+      if (!req.schoolId) {
+        throw new ApiError(403, 'Your account is not assigned to a school workspace');
+      }
+      if (!existing.schoolId || String(existing.schoolId) !== req.schoolId) {
+        throw new ApiError(404, 'User not found');
+      }
+    }
+
     if (
       (existing.role === 'Super Admin' || data.role === 'Super Admin') &&
       req.user?.role !== 'Super Admin'
@@ -525,6 +572,7 @@ export async function updateUser(req, res, next) {
     if (data.name !== undefined) updates.name = data.name;
     if (data.role !== undefined) {
       updates.role = data.role;
+      if (data.role === 'Super Admin') updates.schoolId = null;
       if (data.role !== existing.role) revokeSessions = true;
     }
     if (data.isActive !== undefined) {

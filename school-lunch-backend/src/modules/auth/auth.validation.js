@@ -11,6 +11,12 @@ export const createUserSchema = z.object({
   email: z.string().trim().toLowerCase().email('Enter a valid email address').max(160),
   password: z.string().min(10, 'Password must be at least 10 characters').max(200),
   role: z.enum(USER_ROLES),
+  schoolId: z
+    .string()
+    .trim()
+    .regex(/^[a-fA-F0-9]{24}$/, 'Invalid school ID')
+    .nullable()
+    .optional(),
 });
 
 export const updateUserSchema = z
