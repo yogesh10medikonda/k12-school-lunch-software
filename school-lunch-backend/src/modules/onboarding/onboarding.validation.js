@@ -15,3 +15,16 @@ export const createOnboardingSchema = {
     consent: z.boolean().refine((v) => v === true, 'Consent is required'),
   }),
 };
+
+export const onboardingIdParamSchema = {
+  params: z.object({
+    id: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid onboarding request ID'),
+  }),
+};
+
+export const updateOnboardingStatusSchema = {
+  params: onboardingIdParamSchema.params,
+  body: z.object({
+    status: z.enum(['New', 'Contacted', 'Rejected', 'Done']),
+  }),
+};

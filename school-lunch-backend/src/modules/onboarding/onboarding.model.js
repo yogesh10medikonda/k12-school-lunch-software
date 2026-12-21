@@ -17,7 +17,14 @@ const onboardingRequestSchema = new mongoose.Schema(
     email: { type: String, required: true, trim: true, lowercase: true, maxlength: 200 },
     phone: { type: String, trim: true, maxlength: 30 },
     consent: { type: Boolean, required: true },
-    status: { type: String, enum: ['New', 'Contacted', 'Done'], default: 'New' },
+    status: {
+      type: String,
+      enum: ['New', 'Contacted', 'Approved', 'Rejected', 'Done'],
+      default: 'New',
+    },
+    approvedAt: { type: Date, default: null },
+    approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    provisionedUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },
   { timestamps: true }
 );

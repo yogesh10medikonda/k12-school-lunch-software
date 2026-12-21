@@ -6,7 +6,7 @@ import request from 'supertest';
 import app from '../src/app.js';
 import { User } from '../src/modules/auth/user.model.js';
 import { hashPassword } from '../src/modules/auth/password.util.js';
-import { createTestToken } from './helpers/auth.js';
+import { createTestToken, seedTestUsers } from './helpers/auth.js';
 
 let mongod;
 
@@ -22,6 +22,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await mongoose.connection.dropDatabase();
+  await seedTestUsers();
 });
 
 function signWithoutExp(payload) {

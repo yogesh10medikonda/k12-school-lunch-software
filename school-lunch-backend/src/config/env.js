@@ -1,8 +1,13 @@
 import { z } from 'zod';
 
+const optionalTrimmed = z.preprocess(
+  (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+  z.string().trim().optional()
+);
+
 /**
  * Environment validation with Zod.
- * Secrets (MONGODB_URI, JWT_SECRET) live only in .env / platform env — never hardcoded.
+ * Secrets (MONGODB_URI, JWT_SECRET, SMTP_PASS) live only in .env / platform env — never hardcoded.
  */
 const envSchema = z
   .object({
@@ -23,6 +28,19 @@ const envSchema = z
         const n = Number(v);
         return n >= 300 && n <= 604800;
       }, 'JWT_EXPIRES_IN_SECONDS must be between 300 and 604800'),
+    SMTP_HOST: optionalTrimmed,
+    SMTP_PORT: z.preprocess(
+      (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+      z.string().regex(/^\d+$/, 'SMTP_PORT must be a number').optional()
+    ),
+    SMTP_SECURE: z.preprocess(
+      (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+      z.enum(['true', 'false']).optional()
+    ),
+    SMTP_USER: optionalTrimmed,
+    SMTP_PASS: optionalTrimmed,
+    SMTP_FROM_EMAIL: optionalTrimmed,
+    SMTP_FROM_NAME: optionalTrimmed,
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === 'production') {

@@ -1,6 +1,6 @@
-
 // src/middleware/auth.js
 import crypto from 'node:crypto';
+import mongoose from 'mongoose';
 import { ApiError } from '../utils/ApiError.js';
 
 export const USER_ROLES = [
@@ -31,7 +31,7 @@ function isDevBypassEnabled() {
 function verifyHs256Jwt(token, secret) {
   const parts = token.split('.');
 
-  if (parts.length !== 3 || parts.some(part => !part)) {
+  if (parts.length !== 3 || parts.some((part) => !part)) {
     throw new ApiError(401, 'Invalid token format');
   }
 
@@ -77,10 +77,7 @@ function verifyHs256Jwt(token, secret) {
   const now = Math.floor(Date.now() / 1000);
 
   // Expiry is mandatory and must be a valid integer.
-  if (
-    !Number.isSafeInteger(payload.exp) ||
-    payload.exp <= now
-  ) {
+  if (!Number.isSafeInteger(payload.exp) || payload.exp <= now) {
     throw new ApiError(401, 'Missing, invalid or expired token expiry');
   }
 
@@ -94,13 +91,14 @@ function verifyHs256Jwt(token, secret) {
   return payload;
 }
 
-export const authenticate = (req, _res, next) => {
+export const authenticate = async (req, _res, next) => {
   // Never create a development Administrator session implicitly.
   if (isDevBypassEnabled()) {
     req.user = {
       id: 'dev-user-01',
       name: 'Development User',
       role: 'Administrator',
+      emailVerified: true,
     };
 
     return next();
@@ -109,9 +107,7 @@ export const authenticate = (req, _res, next) => {
   const secret = process.env.JWT_SECRET;
 
   if (!secret) {
-    return next(
-      new ApiError(500, 'Authentication secret is not configured')
-    );
+    return next(new ApiError(500, 'Authentication secret is not configured'));
   }
 
   const header = req.headers.authorization || '';
@@ -128,35 +124,54 @@ export const authenticate = (req, _res, next) => {
     }
 
     const payload = verifyHs256Jwt(token, secret);
-
-    const role = normalizeRole(payload.role);
     const id = payload.sub || payload.id || payload.userId;
 
     if (typeof id !== 'string' && typeof id !== 'number') {
       throw new ApiError(401, 'Invalid user identity');
     }
 
-    if (!String(id).trim()) {
+    const idStr = String(id).trim();
+    if (!idStr || !mongoose.isValidObjectId(idStr)) {
       throw new ApiError(401, 'Invalid user identity');
     }
 
-    if (!USER_ROLES.includes(role)) {
+    const roleFromToken = normalizeRole(payload.role);
+    if (!USER_ROLES.includes(roleFromToken)) {
       throw new ApiError(403, 'Invalid user role');
     }
 
+    if (mongoose.connection.readyState !== 1) {
+      throw new ApiError(503, 'Database unavailable');
+    }
+
+    // Dynamic import avoids circular ES module TDZ with user.model.js
+    const { User } = await import('../modules/auth/user.model.js');
+    const dbUser = await User.findById(idStr)
+      .select('name email role isActive tokenVersion emailVerified')
+      .lean();
+
+    if (!dbUser || !dbUser.isActive) {
+      throw new ApiError(401, 'Account not found or inactive');
+    }
+
+    const tokenVersion = payload.tv ?? 0;
+    const currentVersion = dbUser.tokenVersion ?? 0;
+    if (!Number.isSafeInteger(tokenVersion) || tokenVersion !== currentVersion) {
+      throw new ApiError(401, 'Session has been revoked. Please sign in again.');
+    }
+
     req.user = {
-      id: String(id),
-      name: payload.name || payload.email || 'Staff User',
-      email: payload.email,
-      role,
+      id: String(dbUser._id),
+      name: dbUser.name || dbUser.email || 'Staff User',
+      email: dbUser.email,
+      role: dbUser.role,
+      emailVerified: Boolean(dbUser.emailVerified),
     };
 
     return next();
   } catch (err) {
     return next(
-      err instanceof ApiError
-        ? err
-        : new ApiError(401, 'Invalid token')
+      err instanceof ApiError ? err : new ApiError(401, 'Invalid token')
     );
   }
 };

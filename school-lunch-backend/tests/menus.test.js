@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import app from '../src/app.js';
-import { authedRequest } from './helpers/auth.js';
+import { authedRequest, seedTestUsers } from './helpers/auth.js';
 import Menu from '../src/modules/menus/menu.model.js';
 import FoodItem from '../src/modules/nutrition/foodItem.model.js';
 import Ingredient from '../src/modules/inventory/ingredient.model.js';
@@ -25,6 +25,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await mongoose.connection.dropDatabase();
+  await seedTestUsers();
 
   seedIngredient = await Ingredient.create({
     name: 'Brown Rice',

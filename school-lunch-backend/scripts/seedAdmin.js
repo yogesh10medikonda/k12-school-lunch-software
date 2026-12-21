@@ -27,6 +27,9 @@ try {
       existing.passwordHash = await hashPassword(password);
       existing.role = 'Administrator';
       existing.isActive = true;
+      existing.emailVerified = true;
+      existing.emailVerifiedAt = existing.emailVerifiedAt || new Date();
+      existing.tokenVersion = (existing.tokenVersion ?? 0) + 1;
       await existing.save();
       console.log(`Updated password and ensured Administrator access for: ${email}`);
     }
@@ -38,6 +41,9 @@ try {
       passwordHash,
       role: 'Administrator',
       isActive: true,
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
+      tokenVersion: 0,
     });
     console.log(`Created Administrator user: ${email}`);
   }

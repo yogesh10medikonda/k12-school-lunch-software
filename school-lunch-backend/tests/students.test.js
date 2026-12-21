@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import app from '../src/app.js';
-import { authedRequest } from './helpers/auth.js';
+import { authedRequest, seedTestUsers } from './helpers/auth.js';
 
 let mongod;
 
@@ -19,6 +19,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await mongoose.connection.dropDatabase();
+  await seedTestUsers();
 });
 
 const baseStudent = {
