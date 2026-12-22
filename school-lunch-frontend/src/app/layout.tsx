@@ -2,6 +2,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Providers } from './providers';
 import { GoogleAnalytics } from '@/components/analytics/google-analytics';
+import CommandPalette from '@/components/CommandPalette';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -55,8 +56,10 @@ export default function RootLayout({
 
   return (
     <html lang="en-IN" className="antialiased">
-      <body className="flex min-h-[100dvh] w-full flex-col overflow-x-clip bg-slate-50 font-sans text-slate-900">
-        <Providers>{children}</Providers>
+      <body className="flex min-h-[100dvh] w-full flex-col overflow-x-clip nk-ambient-bg font-sans text-slate-900">
+        <Providers>{children}
+          <CommandPalette />
+        </Providers>
         <GoogleAnalytics />
 
         <script
