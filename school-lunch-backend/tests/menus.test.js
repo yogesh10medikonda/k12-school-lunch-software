@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import app from '../src/app.js';
-import { authedRequest, seedTestUsers } from './helpers/auth.js';
+import { authedRequest, seedTestUsers, TEST_SCHOOL_ID } from './helpers/auth.js';
 import Menu from '../src/modules/menus/menu.model.js';
 import FoodItem from '../src/modules/nutrition/foodItem.model.js';
 import Ingredient from '../src/modules/inventory/ingredient.model.js';
@@ -28,12 +28,14 @@ beforeEach(async () => {
   await seedTestUsers();
 
   seedIngredient = await Ingredient.create({
+    schoolId: new mongoose.Types.ObjectId(TEST_SCHOOL_ID),
     name: 'Brown Rice',
     unit: 'g',
     quantity: 5000,
   });
 
   seedFoodItem = await FoodItem.create({
+    schoolId: new mongoose.Types.ObjectId(TEST_SCHOOL_ID),
     name: 'Rice Bowl',
     servingSize: 150,
     servingUnit: 'g',
@@ -45,6 +47,7 @@ beforeEach(async () => {
   });
 
   seedFoodItem2 = await FoodItem.create({
+    schoolId: new mongoose.Types.ObjectId(TEST_SCHOOL_ID),
     name: 'Steamed Broccoli',
     servingSize: 100,
     servingUnit: 'g',

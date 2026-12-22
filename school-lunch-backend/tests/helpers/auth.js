@@ -7,7 +7,10 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.trim().length < 16) {
   process.env.JWT_SECRET = 'test-only-jwt-secret-key-at-least-32-chars';
 }
 
+export const TEST_SCHOOL_ID = '507f1f77bcf86cd799439001';
+
 export const ROLE_IDS = {
+  'Super Admin': '507f1f77bcf86cd799439010',
   Administrator: '507f1f77bcf86cd799439011',
   Nutritionist: '507f1f77bcf86cd799439012',
   'Inventory Manager': '507f1f77bcf86cd799439013',
@@ -20,12 +23,14 @@ export async function seedTestUsers() {
   const ids = Object.values(ROLE_IDS).map((id) => new mongoose.Types.ObjectId(id));
   await User.deleteMany({ _id: { $in: ids } });
 
+  const schoolObjectId = new mongoose.Types.ObjectId(TEST_SCHOOL_ID);
   const docs = Object.entries(ROLE_IDS).map(([role, id]) => ({
     _id: new mongoose.Types.ObjectId(id),
     name: `Test ${role}`,
     email: `${role.toLowerCase().replace(/\s+/g, '.')}@test.local`,
     passwordHash: TEST_PASSWORD_PLACEHOLDER,
     role,
+    schoolId: schoolObjectId,
     isActive: true,
     emailVerified: true,
     emailVerifiedAt: new Date(),
@@ -42,6 +47,7 @@ export function createTestToken(role = 'Administrator') {
       name: `Test ${role}`,
       email: `${role.toLowerCase().replace(/\s+/g, '.')}@test.local`,
       role,
+      schoolId: TEST_SCHOOL_ID,
       tv: 0,
     },
     process.env.JWT_SECRET,

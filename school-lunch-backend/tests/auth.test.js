@@ -152,7 +152,7 @@ describe('RBAC least-privilege guards', () => {
     const adminAuth = { Authorization: `Bearer ${createTestToken('Administrator')}` };
     expect((await request(app).get('/api/students').set(adminAuth)).statusCode).toBe(200);
     expect((await request(app).get('/api/cms/admin/pages').set(adminAuth)).statusCode).toBe(200);
-    expect((await request(app).get('/api/feedback').set(adminAuth)).statusCode).toBe(200);
-    expect((await request(app).get('/api/analytics/admin-summary').set(adminAuth)).statusCode).toBe(200);
+    expect((await request(app).get('/api/feedback').set({ Authorization: `Bearer ${createTestToken('Super Admin')}` })).statusCode).toBe(200);
+    expect((await request(app).get('/api/analytics/admin-summary').set({ Authorization: `Bearer ${createTestToken('Super Admin')}` })).statusCode).toBe(200);
   });
 });

@@ -38,7 +38,7 @@ beforeEach(async () => {
 
 describe('P0 session revocation, OTP reset, and email verification', () => {
   it('immediately revokes active JWTs on deactivation and role change', async () => {
-    const adminAuth = { Authorization: `Bearer ${createTestToken('Administrator')}` };
+    const adminAuth = { Authorization: `Bearer ${createTestToken('Super Admin')}` };
     const kitchenAuth = { Authorization: `Bearer ${createTestToken('Kitchen Staff')}` };
 
     expect((await request(app).get('/api/menus').set(kitchenAuth)).statusCode).toBe(200);
@@ -219,7 +219,7 @@ describe('P0 onboarding approval to login flow', () => {
       (await request(app).post(`/api/onboarding/requests/${doc._id}/approve`).set(kitchenAuth)).statusCode
     ).toBe(403);
 
-    const adminAuth = { Authorization: `Bearer ${createTestToken('Administrator')}` };
+    const adminAuth = { Authorization: `Bearer ${createTestToken('Super Admin')}` };
     const statusRes = await request(app)
       .patch(`/api/onboarding/requests/${doc._id}/status`)
       .set(adminAuth)
