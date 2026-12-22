@@ -18,32 +18,6 @@ export const metadata = {
     'Plan K-12 school lunches, track allergen flags, watch stock and expiry dates, and record daily waste in one place.',
 };
 
-const PREVIEW_ROWS = [
-  {
-    item: 'Monday lunch plan',
-    meta: 'Grades 1-5 · Veg & nut-free',
-    status: 'On target',
-    tone: 'text-emerald-900 bg-emerald-50 border-emerald-200',
-  },
-  {
-    item: 'Student roster flags',
-    meta: 'Dairy & peanut rules checked',
-    status: 'Active',
-    tone: 'text-stone-800 bg-stone-100 border-stone-200',
-  },
-  {
-    item: 'Whole wheat flour',
-    meta: 'Kitchen store · Expires in 5 days',
-    status: 'Low stock',
-    tone: 'text-amber-900 bg-amber-50 border-amber-200',
-  },
-  {
-    item: 'Friday service waste',
-    meta: 'Prepared vs. served logged',
-    status: 'Recorded',
-    tone: 'text-stone-700 bg-stone-100 border-stone-200',
-  },
-];
 
 const UPDATES = [
   {
@@ -130,47 +104,17 @@ export default function LandingPage() {
             </p>
           </div>
 
-          {/* Swap this flat card for <img src="/dashboard-preview.png" alt="NutriKitchen dashboard" className="w-full rounded-lg border border-stone-200" /> once saved in public/ */}
           <div className="lg:col-span-5">
-            <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between border-b border-stone-200 pb-3">
-                <div>
-                  <p className="text-xs font-semibold text-stone-900">
-                    Daily lunch desk
-                  </p>
-                  <p className="text-[11px] text-stone-500">
-                    Example view from the sample school
-                  </p>
-                </div>
-                <span className="rounded border border-stone-200 bg-stone-50 px-2 py-0.5 text-[11px] font-medium text-stone-600">
-                  4 modules
+            <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+              <img
+                src="/dashboard-preview.png"
+                alt="NutriKitchen daily lunch operations dashboard"
+                className="block h-auto w-full border-b border-stone-200"
+              />
+              <div className="flex items-center justify-between gap-3 px-4 py-3">
+                <span className="text-[11px] font-medium text-stone-500">
+                  Sample school workspace
                 </span>
-              </div>
-
-              <ul className="divide-y divide-stone-100">
-                {PREVIEW_ROWS.map((row) => (
-                  <li
-                    key={row.item}
-                    className="flex items-center justify-between gap-3 py-3.5"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-stone-900">
-                        {row.item}
-                      </p>
-                      <p className="truncate text-xs text-stone-500">
-                        {row.meta}
-                      </p>
-                    </div>
-                    <span
-                      className={`shrink-0 rounded border px-2 py-0.5 text-[11px] font-medium ${row.tone}`}
-                    >
-                      {row.status}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-2 border-t border-stone-200 pt-3">
                 <Link
                   href="/demo"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900 underline decoration-emerald-900/30 underline-offset-4 hover:decoration-emerald-900"
