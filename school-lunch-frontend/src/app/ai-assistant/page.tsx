@@ -35,6 +35,22 @@ interface ChatApiResponse {
 }
 
 const API_BASE = (
+
+function getAiAuthHeaders(includeJson = true): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (includeJson) headers['Content-Type'] = 'application/json';
+  if (typeof window !== 'undefined') {
+    const token =
+      localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const schoolId =
+      localStorage.getItem('activeSchoolId') ||
+      localStorage.getItem('nk_active_school_id') ||
+      '';
+    if (schoolId) headers['X-School-Id'] = schoolId;
+  }
+  return headers;
+}
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
 )
   .replace(/\/+$/, '')
@@ -134,7 +150,7 @@ export default function AIAssistantPage() {
 
       const res = await fetch(`${API_BASE}/api/ai/chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAiAuthHeaders(true),
         signal: controller.signal,
         body: JSON.stringify({
           message: trimmed,

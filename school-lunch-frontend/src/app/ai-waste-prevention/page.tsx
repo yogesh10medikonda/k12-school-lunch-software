@@ -46,6 +46,22 @@ interface ApiResponse<T> {
 }
 
 const API_BASE = (
+
+function getAiAuthHeaders(includeJson = true): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (includeJson) headers['Content-Type'] = 'application/json';
+  if (typeof window !== 'undefined') {
+    const token =
+      localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const schoolId =
+      localStorage.getItem('activeSchoolId') ||
+      localStorage.getItem('nk_active_school_id') ||
+      '';
+    if (schoolId) headers['X-School-Id'] = schoolId;
+  }
+  return headers;
+}
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
 )
   .replace(/\/+$/, '')
@@ -123,7 +139,7 @@ export default function AIWastePreventionPage() {
     setLoadError(null);
 
     try {
-      const res = await fetch(`${API_BASE}/api/ai/recommendations`);
+      const res = await fetch(`${API_BASE}/api/ai/recommendations`, { headers: getAiAuthHeaders(false) });
       const json = await parseJsonSafe<Recommendation[]>(res);
 
       if (requestId !== requestIdRef.current) return;
@@ -162,7 +178,7 @@ export default function AIWastePreventionPage() {
 
       const res = await fetch(`${API_BASE}/api/ai/generate-waste-plan`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAiAuthHeaders(true),
         body: JSON.stringify({ days: 7 }),
       });
       const json = await parseJsonSafe<{
@@ -219,7 +235,7 @@ export default function AIWastePreventionPage() {
 
       const res = await fetch(`${API_BASE}/api/ai/recommendations/${rec._id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAiAuthHeaders(true),
         body: JSON.stringify({ status }),
       });
       const json = await parseJsonSafe<unknown>(res);
