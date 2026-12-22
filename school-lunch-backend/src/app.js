@@ -48,9 +48,11 @@ const envOrigins = (env.FRONTEND_ORIGIN || '')
 
 const allowedOrigins = [...new Set([...defaultOrigins, ...envOrigins])];
 
+const vercelPreviewRegex = /^https:\/\/k12-school-lunch-vercel-[a-z0-9-]+-medikonda\.vercel\.app$/i;
+
 const corsOptions = {
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin || allowedOrigins.includes(origin) || vercelPreviewRegex.test(origin)) {
       return callback(null, true);
     }
     return callback(new ApiError(403, 'Origin not allowed by CORS'));
