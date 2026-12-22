@@ -9,3 +9,6 @@ coverage/
 dist/
 build/
 .DS_Store
+# Local MongoDB JSON backups
+backups/
+
