@@ -3,21 +3,21 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Interactive Demo',
   description:
-    'Explore the live NutriKitchen sandbox—test menu planning, nutrition compliance, batch-tracked inventory, purchase orders, and food waste analytics with zero sign-up.',
+    'Explore the NutriKitchen sample school sandbox. Test menu planning, nutrition checks, batch-tracked inventory, purchase orders, and food waste logs with no sign-up.',
   alternates: {
     canonical: '/demo',
   },
   openGraph: {
     title: 'Interactive Demo | NutriKitchen',
     description:
-      'Explore the live NutriKitchen sandbox for K-12 school lunch nutrition, inventory, and procurement management.',
+      'Explore the NutriKitchen sample school sandbox for K-12 school lunch planning, nutrition checks, inventory, and procurement.',
     url: 'https://www.nutrikitchen.cv/demo',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Interactive Demo | NutriKitchen',
     description:
-      'Explore the live NutriKitchen sandbox for K-12 school lunch nutrition, inventory, and procurement management.',
+      'Explore the NutriKitchen sample school sandbox for K-12 school lunch planning, nutrition checks, inventory, and procurement.',
   },
 };
 

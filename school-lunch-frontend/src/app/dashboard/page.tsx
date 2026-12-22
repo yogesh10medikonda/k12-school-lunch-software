@@ -448,10 +448,10 @@ export default function DashboardPage() {
         : 'border-rose-200 bg-rose-50 text-rose-700';
   const wasteBarClass =
     wasteRate <= 5
-      ? 'from-emerald-500 to-teal-500'
+      ? 'bg-emerald-800'
       : wasteRate <= 10
-        ? 'from-amber-400 to-orange-500'
-        : 'from-amber-500 to-rose-500';
+        ? 'bg-amber-600'
+        : 'bg-rose-600';
 
   const totalIngredients = stats?.totalIngredients ?? 0;
   const lowStockCount = stats?.lowStockCount ?? 0;
@@ -903,7 +903,7 @@ export default function DashboardPage() {
                   className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/80"
                 >
                   <div
-                    className={`h-full rounded-full bg-gradient-to-r transition-all duration-300 motion-reduce:transition-none ${wasteBarClass}`}
+                    className={`h-full rounded-full transition-all duration-300 motion-reduce:transition-none ${wasteBarClass}`}
                     style={{ width: `${wasteBarWidth}%` }}
                   />
                 </div>
