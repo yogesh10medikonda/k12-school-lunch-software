@@ -82,12 +82,12 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-20 flex min-h-16 w-full flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-white px-4 py-2 shadow-[0_1px_12px_rgba(15,23,42,0.04)]  sm:px-6">
+    <header className="sticky top-0 z-20 flex min-h-16 w-full flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-white px-4 py-2 shadow-[0_1px_12px_rgba(15,23,42,0.04)]  sm:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-3 max-w-xl">
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="flex shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-white p-2 text-slate-600 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800 lg:hidden"
+          className="flex shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-white p-2 text-stone-600 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800 lg:hidden"
           aria-label="Open navigation menu"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
@@ -98,7 +98,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           className="relative hidden w-full max-w-md min-w-0 sm:block"
         >
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
             aria-hidden="true"
           />
           <input
@@ -110,7 +110,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
                 ? 'Search students, recipes, ingredients, POs...'
                 : 'Search recipes or ingredients...'
             }
-            className="h-9 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/85 pl-9 pr-4 text-xs text-slate-800 placeholder:text-slate-400 transition focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+            className="h-9 w-full min-w-0 rounded-xl border border-stone-200 bg-stone-50/85 pl-9 pr-4 text-xs text-stone-800 placeholder:text-stone-400 transition focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
           />
         </form>
       </div>
@@ -147,16 +147,16 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
               setIsNotificationsOpen((prev) => !prev);
               setIsProfileMenuOpen(false);
             }}
-            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-slate-600 transition hover:border-slate-200 hover:bg-white hover:text-slate-900"
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-stone-600 transition hover:border-stone-200 hover:bg-white hover:text-stone-900"
           >
             <Bell className="h-4 w-4" aria-hidden="true" />
             <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-white" />
           </button>
 
           {isNotificationsOpen && (
-            <div className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-lg border border-slate-200/90 bg-white p-3.5 shadow-sm shadow-slate-900/15  sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96">
-              <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2">
-                <span className="text-xs font-bold text-slate-900">
+            <div className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-lg border border-stone-200 bg-white p-3.5 shadow-sm shadow-slate-900/15  sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96">
+              <div className="mb-2.5 flex items-center justify-between border-b border-stone-100 pb-2">
+                <span className="text-xs font-bold text-stone-900">
                   Operational Alerts
                 </span>
               </div>
@@ -206,35 +206,35 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
               setIsProfileMenuOpen((prev) => !prev);
               setIsNotificationsOpen(false);
             }}
-            className="flex items-center gap-2 rounded-xl border border-transparent py-1 pl-1 pr-1.5 transition hover:border-slate-200 hover:bg-white sm:pr-2"
+            className="flex items-center gap-2 rounded-xl border border-transparent py-1 pl-1 pr-1.5 transition hover:border-stone-200 hover:bg-white sm:pr-2"
           >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-900 text-xs font-bold text-white shadow-sm">
               {initials}
             </div>
 
             <div className="hidden flex-col text-left lg:flex">
-              <span className="max-w-[140px] truncate text-xs font-semibold leading-tight text-slate-900">
+              <span className="max-w-[140px] truncate text-xs font-semibold leading-tight text-stone-900">
                 {displayName}
               </span>
-              <span className="max-w-[140px] truncate text-[10px] leading-tight text-slate-500">
+              <span className="max-w-[140px] truncate text-[10px] leading-tight text-stone-500">
                 {displayRole}
               </span>
             </div>
 
             <ChevronDown
-              className="hidden h-3.5 w-3.5 shrink-0 text-slate-400 lg:block"
+              className="hidden h-3.5 w-3.5 shrink-0 text-stone-400 lg:block"
               aria-hidden="true"
             />
           </button>
 
           {isProfileMenuOpen && (
-            <div className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-lg border border-slate-200/90 bg-white py-2 text-xs shadow-sm shadow-slate-900/15  sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-60">
-              <div className="border-b border-slate-100 px-3.5 py-2.5">
-                <p className="break-words font-bold text-slate-900">
+            <div className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-lg border border-stone-200 bg-white py-2 text-xs shadow-sm shadow-slate-900/15  sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-60">
+              <div className="border-b border-stone-100 px-3.5 py-2.5">
+                <p className="break-words font-bold text-stone-900">
                   {displayName}
                 </p>
                 {displayEmail && (
-                  <p className="mt-0.5 break-all text-[11px] text-slate-500">
+                  <p className="mt-0.5 break-all text-[11px] text-stone-500">
                     {displayEmail}
                   </p>
                 )}
@@ -265,9 +265,9 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
                       setIsProfileMenuOpen(false);
                       router.push('/settings');
                     }}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-stone-700 transition hover:bg-stone-50 hover:text-stone-900"
                   >
-                    <Settings className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                    <Settings className="h-3.5 w-3.5 shrink-0 text-stone-400" aria-hidden="true" />
                     <span>Staff Accounts &amp; Settings</span>
                   </button>
                 )}
@@ -279,9 +279,9 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
                       setIsProfileMenuOpen(false);
                       router.push('/reports');
                     }}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-stone-700 transition hover:bg-stone-50 hover:text-stone-900"
                   >
-                    <BarChart3 className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                    <BarChart3 className="h-3.5 w-3.5 shrink-0 text-stone-400" aria-hidden="true" />
                     <span>Generate Reports</span>
                   </button>
                 )}
@@ -289,7 +289,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="mt-1 flex w-full items-center gap-2 rounded-xl border-t border-slate-100 px-3 py-2 text-left font-semibold text-rose-600 transition hover:bg-rose-50"
+                  className="mt-1 flex w-full items-center gap-2 rounded-xl border-t border-stone-100 px-3 py-2 text-left font-semibold text-rose-600 transition hover:bg-rose-50"
                 >
                   <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Sign Out</span>

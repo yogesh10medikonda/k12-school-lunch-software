@@ -138,16 +138,16 @@ export function WasteAnalyticsPanel() {
             <BarChart3 className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-stone-900">
               Waste Analytics &amp; Meal Distribution
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-stone-500">
               Prepared vs. served vs. wasted trends and financial loss breakdown
             </p>
           </div>
         </div>
 
-        <div className="inline-flex items-center bg-slate-100 p-1 rounded-lg self-start sm:self-auto">
+        <div className="inline-flex items-center bg-stone-100 p-1 rounded-lg self-start sm:self-auto">
           {RANGE_OPTIONS.map((opt) => (
             <button
               key={opt.value}
@@ -156,7 +156,7 @@ export function WasteAnalyticsPanel() {
               className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
                 days === opt.value
                   ? 'bg-white text-emerald-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  : 'text-stone-600 hover:text-stone-900'
               }`}
             >
               {opt.label}
@@ -166,7 +166,7 @@ export function WasteAnalyticsPanel() {
       </div>
 
       {loading && (
-        <div className="bg-white border border-slate-200 rounded-lg p-10 flex items-center justify-center gap-2 text-sm text-slate-500">
+        <div className="bg-white border border-stone-200 rounded-lg p-10 flex items-center justify-center gap-2 text-sm text-stone-500">
           <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
           Loading analytics...
         </div>
@@ -179,7 +179,7 @@ export function WasteAnalyticsPanel() {
       )}
 
       {!loading && !error && data && data.summary.entryCount === 0 && (
-        <div className="bg-white border border-dashed border-slate-300 rounded-lg p-8 text-center text-sm text-slate-500">
+        <div className="bg-white border border-dashed border-stone-300 rounded-lg p-8 text-center text-sm text-stone-500">
           No food waste entries recorded in the last {days} days. Log an entry below or switch the date range to see charts.
         </div>
       )}
@@ -188,48 +188,48 @@ export function WasteAnalyticsPanel() {
         <>
           {/* KPI Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-stone-500">
                 <span>Total Wasted</span>
                 <AlertTriangle className="w-4 h-4 text-amber-500" />
               </div>
-              <div className="text-2xl font-bold text-slate-900">
+              <div className="text-2xl font-bold text-stone-900">
                 {data.summary.totalWasted.toLocaleString('en-IN')}
               </div>
               <div>{formatChangeBadge(data.comparison.wasteChangePct)}</div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-stone-500">
                 <span>Estimated Loss</span>
                 <IndianRupee className="w-4 h-4 text-rose-500" />
               </div>
-              <div className="text-2xl font-bold text-slate-900">
+              <div className="text-2xl font-bold text-stone-900">
                 ₹{data.summary.totalCost.toLocaleString('en-IN')}
               </div>
               <div>{formatChangeBadge(data.comparison.costChangePct)}</div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-stone-500">
                 <span>Waste Rate</span>
                 <TrendingDown className="w-4 h-4 text-emerald-600" />
               </div>
-              <div className="text-2xl font-bold text-slate-900">
+              <div className="text-2xl font-bold text-stone-900">
                 {data.summary.wasteRate}%
               </div>
-              <p className="text-[11px] text-slate-500">of prepared quantity</p>
+              <p className="text-[11px] text-stone-500">of prepared quantity</p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-stone-500">
                 <span>Meal Consumption</span>
                 <Utensils className="w-4 h-4 text-emerald-700" />
               </div>
               <div className="text-2xl font-bold text-emerald-700">
                 {data.summary.consumptionRate}%
               </div>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-stone-500">
                 {data.summary.totalServed.toLocaleString('en-IN')} / {data.summary.totalPrepared.toLocaleString('en-IN')} served
               </p>
             </div>
@@ -238,8 +238,8 @@ export function WasteAnalyticsPanel() {
           {/* Charts Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Daily Trend */}
-            <div className="bg-white border border-slate-200 rounded-lg p-4">
-              <h3 className="text-sm font-semibold text-slate-900 mb-3">
+            <div className="bg-white border border-stone-200 rounded-lg p-4">
+              <h3 className="text-sm font-semibold text-stone-900 mb-3">
                 Daily Trend (Served vs. Wasted)
               </h3>
               <div className="h-64 w-full">
@@ -272,8 +272,8 @@ export function WasteAnalyticsPanel() {
             </div>
 
             {/* Meal Distribution */}
-            <div className="bg-white border border-slate-200 rounded-lg p-4">
-              <h3 className="text-sm font-semibold text-slate-900 mb-3">
+            <div className="bg-white border border-stone-200 rounded-lg p-4">
+              <h3 className="text-sm font-semibold text-stone-900 mb-3">
                 Meal Distribution (Prepared vs. Served vs. Wasted)
               </h3>
               <div className="h-64 w-full">
@@ -293,8 +293,8 @@ export function WasteAnalyticsPanel() {
             </div>
 
             {/* Waste Reasons */}
-            <div className="bg-white border border-slate-200 rounded-lg p-4">
-              <h3 className="text-sm font-semibold text-slate-900 mb-3">
+            <div className="bg-white border border-stone-200 rounded-lg p-4">
+              <h3 className="text-sm font-semibold text-stone-900 mb-3">
                 Waste by Reason
               </h3>
               <div className="h-64 w-full">
@@ -322,19 +322,19 @@ export function WasteAnalyticsPanel() {
             </div>
 
             {/* Top Wasted Foods */}
-            <div className="bg-white border border-slate-200 rounded-lg p-4">
-              <h3 className="text-sm font-semibold text-slate-900 mb-3">
+            <div className="bg-white border border-stone-200 rounded-lg p-4">
+              <h3 className="text-sm font-semibold text-stone-900 mb-3">
                 Top Wasted Foods (by ₹ Loss)
               </h3>
               <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
                 {data.topWastedFoods.map((item) => (
                   <div
                     key={item.foodName}
-                    className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs"
+                    className="flex items-center justify-between p-2.5 rounded-lg bg-stone-50 border border-stone-200 text-xs"
                   >
                     <div>
-                      <div className="font-semibold text-slate-900">{item.foodName}</div>
-                      <div className="text-slate-500">
+                      <div className="font-semibold text-stone-900">{item.foodName}</div>
+                      <div className="text-stone-500">
                         {item.wastedQty} {item.unit} wasted • {item.occurrences} logs
                       </div>
                     </div>

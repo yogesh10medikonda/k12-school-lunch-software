@@ -25,7 +25,7 @@ const EMPTY_FORM = {
 };
 
 const INPUT_CLASS =
-  'mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10';
+  'mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 shadow-sm outline-none transition placeholder:text-stone-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10';
 
 export default function CareersPage() {
   const [jobs, setJobs] = useState([]);
@@ -93,20 +93,20 @@ export default function CareersPage() {
               {[1, 2].map((n) => (
                 <div
                   key={n}
-                  className="h-36 animate-pulse rounded-lg border border-slate-200 bg-slate-100/80"
+                  className="h-36 animate-pulse rounded-lg border border-stone-200 bg-stone-100/80"
                 />
               ))}
             </div>
           ) : jobs.length === 0 ? (
-            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
+            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-stone-300 bg-stone-50 p-10 text-center">
               <Briefcase
-                className="mx-auto h-10 w-10 text-slate-400"
+                className="mx-auto h-10 w-10 text-stone-400"
                 aria-hidden="true"
               />
-              <h2 className="mt-4 text-lg font-bold text-slate-900">
+              <h2 className="mt-4 text-lg font-bold text-stone-900">
                 No open roles right now
               </h2>
-              <p className="mt-1.5 text-sm text-slate-600">
+              <p className="mt-1.5 text-sm text-stone-600">
                 Check back soon or share your profile via{' '}
                 <a
                   href="mailto:hr@nutrikitchen.cv"
@@ -127,23 +127,23 @@ export default function CareersPage() {
                     className={`rounded-lg border bg-white p-6 sm:p-7 shadow-sm transition duration-200 ${
                       isSelected
                         ? 'border-emerald-400 ring-4 ring-emerald-500/10'
-                        : 'border-slate-200/90 hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5'
+                        : 'border-stone-200 hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5'
                     }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div className="min-w-0 flex-1">
-                        <h2 className="break-words text-xl font-bold text-slate-900">
+                        <h2 className="break-words text-xl font-bold text-stone-900">
                           {job.title}
                         </h2>
-                        <div className="mt-2.5 flex flex-wrap gap-2 text-xs font-medium text-slate-600">
+                        <div className="mt-2.5 flex flex-wrap gap-2 text-xs font-medium text-stone-600">
                           {job.department && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-3 py-1">
                               <Building2 className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
                               {job.department}
                             </span>
                           )}
                           {job.location && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-3 py-1">
                               <MapPin className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
                               {job.location}
                             </span>
@@ -167,7 +167,7 @@ export default function CareersPage() {
                       </button>
                     </div>
 
-                    <p className="mt-4 break-words whitespace-pre-line text-sm leading-relaxed text-slate-600">
+                    <p className="mt-4 break-words whitespace-pre-line text-sm leading-relaxed text-stone-600">
                       {job.description}
                     </p>
                   </article>
@@ -187,7 +187,7 @@ export default function CareersPage() {
                   <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
                     Role Application
                   </p>
-                  <h3 className="mt-1 break-words text-xl font-bold text-slate-900">
+                  <h3 className="mt-1 break-words text-xl font-bold text-stone-900">
                     Apply for {selectedJob.title}
                   </h3>
                 </div>
@@ -199,7 +199,7 @@ export default function CareersPage() {
                     setStatusType('idle');
                   }}
                   aria-label="Close application form"
-                  className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 transition hover:border-slate-300 hover:text-slate-900"
+                  className="rounded-lg border border-stone-200 bg-white p-2 text-stone-500 transition hover:border-stone-300 hover:text-stone-900"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -207,7 +207,7 @@ export default function CareersPage() {
 
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700">
+                  <label className="text-xs font-semibold text-stone-700">
                     Full Name *
                   </label>
                   <input
@@ -221,7 +221,7 @@ export default function CareersPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700">
+                  <label className="text-xs font-semibold text-stone-700">
                     Email *
                   </label>
                   <input
@@ -236,7 +236,7 @@ export default function CareersPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700">
+                  <label className="text-xs font-semibold text-stone-700">
                     Phone
                   </label>
                   <input
@@ -249,7 +249,7 @@ export default function CareersPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700">
+                  <label className="text-xs font-semibold text-stone-700">
                     Resume Link
                   </label>
                   <input
@@ -264,7 +264,7 @@ export default function CareersPage() {
               </div>
 
               <div className="mt-4">
-                <label className="text-xs font-semibold text-slate-700">
+                <label className="text-xs font-semibold text-stone-700">
                   Short Note
                 </label>
                 <textarea
@@ -298,7 +298,7 @@ export default function CareersPage() {
                         ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
                         : statusType === 'error'
                         ? 'bg-red-50 text-red-700 ring-1 ring-red-200'
-                        : 'text-slate-600'
+                        : 'text-stone-600'
                     }`}
                   >
                     {statusType === 'success' && (

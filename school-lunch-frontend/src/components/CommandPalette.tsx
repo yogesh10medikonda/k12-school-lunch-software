@@ -51,25 +51,25 @@ export default function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/40 px-4 pt-20  no-print"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-stone-900/40 px-4 pt-20  no-print"
       onClick={() => setOpen(false)}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm"
+        className="w-full max-w-lg overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
-          <Search className="h-4 w-4 text-slate-400" />
+        <div className="flex items-center gap-3 border-b border-stone-100 px-4 py-3">
+          <Search className="h-4 w-4 text-stone-400" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Jump to a module... (e.g. Menus, Vendors, Demo)"
-            className="w-full bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+            className="w-full bg-transparent text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none"
           />
           <button
             onClick={() => setOpen(false)}
-            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-md p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-600"
             aria-label="Close command palette"
           >
             <X className="h-4 w-4" />
@@ -78,7 +78,7 @@ export default function CommandPalette() {
 
         <div className="max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-slate-400">
+            <p className="px-3 py-6 text-center text-sm text-stone-400">
               No matching pages found.
             </p>
           ) : (
@@ -90,11 +90,11 @@ export default function CommandPalette() {
                   setQuery('');
                   router.push(item.href);
                 }}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700"
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-700"
               >
                 <div>
                   <span className="font-medium">{item.label}</span>
-                  <span className="ml-2 text-xs text-slate-400">{item.group}</span>
+                  <span className="ml-2 text-xs text-stone-400">{item.group}</span>
                 </div>
                 <ArrowRight className="h-3.5 w-3.5 opacity-60" />
               </button>
@@ -102,7 +102,7 @@ export default function CommandPalette() {
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-4 py-2 text-[11px] text-slate-400">
+        <div className="flex items-center justify-between border-t border-stone-100 bg-stone-50 px-4 py-2 text-[11px] text-stone-400">
           <span>Press Esc to close</span>
           <span>Ctrl + K</span>
         </div>

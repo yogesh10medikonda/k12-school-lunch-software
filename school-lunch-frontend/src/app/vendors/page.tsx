@@ -348,10 +348,10 @@ export default function VendorsPage() {
               <Building2 className="h-3 w-3 shrink-0" aria-hidden="true" />
               Procurement &amp; Suppliers
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Vendor Directory &amp; Price Comparisons
             </h1>
-            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
               Maintain suppliers, contracts, price-per-unit comparisons, and catalogs.
             </p>
           </div>
@@ -376,7 +376,7 @@ export default function VendorsPage() {
                 type="button"
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={openCreate}
-                className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400"
+                className="bg-emerald-500 font-semibold text-stone-950 shadow-sm  hover:bg-emerald-400"
               >
                 Add Supplier
               </Button>
@@ -431,9 +431,9 @@ export default function VendorsPage() {
       )}
 
       {/* Vendors Directory Table */}
-      <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
-          <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-slate-900">
+      <Card className="overflow-hidden rounded-xl border-stone-200 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 px-5 py-4">
+          <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-stone-900">
             <Building2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
             <span className="break-words">Supplier Directory</span>
           </div>
@@ -453,8 +453,8 @@ export default function VendorsPage() {
               <TableSkeleton rows={6} columns={canManage ? 7 : 6} />
             </div>
           ) : listErrorMessage && vendors.length === 0 ? (
-            <div className="p-12 text-center text-sm text-slate-500">
-              Could not load suppliers right now. Use <strong className="text-slate-800">Retry</strong> above to reconnect.
+            <div className="p-12 text-center text-sm text-stone-500">
+              Could not load suppliers right now. Use <strong className="text-stone-800">Retry</strong> above to reconnect.
             </div>
           ) : isEmpty ? (
             <EmptyState
@@ -485,9 +485,9 @@ export default function VendorsPage() {
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
-                  <thead className="bg-slate-50/90">
-                    <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <table className="w-full border-collapse divide-y divide-stone-100 text-left text-sm">
+                  <thead className="bg-stone-50">
+                    <tr className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                       <th className="whitespace-nowrap px-4 py-3">Vendor Name</th>
                       <th className="whitespace-nowrap px-4 py-3">Contact Person</th>
                       <th className="whitespace-nowrap px-4 py-3">Contact Info</th>
@@ -499,29 +499,29 @@ export default function VendorsPage() {
                       )}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-800">
+                  <tbody className="divide-y divide-stone-100 text-stone-800">
                     {vendors.map((vendor) => (
                       <tr
                         key={vendor._id}
                         className="transition-colors hover:bg-emerald-50/40"
                       >
-                        <td className="px-4 py-3 font-semibold text-slate-900">
+                        <td className="px-4 py-3 font-semibold text-stone-900">
                           <div className="break-words">{vendor.name}</div>
                         </td>
-                        <td className="px-4 py-3 text-slate-700">
+                        <td className="px-4 py-3 text-stone-700">
                           <div className="break-words">{vendor.contactPerson || '—'}</div>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="break-all text-slate-800">
+                          <div className="break-all text-stone-800">
                             {vendor.email || '—'}
                           </div>
                           {vendor.phone && (
-                            <div className="font-mono text-xs tabular-nums text-slate-500">
+                            <div className="font-mono text-xs tabular-nums text-stone-500">
                               {vendor.phone}
                             </div>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-slate-700">
+                        <td className="px-4 py-3 text-stone-700">
                           <div className="max-w-xs break-words text-xs sm:text-sm">
                             {vendor.address || '—'}
                           </div>
@@ -536,7 +536,7 @@ export default function VendorsPage() {
                               {vendor.rating} / 5
                             </span>
                           ) : (
-                            <span className="text-slate-400">—</span>
+                            <span className="text-stone-400">—</span>
                           )}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3">
@@ -575,18 +575,18 @@ export default function VendorsPage() {
               </div>
 
               {meta && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 text-xs text-slate-600">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 bg-stone-50 px-5 py-3.5 text-xs text-stone-600">
                   <div className="tabular-nums">
                     Showing{' '}
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-stone-900">
                       {(meta.total === 0 ? 0 : Math.min((page - 1) * limit + 1, meta.total)).toLocaleString('en-IN')}
                     </span>{' '}
                     to{' '}
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-stone-900">
                       {Math.min(page * limit, meta.total).toLocaleString('en-IN')}
                     </span>{' '}
                     of{' '}
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-stone-900">
                       {meta.total.toLocaleString('en-IN')}
                     </span>{' '}
                     vendor{meta.total === 1 ? '' : 's'}
@@ -602,7 +602,7 @@ export default function VendorsPage() {
                     >
                       <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>
-                    <span className="whitespace-nowrap px-2 font-medium tabular-nums text-slate-700">
+                    <span className="whitespace-nowrap px-2 font-medium tabular-nums text-stone-700">
                       Page {page} of {totalPages}
                     </span>
                     <Button
@@ -657,7 +657,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5 sm:col-span-2">
               <label
                 htmlFor="vendor-name"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Vendor name <span className="ml-0.5 text-rose-500">*</span>
               </label>
@@ -677,7 +677,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5">
               <label
                 htmlFor="vendor-contact-person"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Contact person
               </label>
@@ -697,7 +697,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5">
               <label
                 htmlFor="vendor-email"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Email
               </label>
@@ -718,7 +718,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5">
               <label
                 htmlFor="vendor-phone"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Phone
               </label>
@@ -738,7 +738,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5">
               <label
                 htmlFor="vendor-rating"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Rating
               </label>
@@ -763,7 +763,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5 sm:col-span-2">
               <label
                 htmlFor="vendor-address"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Address
               </label>
@@ -783,7 +783,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5 sm:col-span-2">
               <label
                 htmlFor="vendor-status"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Status
               </label>
@@ -803,7 +803,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5 sm:col-span-2">
               <label
                 htmlFor="vendor-notes"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Notes
               </label>
@@ -821,7 +821,7 @@ export default function VendorsPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-stone-100 pt-4">
             <Button
               type="button"
               variant="outline"

@@ -119,7 +119,7 @@ export default function StaffLoginPage() {
               <h1 className="font-[family-name:var(--font-fraunces)] break-words text-[clamp(1.6rem,3vw,2.1rem)] font-semibold leading-tight tracking-tight text-white">
                 School staff sign in
               </h1>
-              <p className="break-words text-xs leading-relaxed text-slate-300 sm:text-sm">
+              <p className="break-words text-xs leading-relaxed text-stone-300 sm:text-sm">
                 Sign in with the email and password issued by your school
                 Administrator. Access permissions are verified on the server.
               </p>
@@ -165,7 +165,7 @@ export default function StaffLoginPage() {
             <h2 className="font-[family-name:var(--font-fraunces)] break-words text-2xl font-semibold tracking-tight text-stone-900">
               Enter your credentials
             </h2>
-            <p className="mt-1 break-words text-xs text-slate-500 sm:text-sm">
+            <p className="mt-1 break-words text-xs text-stone-500 sm:text-sm">
               Your assigned role is loaded automatically after sign in.
             </p>
           </div>
@@ -202,13 +202,13 @@ export default function StaffLoginPage() {
             <div className="min-w-0 space-y-1.5">
               <label
                 htmlFor="staff-email"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Work Email
               </label>
               <div className="relative">
                 <Mail
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
                   aria-hidden="true"
                 />
                 <input
@@ -231,7 +231,7 @@ export default function StaffLoginPage() {
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="staff-password"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-stone-700"
                 >
                   Password
                 </label>
@@ -244,7 +244,7 @@ export default function StaffLoginPage() {
               </div>
               <div className="relative">
                 <Lock
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
                   aria-hidden="true"
                 />
                 <input
@@ -261,17 +261,17 @@ export default function StaffLoginPage() {
                   }}
                   placeholder="Enter your password"
                   className={cn(
-                    'w-full min-w-0 rounded-xl border bg-white py-2.5 pl-9 pr-10 text-sm text-slate-900 shadow-sm outline-none transition focus:ring-4',
+                    'w-full min-w-0 rounded-xl border bg-white py-2.5 pl-9 pr-10 text-sm text-stone-900 shadow-sm outline-none transition focus:ring-4',
                     displayedError
                       ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/10'
-                      : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'
+                      : 'border-stone-200 focus:border-emerald-500 focus:ring-emerald-500/10'
                   )}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-stone-400 transition hover:text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -304,7 +304,7 @@ export default function StaffLoginPage() {
             )}
           </button>
 
-          <p className="text-[11px] leading-relaxed text-slate-500">
+          <p className="text-[11px] leading-relaxed text-stone-500">
             Forgot your password?{' '}
             <Link
               href={forgotHref}
@@ -316,7 +316,7 @@ export default function StaffLoginPage() {
             account in Settings.{' '}
             <Link
               href="/super-admin/login"
-              className="text-slate-400 underline underline-offset-2 hover:text-slate-600"
+              className="text-stone-400 underline underline-offset-2 hover:text-stone-600"
             >
               Platform owner?
             </Link>

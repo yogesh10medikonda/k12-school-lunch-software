@@ -322,7 +322,7 @@ export default function PredictiveInventoryPage() {
           label: 'ITEMS TO REORDER',
           value: summary.reorderItemCount.toLocaleString('en-IN'),
           sub: `out of ${summary.totalIngredients.toLocaleString('en-IN')} active ingredients`,
-          subClass: 'text-slate-500',
+          subClass: 'text-stone-500',
           icon: ShoppingCart,
           accent:
             'text-amber-800 bg-amber-50 ring-1 ring-amber-200',
@@ -331,7 +331,7 @@ export default function PredictiveInventoryPage() {
           label: 'EST. REORDER COST',
           value: `₹${summary.totalEstimatedReorderCost.toLocaleString('en-IN')}`,
           sub: 'based on lowest vendor quotes',
-          subClass: 'text-slate-500',
+          subClass: 'text-stone-500',
           icon: IndianRupee,
           accent:
             'text-emerald-900 bg-emerald-50 ring-1 ring-emerald-200',
@@ -368,10 +368,10 @@ export default function PredictiveInventoryPage() {
               <TrendingUp className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>Phase 4 • Demand Forecast &amp; Procurement</span>
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Predictive Inventory &amp; Smart Purchase
             </h1>
-            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
               Forecast stockouts from real consumption, factor in open POs, and
               compare vendor quotes.
             </p>
@@ -382,7 +382,7 @@ export default function PredictiveInventoryPage() {
             onClick={() => fetchForecast(true)}
             disabled={loading || refreshing}
             aria-label="Refresh predictive inventory forecast"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-sm  transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-stone-950 shadow-sm  transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw
               className={`h-4 w-4 shrink-0 ${loading || refreshing ? 'animate-spin' : ''}`}
@@ -394,14 +394,14 @@ export default function PredictiveInventoryPage() {
       </div>
 
       {/* Forecast Parameters Toolbar */}
-      <div className="rounded-lg border border-slate-200/90 bg-white p-3.5 shadow-sm ">
+      <div className="rounded-lg border border-stone-200 bg-white p-3.5 shadow-sm ">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <select
               aria-label="Usage lookback window"
               value={lookbackDays}
               onChange={(e) => setLookbackDays(Number(e.target.value))}
-              className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 transition focus-visible:border-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 sm:text-sm"
+              className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-medium text-stone-800 transition focus-visible:border-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 sm:text-sm"
             >
               <option value={7}>Usage: Last 7 days</option>
               <option value={14}>Usage: Last 14 days</option>
@@ -413,7 +413,7 @@ export default function PredictiveInventoryPage() {
               aria-label="Target stock cover window"
               value={targetCoverDays}
               onChange={(e) => setTargetCoverDays(Number(e.target.value))}
-              className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 transition focus-visible:border-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 sm:text-sm"
+              className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-medium text-stone-800 transition focus-visible:border-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 sm:text-sm"
             >
               <option value={7}>Cover: 7 days</option>
               <option value={14}>Cover: 14 days</option>
@@ -434,7 +434,7 @@ export default function PredictiveInventoryPage() {
 
       {/* Loading (initial only) */}
       {loading && (
-        <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200/90 bg-white p-12 text-sm text-slate-500 shadow-sm">
+        <div className="flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white p-12 text-sm text-stone-500 shadow-sm">
           <Loader2
             className="h-5 w-5 animate-spin text-emerald-700"
             aria-hidden="true"
@@ -540,15 +540,15 @@ export default function PredictiveInventoryPage() {
               }) => (
                 <div
                   key={label}
-                  className="flex min-w-0 items-start justify-between gap-3 rounded-xl border border-slate-200/90 bg-white p-5 shadow-sm  transition-all duration-200  hover:border-emerald-400 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className="flex min-w-0 items-start justify-between gap-3 rounded-xl border border-stone-200 bg-white p-5 shadow-sm  transition-all duration-200  hover:border-emerald-400 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
                   <div className="min-w-0 space-y-1">
-                    <div className="break-words text-[11px] font-bold tracking-wider text-slate-500">
+                    <div className="break-words text-[11px] font-bold tracking-wider text-stone-500">
                       {label}
                     </div>
                     <div
-                      className={`break-words text-[clamp(1.3rem,2.3vw,1.7rem)] font-extrabold tracking-tight tabular-nums ${
-                        valueClass ?? 'text-slate-900'
+                      className={`break-words text-[clamp(1.3rem,2.3vw,1.7rem)] font-bold tracking-tight tabular-nums ${
+                        valueClass ?? 'text-stone-900'
                       }`}
                     >
                       {value}
@@ -568,12 +568,12 @@ export default function PredictiveInventoryPage() {
 
           {/* Shortage Horizon Chart */}
           {chartData.length > 0 && (
-            <div className="min-w-0 rounded-xl border border-slate-200/90 bg-white p-5 shadow-sm">
+            <div className="min-w-0 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="break-words text-sm font-bold text-slate-900">
+                <h2 className="break-words text-sm font-bold text-stone-900">
                   Days Remaining Until Stockout (Top 10 Most Urgent)
                 </h2>
-                <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600">
+                <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-stone-600">
                   {(['Critical', 'Low', 'Watch', 'Healthy'] as const).map(
                     (tier) => (
                       <span
@@ -589,7 +589,7 @@ export default function PredictiveInventoryPage() {
                       </span>
                     )
                   )}
-                  <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 tabular-nums text-slate-600">
+                  <span className="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 tabular-nums text-stone-600">
                     {lookbackDays}d usage rate
                   </span>
                 </div>
@@ -653,8 +653,8 @@ export default function PredictiveInventoryPage() {
           )}
 
           {/* Filter Pills + Forecast Table */}
-          <div className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+          <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 p-4">
               <div
                 role="tablist"
                 aria-label="Filter forecast by risk level"
@@ -672,7 +672,7 @@ export default function PredictiveInventoryPage() {
                       className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${
                         isSelected
                           ? 'bg-emerald-900 text-white shadow-sm '
-                          : 'bg-slate-100/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                          : 'bg-stone-100/80 text-stone-700 hover:bg-emerald-50 hover:text-emerald-800'
                       }`}
                     >
                       <span>{level === 'ALL' ? 'All Items' : level}</span>
@@ -680,7 +680,7 @@ export default function PredictiveInventoryPage() {
                         className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
                           isSelected
                             ? 'bg-white/20 text-white'
-                            : 'bg-white text-slate-600'
+                            : 'bg-white text-stone-600'
                         }`}
                       >
                         {tabCounts[level]}
@@ -700,8 +700,8 @@ export default function PredictiveInventoryPage() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse divide-y divide-slate-100 text-left text-xs">
-                <thead className="bg-slate-50/90 uppercase tracking-wide text-slate-500">
+              <table className="w-full border-collapse divide-y divide-stone-100 text-left text-xs">
+                <thead className="bg-stone-50 uppercase tracking-wide text-stone-500">
                   <tr>
                     <th className="whitespace-nowrap px-4 py-3 font-semibold">
                       Ingredient
@@ -733,17 +733,17 @@ export default function PredictiveInventoryPage() {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-100 text-slate-800">
+                <tbody className="divide-y divide-stone-100 text-stone-800">
                   {filteredItems.map((item) => (
                     <tr
                       key={item.ingredientId}
                       className="transition-colors hover:bg-emerald-50/40"
                     >
                       <td className="px-4 py-3">
-                        <div className="break-words font-semibold text-slate-900">
+                        <div className="break-words font-semibold text-stone-900">
                           {item.name}
                         </div>
-                        <div className="break-words text-[11px] text-slate-500">
+                        <div className="break-words text-[11px] text-stone-500">
                           {item.category}
                         </div>
                       </td>
@@ -756,12 +756,12 @@ export default function PredictiveInventoryPage() {
                         </span>
                       </td>
 
-                      <td className="whitespace-nowrap px-4 py-3 font-mono tabular-nums text-slate-700">
+                      <td className="whitespace-nowrap px-4 py-3 font-mono tabular-nums text-stone-700">
                         <div>
-                          <span className="font-semibold text-slate-900">
+                          <span className="font-semibold text-stone-900">
                             {item.onHand.toLocaleString('en-IN')} {item.unit}
                           </span>
-                          <span className="text-slate-400">
+                          <span className="text-stone-400">
                             {' '}
                             / {item.minStockLevel.toLocaleString('en-IN')}
                           </span>
@@ -775,19 +775,19 @@ export default function PredictiveInventoryPage() {
                         )}
                       </td>
 
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums text-slate-700">
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums text-stone-700">
                         {item.avgDailyUsage > 0
                           ? `${item.avgDailyUsage.toLocaleString('en-IN')} ${item.unit}/day`
                           : '—'}
                       </td>
 
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-semibold tabular-nums text-slate-900">
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-semibold tabular-nums text-stone-900">
                         {item.daysRemaining !== null
                           ? `${item.daysRemaining.toLocaleString('en-IN')}d`
                           : 'No OUT data'}
                       </td>
 
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-bold tabular-nums text-slate-900">
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-bold tabular-nums text-stone-900">
                         {item.suggestedOrderQty > 0
                           ? `${item.suggestedOrderQty.toLocaleString('en-IN')} ${item.unit}`
                           : '—'}
@@ -805,20 +805,20 @@ export default function PredictiveInventoryPage() {
                             </div>
 
                             {item.vendorQuotes.length > 1 && (
-                              <div className="text-[11px] text-slate-500">
+                              <div className="text-[11px] text-stone-500">
                                 {item.vendorQuotes.length} quotes compared
                               </div>
                             )}
                           </div>
                         ) : (
-                          <span className="text-slate-400">No quotes</span>
+                          <span className="text-stone-400">No quotes</span>
                         )}
                       </td>
 
                       <td className="whitespace-nowrap px-4 py-3 text-right">
                         {item.estimatedOrderCost > 0 ? (
                           <div>
-                            <div className="font-mono font-bold tabular-nums text-slate-900">
+                            <div className="font-mono font-bold tabular-nums text-stone-900">
                               ₹{item.estimatedOrderCost.toLocaleString('en-IN')}
                             </div>
 
@@ -830,7 +830,7 @@ export default function PredictiveInventoryPage() {
                             )}
                           </div>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-stone-400">—</span>
                         )}
                       </td>
 
@@ -862,7 +862,7 @@ export default function PredictiveInventoryPage() {
                             </span>
                           </button>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-stone-400">—</span>
                         )}
                       </td>
                     </tr>
@@ -872,7 +872,7 @@ export default function PredictiveInventoryPage() {
                     <tr>
                       <td
                         colSpan={9}
-                        className="px-4 py-10 text-center text-sm text-slate-500"
+                        className="px-4 py-10 text-center text-sm text-stone-500"
                       >
                         No ingredients match this filter.{' '}
                         {riskFilter !== 'ALL' && (

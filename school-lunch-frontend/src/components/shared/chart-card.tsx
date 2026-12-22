@@ -21,7 +21,7 @@ export function ChartCard({
     <Card className={cn('overflow-hidden', className)}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <div className="space-y-1">
-          <CardTitle className="text-base font-semibold text-slate-900">
+          <CardTitle className="text-base font-semibold text-stone-900">
             {title}
           </CardTitle>
           {subtitle && <CardDescription>{subtitle}</CardDescription>}

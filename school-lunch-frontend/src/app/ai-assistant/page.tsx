@@ -249,10 +249,10 @@ export default function AIAssistantPage() {
               <MessageSquare className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>NutriKitchen AI • Read-Only MCP Copilot</span>
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               NutriKitchen AI Assistant
             </h1>
-            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
               Ask plain-English questions backed directly by live MongoDB data.
             </p>
           </div>
@@ -269,7 +269,7 @@ export default function AIAssistantPage() {
       </div>
 
       {/* Chat Container */}
-      <div className="flex h-[clamp(26rem,62dvh,46rem)] min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm ">
+      <div className="flex h-[clamp(26rem,62dvh,46rem)] min-w-0 flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm ">
         {/* Messages */}
         <div
           role="log"
@@ -295,13 +295,13 @@ export default function AIAssistantPage() {
                 className={`min-w-0 max-w-[90%] whitespace-pre-wrap break-words rounded-lg px-4 py-3 text-sm leading-relaxed sm:max-w-[78%] ${
                   msg.role === 'user'
                     ? 'rounded-tr-sm bg-emerald-900 text-white shadow-sm'
-                    : 'rounded-tl-sm border border-slate-200/90 bg-slate-50/90 text-slate-800 shadow-sm'
+                    : 'rounded-tl-sm border border-stone-200 bg-stone-50 text-stone-800 shadow-sm'
                 }`}
               >
                 <div>{msg.content}</div>
 
                 {msg.role === 'assistant' && (
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200/80 pt-2.5 text-[11px] text-slate-500">
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-stone-200 pt-2.5 text-[11px] text-stone-500">
                     {msg.toolsUsed && msg.toolsUsed.length > 0 && (
                       <>
                         <Database
@@ -321,7 +321,7 @@ export default function AIAssistantPage() {
 
                     <div className="ml-auto flex items-center gap-2">
                       {msg.model && (
-                        <span className="break-all font-mono text-[11px] text-slate-400">
+                        <span className="break-all font-mono text-[11px] text-stone-400">
                           {msg.model}
                         </span>
                       )}
@@ -334,7 +334,7 @@ export default function AIAssistantPage() {
                               ? 'Copied response'
                               : 'Copy assistant response'
                           }
-                          className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                          className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium text-stone-500 transition hover:bg-stone-200/70 hover:text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                         >
                           {copiedId === msg.id ? (
                             <>
@@ -361,7 +361,7 @@ export default function AIAssistantPage() {
               </div>
 
               {msg.role === 'user' && (
-                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white shadow-sm">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-stone-900 text-white shadow-sm">
                   <User className="h-4 w-4" aria-hidden="true" />
                 </div>
               )}
@@ -373,7 +373,7 @@ export default function AIAssistantPage() {
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-900 text-white shadow-sm">
                 <Bot className="h-4 w-4" aria-hidden="true" />
               </div>
-              <div className="flex items-center gap-2 rounded-lg rounded-tl-sm border border-slate-200/90 bg-slate-50/90 px-4 py-3 text-sm text-slate-600 shadow-sm">
+              <div className="flex items-center gap-2 rounded-lg rounded-tl-sm border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-600 shadow-sm">
                 <Loader2
                   className="h-4 w-4 shrink-0 animate-spin text-emerald-700"
                   aria-hidden="true"
@@ -427,7 +427,7 @@ export default function AIAssistantPage() {
 
         {/* Suggested Prompts */}
         {messages.length <= 1 && (
-          <div className="flex flex-wrap gap-2 border-t border-slate-100 bg-slate-50/40 px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap gap-2 border-t border-stone-100 bg-stone-50/40 px-4 py-3 sm:px-6">
             {SUGGESTED_PROMPTS.map((prompt) => (
               <button
                 key={prompt}
@@ -445,7 +445,7 @@ export default function AIAssistantPage() {
         {/* Input Bar */}
         <form
           onSubmit={handleSubmit}
-          className="flex shrink-0 flex-wrap items-center gap-2.5 border-t border-slate-200/80 bg-slate-50/70 p-3 sm:flex-nowrap sm:p-4"
+          className="flex shrink-0 flex-wrap items-center gap-2.5 border-t border-stone-200 bg-stone-50 p-3 sm:flex-nowrap sm:p-4"
         >
           <input
             ref={inputRef}
@@ -455,7 +455,7 @@ export default function AIAssistantPage() {
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask about students, allergies, low stock, menus, or nutrition..."
             disabled={isLoading}
-            className="min-w-[10rem] flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus-visible:border-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 disabled:opacity-60"
+            className="min-w-[10rem] flex-1 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition focus-visible:border-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 disabled:opacity-60"
           />
           <button
             type="submit"

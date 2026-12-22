@@ -27,15 +27,15 @@ export default async function BlogPage() {
       <section className="w-full bg-white py-16 sm:py-20">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           {posts.length === 0 ? (
-            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
+            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-stone-300 bg-stone-50 p-10 text-center">
               <BookOpen
-                className="mx-auto h-10 w-10 text-slate-400"
+                className="mx-auto h-10 w-10 text-stone-400"
                 aria-hidden="true"
               />
-              <h2 className="mt-4 text-lg font-bold text-slate-900">
+              <h2 className="mt-4 text-lg font-bold text-stone-900">
                 No articles published yet
               </h2>
-              <p className="mt-1.5 text-sm text-slate-600">
+              <p className="mt-1.5 text-sm text-stone-600">
                 New guides and product updates from our team will appear here.
               </p>
             </div>
@@ -45,7 +45,7 @@ export default async function BlogPage() {
                 <Link
                   key={post._id}
                   href={`/blog/${post.slug}`}
-                  className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
+                  className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
                 >
                   <div className="h-1.5 w-full bg-emerald-900 transition group-hover:bg-emerald-900" />
                   <div className="flex min-w-0 flex-1 flex-col p-6 sm:p-7">
@@ -54,10 +54,10 @@ export default async function BlogPage() {
                         {post.category}
                       </span>
                     )}
-                    <h2 className="mt-4 break-words text-xl font-bold leading-snug text-slate-900 transition group-hover:text-emerald-800">
+                    <h2 className="mt-4 break-words text-xl font-bold leading-snug text-stone-900 transition group-hover:text-emerald-800">
                       {post.title}
                     </h2>
-                    <p className="mt-2.5 break-words text-sm leading-relaxed text-slate-600">
+                    <p className="mt-2.5 break-words text-sm leading-relaxed text-stone-600">
                       {post.excerpt}
                     </p>
                     <div className="mt-auto pt-6">

@@ -196,7 +196,7 @@ export default function ReportsPage() {
           label: 'REGISTERED STUDENTS',
           value: summary.totalStudents.toLocaleString('en-IN'),
           sub: `${summary.allergyStudents} with allergy alerts`,
-          subClass: 'text-slate-500',
+          subClass: 'text-stone-500',
           icon: Users,
           accent:
             'text-emerald-700 bg-stone-100 ring-1 ring-emerald-200/70',
@@ -214,7 +214,7 @@ export default function ReportsPage() {
           label: 'MEALS & SERVINGS',
           value: summary.totalServingsPlanned.toLocaleString('en-IN'),
           sub: `Across ${summary.totalMenus} planned menus`,
-          subClass: 'text-slate-500',
+          subClass: 'text-stone-500',
           icon: UtensilsCrossed,
           accent:
             'text-emerald-900 bg-emerald-50 ring-1 ring-emerald-200',
@@ -232,7 +232,7 @@ export default function ReportsPage() {
           label: 'PROCUREMENT SPEND',
           value: `₹${summary.totalPOSpend.toLocaleString('en-IN')}`,
           sub: `${summary.totalPurchaseOrders} POs (${summary.pendingPOCount} open)`,
-          subClass: 'text-slate-500',
+          subClass: 'text-stone-500',
           icon: Receipt,
           accent:
             'text-sky-800 bg-sky-50 ring-1 ring-sky-200',
@@ -243,7 +243,7 @@ export default function ReportsPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8 print:border print:border-slate-300 print:bg-white print:bg-none print:text-slate-900 print:shadow-none">
+      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8 print:border print:border-stone-300 print:bg-white print:bg-none print:text-stone-900 print:shadow-none">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20 print:hidden"
@@ -254,17 +254,17 @@ export default function ReportsPage() {
         />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200  print:border-slate-300 print:bg-slate-100 print:text-slate-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200  print:border-stone-300 print:bg-stone-100 print:text-stone-700">
               <BarChart3 className="h-3 w-3 shrink-0" aria-hidden="true" />
               Analytics &amp; Reporting
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Daily, Monthly &amp; Yearly Reports
             </h1>
-            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm print:text-slate-600">
+            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm print:text-stone-600">
               Executive program summary and period-by-period breakdown of meals, waste, and procurement.
             </p>
-            <p className="hidden text-xs font-semibold text-slate-700 print:block">
+            <p className="hidden text-xs font-semibold text-stone-700 print:block">
               {activePeriodLabel}
             </p>
           </div>
@@ -285,7 +285,7 @@ export default function ReportsPage() {
                 leftIcon={<Download className="h-4 w-4" />}
                 onClick={handleExportCSV}
                 disabled={loading || breakdown.length === 0}
-                className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400"
+                className="bg-emerald-500 font-semibold text-stone-950 shadow-sm  hover:bg-emerald-400"
               >
                 Export CSV
               </Button>
@@ -295,7 +295,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Period Filter Bar */}
-      <div className="rounded-lg border border-slate-200/90 bg-white p-3.5 shadow-sm  print:hidden">
+      <div className="rounded-lg border border-stone-200 bg-white p-3.5 shadow-sm  print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
@@ -314,7 +314,7 @@ export default function ReportsPage() {
                   className={`rounded-xl px-4 py-2 text-xs font-semibold capitalize transition sm:text-sm ${
                     isSelected
                       ? 'bg-emerald-900 text-white shadow-md '
-                      : 'bg-slate-100/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                      : 'bg-stone-100/80 text-stone-700 hover:bg-emerald-50 hover:text-emerald-800'
                   }`}
                 >
                   {p} Report
@@ -329,7 +329,7 @@ export default function ReportsPage() {
                 aria-label="Select month"
                 value={month}
                 onChange={(e) => setMonth(Number(e.target.value))}
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:text-sm"
+                className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:text-sm"
               >
                 {MONTHS.map((mName, idx) => (
                   <option key={mName} value={idx + 1}>
@@ -343,7 +343,7 @@ export default function ReportsPage() {
               aria-label="Select year"
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
-              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:text-sm"
+              className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:text-sm"
             >
               {[currentYear - 1, currentYear, currentYear + 1].map((y) => (
                 <option key={y} value={y}>
@@ -378,8 +378,8 @@ export default function ReportsPage() {
       )}
 
       {loading ? (
-        <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
-          <CardContent className="flex items-center justify-center p-12 text-sm text-slate-500">
+        <Card className="rounded-xl border-stone-200 bg-white shadow-sm">
+          <CardContent className="flex items-center justify-center p-12 text-sm text-stone-500">
             <Loader2 className="mr-2 h-5 w-5 animate-spin text-emerald-700" aria-hidden="true" />
             Generating report summary...
           </CardContent>
@@ -389,18 +389,18 @@ export default function ReportsPage() {
           {/* Overall Program Executive Summary */}
           {summary && (
             <div className="min-w-0 space-y-3">
-              <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-stone-500">
                 Overall Program Summary
               </h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 print:grid-cols-3">
                 {summaryCards.map(({ label, value, sub, subClass, icon: Icon, accent }) => (
                   <Card
                     key={label}
-                    className="min-w-0 rounded-xl border-slate-200/90 bg-white shadow-sm  transition-all duration-200  hover:border-emerald-400 hover:shadow-md print:break-inside-avoid print:border-slate-300 print:shadow-none print:hover:translate-y-0"
+                    className="min-w-0 rounded-xl border-stone-200 bg-white shadow-sm  transition-all duration-200  hover:border-emerald-400 hover:shadow-md print:break-inside-avoid print:border-stone-300 print:shadow-none print:hover:translate-y-0"
                   >
                     <CardContent className="flex h-full min-w-0 flex-col justify-between gap-3 p-5">
                       <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0 break-words text-[11px] font-bold tracking-wider text-slate-500">
+                        <div className="min-w-0 break-words text-[11px] font-bold tracking-wider text-stone-500">
                           {label}
                         </div>
                         <div className={`shrink-0 rounded-xl p-2 ${accent}`}>
@@ -408,7 +408,7 @@ export default function ReportsPage() {
                         </div>
                       </div>
                       <div className="min-w-0 space-y-1">
-                        <div className="break-words text-[clamp(1.25rem,2vw,1.6rem)] font-extrabold tracking-tight tabular-nums text-slate-900">
+                        <div className="break-words text-[clamp(1.25rem,2vw,1.6rem)] font-bold tracking-tight tabular-nums text-stone-900">
                           {value}
                         </div>
                         <div className={`break-words text-xs font-medium ${subClass}`}>{sub}</div>
@@ -421,9 +421,9 @@ export default function ReportsPage() {
           )}
 
           {/* Period Breakdown Table */}
-          <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm print:border-slate-300 print:shadow-none">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
-              <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-slate-900">
+          <Card className="overflow-hidden rounded-xl border-stone-200 bg-white shadow-sm print:border-stone-300 print:shadow-none">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 px-5 py-4">
+              <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-stone-900">
                 <BarChart3 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
                 <span className="break-words capitalize">{period} Operational Breakdown</span>
               </div>
@@ -434,14 +434,14 @@ export default function ReportsPage() {
 
             <CardContent className="p-0">
               {breakdown.length === 0 ? (
-                <div className="p-12 text-center text-sm text-slate-500">
+                <div className="p-12 text-center text-sm text-stone-500">
                   No menu, waste, or purchase order records found for this {period} period.
                 </div>
               ) : (
                 <div className="overflow-x-auto print:overflow-visible">
-                  <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
-                    <thead className="bg-slate-50/90">
-                      <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <table className="w-full border-collapse divide-y divide-stone-100 text-left text-sm">
+                    <thead className="bg-stone-50">
+                      <tr className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                         <th className="whitespace-nowrap px-4 py-3">
                           {period === 'daily' ? 'Date' : period === 'monthly' ? 'Month' : 'Year'}
                         </th>
@@ -455,22 +455,22 @@ export default function ReportsPage() {
                         <th className="whitespace-nowrap px-4 py-3 text-right">PO Spend (₹)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 text-slate-800">
+                    <tbody className="divide-y divide-stone-100 text-stone-800">
                       {breakdown.map((row) => (
                         <tr
                           key={row.periodKey}
                           className="transition-colors hover:bg-emerald-50/40 print:break-inside-avoid"
                         >
-                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-bold text-slate-900">
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-bold text-stone-900">
                             {row.periodKey}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-700">
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-stone-700">
                             {row.menusCount}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-700">
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-stone-700">
                             {row.servingsPlanned.toLocaleString('en-IN')}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-700">
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-stone-700">
                             {row.preparedQty}
                           </td>
                           <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs font-semibold tabular-nums text-rose-700">
@@ -483,10 +483,10 @@ export default function ReportsPage() {
                               {row.wasteRate}%
                             </span>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-700">
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-stone-700">
                             ₹{row.wasteCost.toLocaleString('en-IN')}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-700">
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-stone-700">
                             {row.poCount}
                           </td>
                           <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs font-bold tabular-nums text-emerald-800">
@@ -495,9 +495,9 @@ export default function ReportsPage() {
                         </tr>
                       ))}
                     </tbody>
-                    <tfoot className="border-t-2 border-slate-200 bg-slate-50/90 text-xs font-bold text-slate-900">
+                    <tfoot className="border-t-2 border-stone-200 bg-stone-50 text-xs font-bold text-stone-900">
                       <tr className="print:break-inside-avoid">
-                        <td className="whitespace-nowrap px-4 py-3 uppercase tracking-wide text-slate-600">
+                        <td className="whitespace-nowrap px-4 py-3 uppercase tracking-wide text-stone-600">
                           Total ({breakdown.length})
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums">

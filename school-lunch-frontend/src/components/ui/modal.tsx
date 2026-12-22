@@ -59,43 +59,43 @@ export function Modal({
       aria-modal="true"
     >
       <div
-        className="fixed inset-0 bg-slate-900/60  transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-stone-900/60  transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
         aria-hidden="true"
       />
 
       <div
         className={cn(
-          'relative w-full rounded-lg bg-white shadow-sm border border-slate-200 flex flex-col max-h-[90vh] z-10 animate-in zoom-in-95 duration-200',
+          'relative w-full rounded-lg bg-white shadow-sm border border-stone-200 flex flex-col max-h-[90vh] z-10 animate-in zoom-in-95 duration-200',
           maxWidthMap[maxWidth]
         )}
       >
-        <div className="flex items-start justify-between p-5 border-b border-slate-100">
+        <div className="flex items-start justify-between p-5 border-b border-stone-100">
           <div className="space-y-1 pr-6">
-            <h2 className="text-lg font-bold text-slate-900 leading-snug">
+            <h2 className="text-lg font-bold text-stone-900 leading-snug">
               {title}
             </h2>
             {description && (
-              <p className="text-xs text-slate-500 font-normal">
+              <p className="text-xs text-stone-500 font-normal">
                 {description}
               </p>
             )}
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+            className="rounded-lg p-1.5 text-stone-400 hover:text-stone-600 hover:bg-stone-100 transition-colors"
             aria-label="Close dialog"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-5 overflow-y-auto flex-1 text-slate-700 text-sm">
+        <div className="p-5 overflow-y-auto flex-1 text-stone-700 text-sm">
           {children}
         </div>
 
         {footer && (
-          <div className="flex items-center justify-end gap-2.5 p-4 border-t border-slate-100 bg-slate-50/70 rounded-b-2xl">
+          <div className="flex items-center justify-end gap-2.5 p-4 border-t border-stone-100 bg-stone-50 rounded-b-2xl">
             {footer}
           </div>
         )}

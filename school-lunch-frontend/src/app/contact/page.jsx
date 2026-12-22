@@ -35,7 +35,7 @@ const DEPARTMENTS = [
 const REGISTERED_ADDRESS = 'Lodha Signet 1, Unit 815, Premier Colony Ground, Manpada, Kalyan, Thane \u2013 421204';
 
 const INPUT_CLASS =
-  'mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10';
+  'mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 shadow-sm outline-none transition placeholder:text-stone-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10';
 
 export default function ContactPage() {
   const [info, setInfo] = useState(null);
@@ -116,26 +116,26 @@ export default function ContactPage() {
               {details.map(({ icon: Icon, label, value, href, breakAll }) => (
                 <div
                   key={label}
-                  className="flex min-w-0 items-start gap-4 rounded-lg border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-emerald-300"
+                  className="flex min-w-0 items-start gap-4 rounded-lg border border-stone-200 bg-white p-5 shadow-sm transition hover:border-emerald-300"
                 >
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-emerald-700 ring-1 ring-emerald-200/80">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <p className="text-xs font-bold uppercase tracking-wider text-stone-500">
                       {label}
                     </p>
                     {href ? (
                       <a
                         href={href}
-                        className={`mt-1 block text-sm font-semibold text-slate-900 transition hover:text-emerald-700 ${
+                        className={`mt-1 block text-sm font-semibold text-stone-900 transition hover:text-emerald-700 ${
                           breakAll ? 'break-all' : 'break-words'
                         }`}
                       >
                         {value}
                       </a>
                     ) : (
-                      <p className="mt-1 break-words text-sm font-semibold text-slate-900">
+                      <p className="mt-1 break-words text-sm font-semibold text-stone-900">
                         {value}
                       </p>
                     )}
@@ -145,19 +145,19 @@ export default function ContactPage() {
             </div>
 
             {/* Department Directory */}
-            <div className="rounded-lg border border-slate-200/90 bg-white p-5 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div className="rounded-lg border border-stone-200 bg-white p-5 shadow-sm">
+              <p className="text-xs font-bold uppercase tracking-wider text-stone-500">
                 Department Emails
               </p>
               <ul className="mt-3 space-y-2.5 text-sm">
                 {DEPARTMENTS.map((dept) => (
                   <li
                     key={dept.code}
-                    className="flex flex-wrap items-center justify-between gap-1 border-b border-slate-100 pb-2 last:border-b-0 last:pb-0"
+                    className="flex flex-wrap items-center justify-between gap-1 border-b border-stone-100 pb-2 last:border-b-0 last:pb-0"
                   >
-                    <span className="font-medium text-slate-700">
+                    <span className="font-medium text-stone-700">
                       {dept.label}{' '}
-                      <span className="text-xs font-semibold text-slate-400">
+                      <span className="text-xs font-semibold text-stone-400">
                         ({dept.code})
                       </span>
                     </span>
@@ -180,7 +180,7 @@ export default function ContactPage() {
               <p className="mt-2 text-sm font-semibold text-white">
                 FIRSTRICOZ PRIVATE LIMITED
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-300">
+              <p className="mt-1 text-xs leading-relaxed text-stone-300">
                 CIN: U72900DL2021PTC384199
                 <br />
                 CEO: Mr. Rajesh Kumar &middot; CHRO: Ms. Alka Singh
@@ -213,18 +213,18 @@ export default function ContactPage() {
           {/* Enquiry Form Column */}
           <form
             onSubmit={handleSubmit}
-            className="min-w-0 rounded-xl border border-slate-200/90 bg-white p-6 shadow-sm shadow-slate-900/5 sm:p-8 lg:col-span-7"
+            className="min-w-0 rounded-xl border border-stone-200 bg-white p-6 shadow-sm shadow-slate-900/5 sm:p-8 lg:col-span-7"
           >
-            <h2 className="text-xl font-bold text-slate-900">
+            <h2 className="text-xl font-bold text-stone-900">
               Send us a message
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-stone-600">
               Fill out the form below and we&apos;ll get back to you promptly.
             </p>
 
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-semibold text-slate-700">
+                <label className="text-xs font-semibold text-stone-700">
                   Your Name *
                 </label>
                 <input
@@ -236,7 +236,7 @@ export default function ContactPage() {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-700">
+                <label className="text-xs font-semibold text-stone-700">
                   Email Address *
                 </label>
                 <input
@@ -249,7 +249,7 @@ export default function ContactPage() {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-700">
+                <label className="text-xs font-semibold text-stone-700">
                   Phone (optional)
                 </label>
                 <input
@@ -260,7 +260,7 @@ export default function ContactPage() {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-700">
+                <label className="text-xs font-semibold text-stone-700">
                   Subject
                 </label>
                 <input
@@ -275,7 +275,7 @@ export default function ContactPage() {
             </div>
 
             <div className="mt-4">
-              <label className="text-xs font-semibold text-slate-700">
+              <label className="text-xs font-semibold text-stone-700">
                 Message *
               </label>
               <textarea
@@ -309,7 +309,7 @@ export default function ContactPage() {
                     ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
                     : statusType === 'error'
                     ? 'bg-red-50 text-red-700 ring-1 ring-red-200'
-                    : 'bg-slate-50 text-slate-600'
+                    : 'bg-stone-50 text-stone-600'
                 }`}
               >
                 {statusType === 'success' && (

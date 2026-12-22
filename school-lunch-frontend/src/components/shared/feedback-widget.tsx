@@ -86,7 +86,7 @@ export function FeedbackWidget() {
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 "
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 "
           onClick={() => {
             if (!submitting) setOpen(false);
           }}
@@ -95,11 +95,11 @@ export function FeedbackWidget() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="nk-feedback-title"
-            className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+            className="w-full max-w-md overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <h2 id="nk-feedback-title" className="text-base font-bold text-slate-900">
+            <div className="flex items-center justify-between border-b border-stone-100 px-5 py-4">
+              <h2 id="nk-feedback-title" className="text-base font-bold text-stone-900">
                 Share Feedback
               </h2>
               <button
@@ -107,7 +107,7 @@ export function FeedbackWidget() {
                 aria-label="Close feedback modal"
                 onClick={() => setOpen(false)}
                 disabled={submitting}
-                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                className="rounded-xl p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -119,7 +119,7 @@ export function FeedbackWidget() {
                   className="mx-auto h-10 w-10 text-emerald-600"
                   aria-hidden="true"
                 />
-                <p className="text-sm font-semibold text-slate-900">
+                <p className="text-sm font-semibold text-stone-900">
                   Thanks — your feedback has been saved.
                 </p>
                 <Button type="button" onClick={() => setOpen(false)}>
@@ -140,7 +140,7 @@ export function FeedbackWidget() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="nk-fb-category"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-stone-700"
                   >
                     Category
                   </label>
@@ -148,7 +148,7 @@ export function FeedbackWidget() {
                     id="nk-fb-category"
                     value={category}
                     onChange={(e) => setCategory(e.target.value as FeedbackCategory)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                   >
                     <option value="usability">Usability</option>
                     <option value="bug">Bug report</option>
@@ -158,7 +158,7 @@ export function FeedbackWidget() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="block text-xs font-semibold text-slate-700">
+                  <span className="block text-xs font-semibold text-stone-700">
                     Experience Rating
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -172,7 +172,7 @@ export function FeedbackWidget() {
                         className={`rounded-xl border p-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none ${
                           value <= rating
                             ? 'border-amber-300 bg-amber-50 text-amber-500'
-                            : 'border-slate-200 text-slate-300 hover:text-slate-400'
+                            : 'border-stone-200 text-stone-300 hover:text-stone-400'
                         }`}
                       >
                         <Star
@@ -188,7 +188,7 @@ export function FeedbackWidget() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="nk-fb-message"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-stone-700"
                   >
                     Message
                   </label>
@@ -200,7 +200,7 @@ export function FeedbackWidget() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="What worked well or needs fixing on this page?"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
 

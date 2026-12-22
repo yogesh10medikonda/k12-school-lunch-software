@@ -42,14 +42,14 @@ export default async function BlogDetailPage({ params }) {
     return (
       <PublicShell>
         <section className="relative w-full overflow-x-clip bg-stone-50 px-4 py-20 sm:px-6 sm:py-28">
-          <div className="mx-auto max-w-lg rounded-xl border border-slate-200/90 bg-white p-8 text-center shadow-sm shadow-slate-900/5  sm:p-10">
+          <div className="mx-auto max-w-lg rounded-xl border border-stone-200 bg-white p-8 text-center shadow-sm shadow-slate-900/5  sm:p-10">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80">
               <FileQuestion className="h-7 w-7" aria-hidden="true" />
             </div>
-            <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-900">
+            <h1 className="mt-5 text-2xl font-bold tracking-tight text-stone-900">
               Article not found
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            <p className="mt-2 text-sm leading-relaxed text-stone-600">
               This blog post may have been moved, unpublished, or the link might
               be incorrect.
             </p>
@@ -63,7 +63,7 @@ export default async function BlogDetailPage({ params }) {
               </Link>
               <Link
                 href="/"
-                className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800"
+                className="rounded-xl border border-stone-200 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800"
               >
                 Go Home
               </Link>
@@ -80,7 +80,7 @@ export default async function BlogDetailPage({ params }) {
   return (
     <PublicShell>
       {/* Ambient Editorial Header */}
-      <section className="relative w-full overflow-x-clip border-b border-slate-200/70 bg-stone-50 pb-12 pt-10 sm:pb-16 sm:pt-14">
+      <section className="relative w-full overflow-x-clip border-b border-stone-200 bg-stone-50 pb-12 pt-10 sm:pb-16 sm:pt-14">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
@@ -105,7 +105,7 @@ export default async function BlogDetailPage({ params }) {
         <div className="relative z-10 mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm  transition hover:border-emerald-300 hover:text-emerald-800"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 shadow-sm  transition hover:border-emerald-300 hover:text-emerald-800"
           >
             <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Back to Blog</span>
@@ -119,35 +119,35 @@ export default async function BlogDetailPage({ params }) {
               </span>
             )}
             {readTime && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-medium text-slate-600">
-                <Clock className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white px-3 py-1 text-[11px] font-medium text-stone-600">
+                <Clock className="h-3 w-3 shrink-0 text-stone-400" aria-hidden="true" />
                 {readTime}
               </span>
             )}
           </div>
 
-          <h1 className="mt-4 min-w-0 break-words text-[clamp(1.75rem,4vw,2.75rem)] font-extrabold leading-tight tracking-tight text-slate-950">
+          <h1 className="mt-4 min-w-0 break-words text-[clamp(1.75rem,4vw,2.75rem)] font-bold leading-tight tracking-tight text-stone-950">
             {post.title}
           </h1>
 
           {post.excerpt && (
-            <p className="mt-4 max-w-3xl break-words text-base leading-relaxed text-slate-600 sm:text-lg">
+            <p className="mt-4 max-w-3xl break-words text-base leading-relaxed text-stone-600 sm:text-lg">
               {post.excerpt}
             </p>
           )}
 
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-200/70 pt-5 text-xs font-medium text-slate-600 sm:text-sm">
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-stone-200 pt-5 text-xs font-medium text-stone-600 sm:text-sm">
             <span className="inline-flex items-center gap-2">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-900 text-white shadow-sm">
                 <User className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
-              <span className="break-words text-slate-800">
+              <span className="break-words text-stone-800">
                 {post.author || 'NutriKitchen Team'}
               </span>
             </span>
 
             {publishedDate && (
-              <span className="inline-flex items-center gap-1.5 text-slate-500">
+              <span className="inline-flex items-center gap-1.5 text-stone-500">
                 <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <time dateTime={post.publishedAt || post.createdAt}>
                   {publishedDate}
@@ -162,7 +162,7 @@ export default async function BlogDetailPage({ params }) {
       <section className="w-full bg-stone-50 py-10 sm:py-14">
         <article className="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
           {post.coverImageUrl && (
-            <div className="mb-10 overflow-hidden rounded-xl border border-slate-200/90 bg-white p-2 shadow-sm shadow-slate-900/10">
+            <div className="mb-10 overflow-hidden rounded-xl border border-stone-200 bg-white p-2 shadow-sm shadow-slate-900/10">
               <img
                 src={post.coverImageUrl}
                 alt={post.title}
@@ -171,8 +171,8 @@ export default async function BlogDetailPage({ params }) {
             </div>
           )}
 
-          <div className="rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-10">
-            <div className="mx-auto max-w-3xl break-words whitespace-pre-line text-[15px] leading-[1.8] text-slate-700 sm:text-base">
+          <div className="rounded-xl border border-stone-200 bg-white p-6 shadow-sm sm:p-10">
+            <div className="mx-auto max-w-3xl break-words whitespace-pre-line text-[15px] leading-[1.8] text-stone-700 sm:text-base">
               {post.content}
             </div>
           </div>
@@ -192,14 +192,14 @@ export default async function BlogDetailPage({ params }) {
               <h2 className="text-[clamp(1.35rem,3vw,1.9rem)] font-bold tracking-tight">
                 Ready to modernise your school lunch programme?
               </h2>
-              <p className="mt-2 text-sm text-slate-300 sm:text-base">
+              <p className="mt-2 text-sm text-stone-300 sm:text-base">
                 Explore more insights from NutriKitchen or register your campus
                 in minutes.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/onboarding"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-sm  transition hover:bg-emerald-400"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-stone-950 shadow-sm  transition hover:bg-emerald-400"
                 >
                   Start Onboarding
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

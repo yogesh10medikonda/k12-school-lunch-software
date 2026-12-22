@@ -8,7 +8,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-slate-100 text-slate-800 border border-slate-200/80',
+          'bg-stone-100 text-stone-800 border border-stone-200',
         primary:
           'bg-emerald-900/10 text-emerald-900 border border-emerald-900/20',
         success:
@@ -18,9 +18,9 @@ const badgeVariants = cva(
         critical:
           'bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-950/40 dark:text-rose-300',
         outline:
-          'border border-slate-300 text-slate-700 bg-white',
+          'border border-stone-300 text-stone-700 bg-white',
         navy:
-          'bg-slate-900 text-slate-50',
+          'bg-stone-900 text-stone-50',
       },
       size: {
         default: 'px-2.5 py-0.5 text-xs',
@@ -64,7 +64,7 @@ export function Badge({
                 ? 'bg-amber-500'
                 : variant === 'critical'
                 ? 'bg-rose-500'
-                : 'bg-slate-400')
+                : 'bg-stone-400')
           )}
           aria-hidden="true"
         />

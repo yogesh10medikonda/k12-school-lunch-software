@@ -122,7 +122,7 @@ function Field({
 }) {
   return (
     <div className="min-w-0 space-y-1.5">
-      <label className="block text-xs font-semibold text-slate-700">
+      <label className="block text-xs font-semibold text-stone-700">
         {label}
       </label>
 
@@ -274,15 +274,15 @@ export default function OnboardingPage() {
                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Intimation Sent · Pending Review
               </span>
-              <h1 className="break-words text-[clamp(1.5rem,3vw,2rem)] font-extrabold tracking-tight text-slate-900">
+              <h1 className="break-words text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-tight text-stone-900">
                 Request received for {getValues('schoolName')}
               </h1>
-              <p className="break-words text-sm leading-relaxed text-slate-600">
+              <p className="break-words text-sm leading-relaxed text-stone-600">
                 We have notified our team to review{' '}
                 <strong>{getValues('contactName')}</strong>&apos;s request. No
                 setup code has been sent yet — once activated, we will email
                 your one-time setup code and login instructions to{' '}
-                <strong className="break-all text-slate-900">
+                <strong className="break-all text-stone-900">
                   {submittedEmail}
                 </strong>
                 .
@@ -307,7 +307,7 @@ export default function OnboardingPage() {
               </ol>
             </div>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-stone-500">
               Spotted a typo in the email address above? Contact{' '}
               <a
                 href="mailto:care@nutrikitchen.cv"
@@ -328,7 +328,7 @@ export default function OnboardingPage() {
               </Link>
               <Link
                 href="/login"
-                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800"
+                className="rounded-xl border border-stone-200 bg-white px-5 py-3 text-sm font-semibold text-stone-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800"
               >
                 Already activated? Sign In
               </Link>
@@ -344,7 +344,7 @@ export default function OnboardingPage() {
       <section className="relative w-full overflow-x-clip bg-stone-50 px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
         <AmbientBackdrop />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm shadow-slate-900/10  lg:grid-cols-12">
+        <div className="relative z-10 mx-auto grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm shadow-slate-900/10  lg:grid-cols-12">
           {/* Left Dark Emerald Roadmap Panel */}
           <div className="relative flex min-w-0 flex-col justify-between overflow-hidden bg-emerald-950 p-6 text-white sm:p-8 lg:col-span-5">
             <div
@@ -363,10 +363,10 @@ export default function OnboardingPage() {
                   <Leaf className="h-3 w-3 shrink-0" aria-hidden="true" />
                   School Onboarding Request
                 </span>
-                <h1 className="break-words text-[clamp(1.6rem,3vw,2.15rem)] font-extrabold leading-tight tracking-tight">
+                <h1 className="break-words text-[clamp(1.6rem,3vw,2.15rem)] font-bold leading-tight tracking-tight">
                   Set up your school
                 </h1>
-                <p className="break-words text-xs leading-relaxed text-slate-300 sm:text-sm">
+                <p className="break-words text-xs leading-relaxed text-stone-300 sm:text-sm">
                   Submit your campus details in three quick steps. Our team
                   reviews every school and emails your activation code once
                   approved.
@@ -391,7 +391,7 @@ export default function OnboardingPage() {
                       <div
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
                           isDone
-                            ? 'bg-emerald-400 text-slate-950'
+                            ? 'bg-emerald-400 text-stone-950'
                             : isCurrent
                             ? 'bg-emerald-100 text-emerald-950 '
                             : 'bg-white/10 text-emerald-200'
@@ -410,7 +410,7 @@ export default function OnboardingPage() {
                         <p className="break-words text-sm font-semibold text-white">
                           {title}
                         </p>
-                        <p className="break-words text-[11px] text-slate-300">
+                        <p className="break-words text-[11px] text-stone-300">
                           {subtitle}
                         </p>
                       </div>
@@ -420,7 +420,7 @@ export default function OnboardingPage() {
               </ol>
             </div>
 
-            <div className="relative z-10 mt-8 border-t border-white/10 pt-5 text-xs text-slate-300">
+            <div className="relative z-10 mt-8 border-t border-white/10 pt-5 text-xs text-stone-300">
               Already activated your school?{' '}
               <Link
                 href="/login"
@@ -441,7 +441,7 @@ export default function OnboardingPage() {
                 >
                   Step {step + 1} of {STEPS.length} · {STEPS[step]}
                 </p>
-                <h2 className="mt-1 break-words text-xl font-bold text-slate-900">
+                <h2 className="mt-1 break-words text-xl font-bold text-stone-900">
                   {STEP_META[step].title}
                 </h2>
               </div>
@@ -457,7 +457,7 @@ export default function OnboardingPage() {
                   className={`h-2 flex-1 rounded-full transition-all duration-300 ${
                     i <= step
                       ? 'bg-emerald-900'
-                      : 'bg-slate-200'
+                      : 'bg-stone-200'
                   }`}
                 />
               ))}
@@ -567,7 +567,7 @@ export default function OnboardingPage() {
                             className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-3 text-sm font-medium transition ${
                               checked
                                 ? 'border-emerald-500 bg-emerald-50/80 text-emerald-950 ring-2 ring-emerald-500/15'
-                                : 'border-slate-200 bg-slate-50/60 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/30'
+                                : 'border-stone-200 bg-stone-50 text-stone-700 hover:border-emerald-300 hover:bg-emerald-50/30'
                             }`}
                           >
                             <input
@@ -615,7 +615,7 @@ export default function OnboardingPage() {
                   </Field>
 
                   <div className="space-y-1.5">
-                    <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-sm leading-snug text-slate-700 transition hover:border-emerald-300">
+                    <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-stone-200 bg-stone-50 p-3.5 text-sm leading-snug text-stone-700 transition hover:border-emerald-300">
                       <input
                         type="checkbox"
                         {...register('consent')}
@@ -639,7 +639,7 @@ export default function OnboardingPage() {
                 </>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-5">
                 <Button
                   type="button"
                   variant="outline"

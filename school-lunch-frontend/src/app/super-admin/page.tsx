@@ -775,8 +775,8 @@ export default function SuperAdminConsolePage() {
 
   if (!isReady || !isAuthenticated) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-slate-950 text-slate-200">
-        <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-slate-900 px-5 py-3 text-sm font-medium">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-stone-950 text-stone-200">
+        <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-stone-900 px-5 py-3 text-sm font-medium">
           <Loader2 className="h-4 w-4 animate-spin text-violet-400" aria-hidden="true" />
           <span>{isReady ? 'Redirecting to Super Admin login...' : 'Loading console...'}</span>
         </div>
@@ -786,13 +786,13 @@ export default function SuperAdminConsolePage() {
 
   if (!isSuperAdmin) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-slate-950 p-4 text-slate-100">
-        <div className="max-w-md space-y-4 rounded-xl border border-white/15 bg-slate-900 p-8 text-center shadow-sm">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-stone-950 p-4 text-stone-100">
+        <div className="max-w-md space-y-4 rounded-xl border border-white/15 bg-stone-900 p-8 text-center shadow-sm">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-rose-500/20 text-rose-300 ring-1 ring-rose-400/30">
             <ShieldCheck className="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 className="text-lg font-bold">Platform Owner Access Only</h1>
-          <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+          <p className="text-xs leading-relaxed text-stone-300 sm:text-sm">
             You are signed in as <strong>{currentUser?.role}</strong>. Only a{' '}
             <strong>Super Admin</strong> can access the multi-school console.
           </p>
@@ -806,7 +806,7 @@ export default function SuperAdminConsolePage() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="rounded-xl border border-white/20 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10"
+              className="rounded-xl border border-white/20 px-4 py-2 text-xs font-semibold text-stone-200 hover:bg-white/10"
             >
               Switch Account
             </button>
@@ -823,7 +823,7 @@ export default function SuperAdminConsolePage() {
     healthInsights.duplicateSchoolEmails.length > 0;
 
   return (
-    <div className="min-h-[100dvh] bg-[#f4f5f9] text-slate-900">
+    <div className="min-h-[100dvh] bg-[#f4f5f9] text-stone-900">
       {/* Standalone Platform Owner Header */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-stone-950 text-white shadow-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -844,21 +844,21 @@ export default function SuperAdminConsolePage() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/admin/cms"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:bg-white/20"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-stone-100 transition hover:bg-white/20"
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               CMS
             </Link>
             <Link
               href="/reports/admin-analytics"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:bg-white/20"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-stone-100 transition hover:bg-white/20"
             >
               <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
               Analytics
             </Link>
             <Link
               href="/settings"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:bg-white/20"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-stone-100 transition hover:bg-white/20"
             >
               <Settings className="h-3.5 w-3.5" aria-hidden="true" />
               Account
@@ -957,14 +957,14 @@ export default function SuperAdminConsolePage() {
 
         {/* Top KPI Row */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card className="rounded-lg border-slate-200/90 bg-white shadow-sm">
+          <Card className="rounded-lg border-stone-200 bg-white shadow-sm">
             <CardContent className="flex items-center justify-between p-5">
               <div>
-                <p className="text-xs font-medium text-slate-500">Client Schools</p>
-                <p className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">
+                <p className="text-xs font-medium text-stone-500">Client Schools</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-stone-900">
                   {schools.length.toLocaleString('en-IN')}
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-500">
+                <p className="mt-0.5 text-[11px] text-stone-500">
                   {activeSchoolsCount} active · {suspendedSchoolsCount} suspended
                 </p>
               </div>
@@ -974,14 +974,14 @@ export default function SuperAdminConsolePage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-lg border-slate-200/90 bg-white shadow-sm">
+          <Card className="rounded-lg border-stone-200 bg-white shadow-sm">
             <CardContent className="flex items-center justify-between p-5">
               <div>
-                <p className="text-xs font-medium text-slate-500">Active Students Covered</p>
-                <p className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">
+                <p className="text-xs font-medium text-stone-500">Active Students Covered</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-stone-900">
                   {totalStudentsServed.toLocaleString('en-IN')}
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-500">
+                <p className="mt-0.5 text-[11px] text-stone-500">
                   Across {activeSchoolsCount} active school{activeSchoolsCount === 1 ? '' : 's'}
                 </p>
               </div>
@@ -991,14 +991,14 @@ export default function SuperAdminConsolePage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-lg border-slate-200/90 bg-white shadow-sm">
+          <Card className="rounded-lg border-stone-200 bg-white shadow-sm">
             <CardContent className="flex items-center justify-between p-5">
               <div>
-                <p className="text-xs font-medium text-slate-500">Pending Requests</p>
-                <p className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">
+                <p className="text-xs font-medium text-stone-500">Pending Requests</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-stone-900">
                   {pendingRequestsCount.toLocaleString('en-IN')}
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-500">
+                <p className="mt-0.5 text-[11px] text-stone-500">
                   {approvalRate}% approval rate ({approvedRequestsCount}/{requests.length})
                 </p>
               </div>
@@ -1008,14 +1008,14 @@ export default function SuperAdminConsolePage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-lg border-slate-200/90 bg-white shadow-sm">
+          <Card className="rounded-lg border-stone-200 bg-white shadow-sm">
             <CardContent className="flex items-center justify-between p-5">
               <div>
-                <p className="text-xs font-medium text-slate-500">School Staff Users</p>
-                <p className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">
+                <p className="text-xs font-medium text-stone-500">School Staff Users</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-stone-900">
                   {totalStaffCount.toLocaleString('en-IN')}
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-500">
+                <p className="mt-0.5 text-[11px] text-stone-500">
                   Across all tenant workspaces
                 </p>
               </div>
@@ -1028,13 +1028,13 @@ export default function SuperAdminConsolePage() {
 
         {/* Portfolio Snapshot + Health Alerts */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <Card className="rounded-lg border-slate-200/90 bg-white shadow-sm lg:col-span-2">
+          <Card className="rounded-lg border-stone-200 bg-white shadow-sm lg:col-span-2">
             <CardContent className="space-y-3 p-5">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-stone-500">
                   Portfolio Mix by School Type
                 </h2>
-                <span className="text-xs font-semibold tabular-nums text-slate-600">
+                <span className="text-xs font-semibold tabular-nums text-stone-600">
                   {schools.length} total
                 </span>
               </div>
@@ -1046,21 +1046,21 @@ export default function SuperAdminConsolePage() {
                   return (
                     <div
                       key={typeKey}
-                      className="rounded-xl border border-slate-100 bg-slate-50/80 p-3"
+                      className="rounded-xl border border-stone-100 bg-stone-50 p-3"
                     >
                       <div className="flex items-baseline justify-between">
-                        <span className="text-xs font-semibold text-slate-700">{typeKey}</span>
-                        <span className="text-sm font-extrabold tabular-nums text-slate-900">
+                        <span className="text-xs font-semibold text-stone-700">{typeKey}</span>
+                        <span className="text-sm font-bold tabular-nums text-stone-900">
                           {count}
                         </span>
                       </div>
-                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-stone-200">
                         <div
                           className="h-full rounded-full bg-violet-600 transition-all"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      <p className="mt-1 text-[10px] tabular-nums text-slate-500">{pct}%</p>
+                      <p className="mt-1 text-[10px] tabular-nums text-stone-500">{pct}%</p>
                     </div>
                   );
                 })}
@@ -1082,7 +1082,7 @@ export default function SuperAdminConsolePage() {
                 ) : (
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
                 )}
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-stone-700">
                   Platform Health Checks
                 </h2>
               </div>
@@ -1143,8 +1143,8 @@ export default function SuperAdminConsolePage() {
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Client Schools &amp; Monitoring</h2>
-              <p className="text-xs text-slate-600 sm:text-sm">
+              <h2 className="text-lg font-bold text-stone-900">Client Schools &amp; Monitoring</h2>
+              <p className="text-xs text-stone-600 sm:text-sm">
                 Click <strong>Monitor School</strong> to inspect its summary snapshot first, add staff, or jump straight into the full school workspace.
               </p>
             </div>
@@ -1189,7 +1189,7 @@ export default function SuperAdminConsolePage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative w-full max-w-sm">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
                 aria-hidden="true"
               />
               <input
@@ -1197,7 +1197,7 @@ export default function SuperAdminConsolePage() {
                 value={schoolSearch}
                 onChange={(e) => setSchoolSearch(e.target.value)}
                 placeholder="Search schools by name, email, country..."
-                className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                className="h-9 w-full rounded-xl border border-stone-200 bg-white pl-9 pr-3 text-xs text-stone-900 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
               />
             </div>
 
@@ -1217,8 +1217,8 @@ export default function SuperAdminConsolePage() {
                     onClick={() => setSchoolStatusFilter(key)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                       schoolStatusFilter === key
-                        ? 'bg-slate-900 text-white'
-                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                        ? 'bg-stone-900 text-white'
+                        : 'border border-stone-200 bg-white text-stone-600 hover:bg-stone-50'
                     }`}
                   >
                     {label}
@@ -1230,7 +1230,7 @@ export default function SuperAdminConsolePage() {
                 aria-label="Sort client schools"
                 value={schoolSort}
                 onChange={(e) => setSchoolSort(e.target.value as SchoolSort)}
-                className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 outline-none focus:border-violet-500"
+                className="h-8 rounded-lg border border-stone-200 bg-white px-2.5 text-xs font-semibold text-stone-700 outline-none focus:border-violet-500"
               >
                 <option value="newest">Sort: Newest</option>
                 <option value="name">Sort: Name (A–Z)</option>
@@ -1250,13 +1250,13 @@ export default function SuperAdminConsolePage() {
           )}
 
           {loadingSchools ? (
-            <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-5 text-sm text-slate-600">
+            <div className="flex items-center gap-2 rounded-lg border border-stone-200 bg-white p-5 text-sm text-stone-600">
               <Loader2 className="h-4 w-4 animate-spin text-violet-700" aria-hidden="true" />
               <span>Loading client schools...</span>
             </div>
           ) : filteredSchools.length === 0 ? (
-            <Card className="rounded-xl border-dashed border-slate-300 bg-white">
-              <CardContent className="p-8 text-center text-xs text-slate-500 sm:text-sm">
+            <Card className="rounded-xl border-dashed border-stone-300 bg-white">
+              <CardContent className="p-8 text-center text-xs text-stone-500 sm:text-sm">
                 No schools match your filter. Click <strong>Create School / Demo</strong> or approve an onboarding request below.
               </CardContent>
             </Card>
@@ -1272,14 +1272,14 @@ export default function SuperAdminConsolePage() {
                     className={`rounded-xl bg-white shadow-sm transition-all ${
                       isSelected
                         ? 'border-violet-400 ring-2 ring-violet-200'
-                        : 'border-slate-200/90 hover:border-violet-300'
+                        : 'border-stone-200 hover:border-violet-300'
                     }`}
                   >
                     <CardContent className="space-y-3.5 p-5">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="break-words text-base font-bold text-slate-900">
+                            <h3 className="break-words text-base font-bold text-stone-900">
                               {school.name}
                             </h3>
                             <span
@@ -1302,26 +1302,26 @@ export default function SuperAdminConsolePage() {
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-stone-500">
                             {school.country || 'India'} · {school.schoolType || 'Public'} · Grades{' '}
                             {school.gradeRange || 'K-12'} ·{' '}
                             {Number(school.approxStudents ?? 0).toLocaleString('en-IN')} students
                           </p>
                           {(school.contactName || school.contactEmail) && (
-                            <p className="break-all text-xs text-slate-600">
+                            <p className="break-all text-xs text-stone-600">
                               {school.contactName}
                               {school.contactName && school.contactEmail ? ' · ' : ''}
                               {school.contactEmail}
                             </p>
                           )}
                         </div>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-slate-700">
+                        <span className="rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-stone-700">
                           {activeCount} / {Number(school.userCount ?? 0)} active staff
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                        <span className="text-[11px] text-slate-400">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
+                        <span className="text-[11px] text-stone-400">
                           {school.createdAt
                             ? `Added ${new Date(school.createdAt).toLocaleDateString('en-IN')}`
                             : ''}
@@ -1358,8 +1358,8 @@ export default function SuperAdminConsolePage() {
         <section className="space-y-4 pt-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">School Onboarding Requests</h2>
-              <p className="text-xs text-slate-600 sm:text-sm">
+              <h2 className="text-lg font-bold text-stone-900">School Onboarding Requests</h2>
+              <p className="text-xs text-stone-600 sm:text-sm">
                 Accept new schools from <span className="font-mono">/onboarding</span>, create their Administrator login, and send or resend setup codes.
               </p>
             </div>
@@ -1380,7 +1380,7 @@ export default function SuperAdminConsolePage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative w-full max-w-sm">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
                 aria-hidden="true"
               />
               <input
@@ -1388,7 +1388,7 @@ export default function SuperAdminConsolePage() {
                 value={requestSearch}
                 onChange={(e) => setRequestSearch(e.target.value)}
                 placeholder="Search requests by school, contact, email..."
-                className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="h-9 w-full rounded-xl border border-stone-200 bg-white pl-9 pr-3 text-xs text-stone-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
               />
             </div>
 
@@ -1408,8 +1408,8 @@ export default function SuperAdminConsolePage() {
                   onClick={() => setRequestFilter(key)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     requestFilter === key
-                      ? 'bg-slate-900 text-white'
-                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      ? 'bg-stone-900 text-white'
+                      : 'border border-stone-200 bg-white text-stone-600 hover:bg-stone-50'
                   }`}
                 >
                   {label}
@@ -1428,13 +1428,13 @@ export default function SuperAdminConsolePage() {
           )}
 
           {loadingRequests ? (
-            <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-5 text-sm text-slate-600">
+            <div className="flex items-center gap-2 rounded-lg border border-stone-200 bg-white p-5 text-sm text-stone-600">
               <Loader2 className="h-4 w-4 animate-spin text-emerald-700" aria-hidden="true" />
               <span>Loading onboarding requests...</span>
             </div>
           ) : filteredRequests.length === 0 ? (
-            <Card className="rounded-xl border-dashed border-slate-300 bg-white">
-              <CardContent className="p-8 text-center text-xs text-slate-500 sm:text-sm">
+            <Card className="rounded-xl border-dashed border-stone-300 bg-white">
+              <CardContent className="p-8 text-center text-xs text-stone-500 sm:text-sm">
                 No onboarding requests in this view.
               </CardContent>
             </Card>
@@ -1444,7 +1444,7 @@ export default function SuperAdminConsolePage() {
                 const isBusy = actingRequestId === req._id;
                 const badgeClass =
                   ONBOARDING_STATUS_BADGES[req.status] ??
-                  'bg-slate-100 text-slate-700 ring-1 ring-slate-200';
+                  'bg-stone-100 text-stone-700 ring-1 ring-stone-200';
                 const rowErr = requestRowError[req._id];
                 const isStale = isStalePendingRequest(req);
                 const linkedSchool =
@@ -1463,14 +1463,14 @@ export default function SuperAdminConsolePage() {
                     className={`rounded-xl bg-white shadow-sm transition-all ${
                       isStale
                         ? 'border-amber-300 hover:border-amber-400'
-                        : 'border-slate-200/90 hover:border-emerald-300'
+                        : 'border-stone-200 hover:border-emerald-300'
                     }`}
                   >
                     <CardContent className="space-y-3.5 p-5">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="break-words text-base font-bold text-slate-900">
+                            <h3 className="break-words text-base font-bold text-stone-900">
                               {req.schoolName}
                             </h3>
                             <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${badgeClass}`}>
@@ -1482,29 +1482,29 @@ export default function SuperAdminConsolePage() {
                               </span>
                             )}
                           </div>
-                          <p className="break-words text-xs font-medium text-slate-700">
+                          <p className="break-words text-xs font-medium text-stone-700">
                             {req.contactName} ·{' '}
-                            <span className="break-all text-slate-500">{req.email}</span>
+                            <span className="break-all text-stone-500">{req.email}</span>
                             {req.phone ? ` · ${req.phone}` : ''}
                           </p>
                         </div>
 
                         {req.createdAt && (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-stone-500">
                             <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
                             {new Date(req.createdAt).toLocaleDateString('en-IN')}
                           </span>
                         )}
                       </div>
 
-                      <div className="flex flex-wrap gap-1.5 text-[11px] text-slate-600">
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium">{req.country}</span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium">{req.schoolType}</span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium">Grades {req.gradeRange}</span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium tabular-nums">
+                      <div className="flex flex-wrap gap-1.5 text-[11px] text-stone-600">
+                        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-medium">{req.country}</span>
+                        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-medium">{req.schoolType}</span>
+                        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-medium">Grades {req.gradeRange}</span>
+                        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-medium tabular-nums">
                           {Number(req.approxStudents).toLocaleString('en-IN')} students
                         </span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium">{req.mealsPerDay}</span>
+                        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-medium">{req.mealsPerDay}</span>
                       </div>
 
                       {Array.isArray(req.goals) && req.goals.length > 0 && (
@@ -1529,10 +1529,10 @@ export default function SuperAdminConsolePage() {
                         </p>
                       )}
 
-                      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-stone-100 pt-3.5">
                         {req.status === 'Approved' ? (
                           <>
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-[11px] text-stone-500">
                               {req.approvedAt
                                 ? `Approved ${new Date(req.approvedAt).toLocaleString('en-IN')}`
                                 : 'Workspace provisioned'}
@@ -1542,7 +1542,7 @@ export default function SuperAdminConsolePage() {
                                 <Button
                                   type="button"
                                   onClick={() => openSchoolSummary(linkedSchool)}
-                                  className="h-8 gap-1 bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800"
+                                  className="h-8 gap-1 bg-stone-900 px-3 text-xs font-semibold text-white hover:bg-stone-800"
                                 >
                                   <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                                   Summary
@@ -1577,7 +1577,7 @@ export default function SuperAdminConsolePage() {
                                     e.target.value as EditableOnboardingStatus
                                   )
                                 }
-                                className="h-8 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:opacity-60"
+                                className="h-8 rounded-lg border border-stone-300 bg-white px-2.5 text-xs font-medium text-stone-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:opacity-60"
                               >
                                 {EDITABLE_ONBOARDING_STATUSES.map((st) => (
                                   <option key={st} value={st}>
@@ -1623,7 +1623,7 @@ export default function SuperAdminConsolePage() {
                             {req.status !== 'Rejected' &&
                               (confirmApproveId === req._id ? (
                                 <div className="flex items-center gap-1.5">
-                                  <span className="text-[11px] font-medium text-slate-600">
+                                  <span className="text-[11px] font-medium text-stone-600">
                                     Create Admin?
                                   </span>
                                   <Button
@@ -1669,7 +1669,7 @@ export default function SuperAdminConsolePage() {
       {/* SCHOOL SUMMARY MODAL (SUMMARY FIRST -> ADD STAFF OR FULL WORKSPACE) */}
       {summarySchool && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 "
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4 "
           onClick={() => {
             if (!addingStaff) setSummarySchool(null);
           }}
@@ -1678,13 +1678,13 @@ export default function SuperAdminConsolePage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="summary-school-title"
-            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-stone-200 bg-white p-6 shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-start justify-between gap-3">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 id="summary-school-title" className="break-words text-lg font-bold text-slate-900">
+                  <h2 id="summary-school-title" className="break-words text-lg font-bold text-stone-900">
                     {summarySchool.name}
                   </h2>
                   <span
@@ -1697,7 +1697,7 @@ export default function SuperAdminConsolePage() {
                     {summarySchool.status}
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-stone-500">
                   <span className="font-mono">ID: {summarySchool._id}</span>
                   <button
                     type="button"
@@ -1724,7 +1724,7 @@ export default function SuperAdminConsolePage() {
                 onClick={() => {
                   if (!addingStaff) setSummarySchool(null);
                 }}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -1740,19 +1740,19 @@ export default function SuperAdminConsolePage() {
             )}
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                <p className="text-[11px] font-medium text-slate-500">Approx. Students</p>
-                <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900">
+              <div className="rounded-lg border border-stone-200 bg-stone-50 p-3.5">
+                <p className="text-[11px] font-medium text-stone-500">Approx. Students</p>
+                <p className="mt-1 text-xl font-bold tabular-nums text-stone-900">
                   {Number(summarySchool.approxStudents ?? 0).toLocaleString('en-IN')}
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                <p className="text-[11px] font-medium text-slate-500">Active / Total Staff</p>
-                <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900">
+              <div className="rounded-lg border border-stone-200 bg-stone-50 p-3.5">
+                <p className="text-[11px] font-medium text-stone-500">Active / Total Staff</p>
+                <p className="mt-1 text-xl font-bold tabular-nums text-stone-900">
                   {Number(summarySchool.activeUserCount ?? summarySchool.userCount ?? 0)} /{' '}
                   {Number(summarySchool.userCount ?? 0)}
                 </p>
-                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-200">
                   <div
                     className="h-full rounded-full bg-emerald-600"
                     style={{
@@ -1772,27 +1772,27 @@ export default function SuperAdminConsolePage() {
                   />
                 </div>
               </div>
-              <div className="col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3.5 sm:col-span-1">
-                <p className="text-[11px] font-medium text-slate-500">Grade Range</p>
-                <p className="mt-1 text-xl font-extrabold text-slate-900">
+              <div className="col-span-2 rounded-lg border border-stone-200 bg-stone-50 p-3.5 sm:col-span-1">
+                <p className="text-[11px] font-medium text-stone-500">Grade Range</p>
+                <p className="mt-1 text-xl font-bold text-stone-900">
                   {summarySchool.gradeRange || 'K-12'}
                 </p>
               </div>
             </div>
 
-            <div className="mt-4 space-y-2 rounded-lg border border-slate-200/90 bg-white p-4 text-xs text-slate-700">
+            <div className="mt-4 space-y-2 rounded-lg border border-stone-200 bg-white p-4 text-xs text-stone-700">
               <div className="flex flex-wrap justify-between gap-2">
-                <span className="font-medium text-slate-500">Type &amp; Country</span>
+                <span className="font-medium text-stone-500">Type &amp; Country</span>
                 <span className="font-semibold">
                   {summarySchool.schoolType || 'Public'} · {summarySchool.country || 'India'}
                 </span>
               </div>
               <div className="flex flex-wrap justify-between gap-2">
-                <span className="font-medium text-slate-500">Meals Per Day</span>
+                <span className="font-medium text-stone-500">Meals Per Day</span>
                 <span className="font-semibold">{summarySchool.mealsPerDay || '—'}</span>
               </div>
               <div className="flex flex-wrap justify-between gap-2">
-                <span className="font-medium text-slate-500">Primary Contact</span>
+                <span className="font-medium text-stone-500">Primary Contact</span>
                 <span className="break-all font-semibold">
                   {summarySchool.contactName || '—'}
                   {summarySchool.contactEmail ? ` (${summarySchool.contactEmail})` : ''}
@@ -1800,12 +1800,12 @@ export default function SuperAdminConsolePage() {
               </div>
               {summarySchool.contactPhone && (
                 <div className="flex flex-wrap justify-between gap-2">
-                  <span className="font-medium text-slate-500">Phone</span>
+                  <span className="font-medium text-stone-500">Phone</span>
                   <span className="font-semibold">{summarySchool.contactPhone}</span>
                 </div>
               )}
               <div className="flex flex-wrap justify-between gap-2">
-                <span className="font-medium text-slate-500">Added On</span>
+                <span className="font-medium text-stone-500">Added On</span>
                 <span className="font-semibold">
                   {summarySchool.createdAt
                     ? new Date(summarySchool.createdAt).toLocaleDateString('en-IN')
@@ -1850,7 +1850,7 @@ export default function SuperAdminConsolePage() {
                       value={staffForm.name}
                       onChange={(e) => setStaffForm((p) => ({ ...p, name: e.target.value }))}
                       placeholder="Full name"
-                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-violet-500"
+                      className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs outline-none focus:border-violet-500"
                     />
                     <input
                       type="email"
@@ -1858,7 +1858,7 @@ export default function SuperAdminConsolePage() {
                       value={staffForm.email}
                       onChange={(e) => setStaffForm((p) => ({ ...p, email: e.target.value }))}
                       placeholder="Email (e.g. demo@nutrikitchen.cv)"
-                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-violet-500"
+                      className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs outline-none focus:border-violet-500"
                     />
                     <select
                       aria-label="Staff role"
@@ -1866,7 +1866,7 @@ export default function SuperAdminConsolePage() {
                       onChange={(e) =>
                         setStaffForm((p) => ({ ...p, role: e.target.value as UserRole }))
                       }
-                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-violet-500"
+                      className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs outline-none focus:border-violet-500"
                     >
                       {schoolRoleOptions.map((role) => (
                         <option key={role} value={role}>
@@ -1885,13 +1885,13 @@ export default function SuperAdminConsolePage() {
                           setStaffForm((p) => ({ ...p, password: e.target.value }))
                         }
                         placeholder="Password (min 10 chars)"
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 pr-9 text-xs outline-none focus:border-violet-500"
+                        className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 pr-9 text-xs outline-none focus:border-violet-500"
                       />
                       <button
                         type="button"
                         onClick={() => setShowStaffPw((v) => !v)}
                         aria-label={showStaffPw ? 'Hide password' : 'Show password'}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-stone-700"
                       >
                         {showStaffPw ? (
                           <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1960,7 +1960,7 @@ export default function SuperAdminConsolePage() {
       {/* CREATE SCHOOL / DEMO MODAL */}
       {showCreateModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 "
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4 "
           onClick={() => {
             if (!creatingSchool) setShowCreateModal(false);
           }}
@@ -1969,15 +1969,15 @@ export default function SuperAdminConsolePage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-school-title"
-            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-stone-200 bg-white p-6 shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 id="create-school-title" className="text-lg font-bold text-slate-900">
+                <h2 id="create-school-title" className="text-lg font-bold text-stone-900">
                   Create School Workspace
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-stone-500">
                   Spin up a client school or mentor demo school ready immediately at /login.
                 </p>
               </div>
@@ -1997,7 +1997,7 @@ export default function SuperAdminConsolePage() {
                   onClick={() => {
                     if (!creatingSchool) setShowCreateModal(false);
                   }}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -2007,7 +2007,7 @@ export default function SuperAdminConsolePage() {
             <form onSubmit={handleCreateSchool} className="space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1 sm:col-span-2">
-                  <label htmlFor="cs-name" className="block text-xs font-semibold text-slate-700">
+                  <label htmlFor="cs-name" className="block text-xs font-semibold text-stone-700">
                     School Name *
                   </label>
                   <input
@@ -2017,12 +2017,12 @@ export default function SuperAdminConsolePage() {
                     value={createForm.name}
                     onChange={(e) => setCreateForm((p) => ({ ...p, name: e.target.value }))}
                     placeholder="NutriKitchen Demo School"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                    className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label htmlFor="cs-country" className="block text-xs font-semibold text-slate-700">
+                  <label htmlFor="cs-country" className="block text-xs font-semibold text-stone-700">
                     Country
                   </label>
                   <input
@@ -2030,12 +2030,12 @@ export default function SuperAdminConsolePage() {
                     type="text"
                     value={createForm.country}
                     onChange={(e) => setCreateForm((p) => ({ ...p, country: e.target.value }))}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                    className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label htmlFor="cs-students" className="block text-xs font-semibold text-slate-700">
+                  <label htmlFor="cs-students" className="block text-xs font-semibold text-stone-700">
                     Approx. Students
                   </label>
                   <input
@@ -2048,12 +2048,12 @@ export default function SuperAdminConsolePage() {
                     onChange={(e) =>
                       setCreateForm((p) => ({ ...p, approxStudents: e.target.value }))
                     }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                    className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label htmlFor="cs-type" className="block text-xs font-semibold text-slate-700">
+                  <label htmlFor="cs-type" className="block text-xs font-semibold text-stone-700">
                     School Type
                   </label>
                   <select
@@ -2065,7 +2065,7 @@ export default function SuperAdminConsolePage() {
                         schoolType: e.target.value as 'Public' | 'Private' | 'Charter' | 'Other',
                       }))
                     }
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                   >
                     <option value="Public">Public</option>
                     <option value="Private">Private</option>
@@ -2075,7 +2075,7 @@ export default function SuperAdminConsolePage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label htmlFor="cs-grades" className="block text-xs font-semibold text-slate-700">
+                  <label htmlFor="cs-grades" className="block text-xs font-semibold text-stone-700">
                     Grade Range
                   </label>
                   <select
@@ -2087,7 +2087,7 @@ export default function SuperAdminConsolePage() {
                         gradeRange: e.target.value as 'K-5' | '6-8' | '9-12' | 'K-8' | 'K-12',
                       }))
                     }
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                   >
                     <option value="K-5">K-5</option>
                     <option value="6-8">6-8</option>
@@ -2098,7 +2098,7 @@ export default function SuperAdminConsolePage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label htmlFor="cs-meals" className="block text-xs font-semibold text-slate-700">
+                  <label htmlFor="cs-meals" className="block text-xs font-semibold text-stone-700">
                     Meals Per Day
                   </label>
                   <select
@@ -2113,7 +2113,7 @@ export default function SuperAdminConsolePage() {
                           | 'Breakfast, lunch and snacks',
                       }))
                     }
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                   >
                     <option value="Lunch only">Lunch only</option>
                     <option value="Breakfast and lunch">Breakfast and lunch</option>
@@ -2124,7 +2124,7 @@ export default function SuperAdminConsolePage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label htmlFor="cs-phone" className="block text-xs font-semibold text-slate-700">
+                  <label htmlFor="cs-phone" className="block text-xs font-semibold text-stone-700">
                     Contact Phone (optional)
                   </label>
                   <input
@@ -2135,7 +2135,7 @@ export default function SuperAdminConsolePage() {
                       setCreateForm((p) => ({ ...p, contactPhone: e.target.value }))
                     }
                     placeholder="+91 ..."
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                    className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                   />
                 </div>
               </div>
@@ -2156,7 +2156,7 @@ export default function SuperAdminConsolePage() {
                 {createForm.createAdmin && (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-1">
-                      <label htmlFor="cs-admin-name" className="block text-xs font-semibold text-slate-700">
+                      <label htmlFor="cs-admin-name" className="block text-xs font-semibold text-stone-700">
                         Admin Name *
                       </label>
                       <input
@@ -2168,11 +2168,11 @@ export default function SuperAdminConsolePage() {
                           setCreateForm((p) => ({ ...p, adminName: e.target.value }))
                         }
                         placeholder="Demo School Admin"
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                        className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor="cs-admin-email" className="block text-xs font-semibold text-slate-700">
+                      <label htmlFor="cs-admin-email" className="block text-xs font-semibold text-stone-700">
                         Admin Email *
                       </label>
                       <input
@@ -2184,11 +2184,11 @@ export default function SuperAdminConsolePage() {
                           setCreateForm((p) => ({ ...p, adminEmail: e.target.value }))
                         }
                         placeholder="demo@nutrikitchen.cv"
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                        className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                       />
                     </div>
                     <div className="space-y-1 sm:col-span-2">
-                      <label htmlFor="cs-admin-pw" className="block text-xs font-semibold text-slate-700">
+                      <label htmlFor="cs-admin-pw" className="block text-xs font-semibold text-stone-700">
                         Password (min 10 characters) *
                       </label>
                       <div className="relative">
@@ -2203,13 +2203,13 @@ export default function SuperAdminConsolePage() {
                             setCreateForm((p) => ({ ...p, adminPassword: e.target.value }))
                           }
                           placeholder="Choose a strong demo password"
-                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 pr-10 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 pr-10 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                         />
                         <button
                           type="button"
                           onClick={() => setShowAdminPw((v) => !v)}
                           aria-label={showAdminPw ? 'Hide password' : 'Show password'}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-700"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-stone-400 hover:text-stone-700"
                         >
                           {showAdminPw ? (
                             <EyeOff className="h-4 w-4" aria-hidden="true" />

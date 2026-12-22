@@ -71,7 +71,7 @@ const MEAL_BADGE_STYLES: Record<string, string> = {
   free: 'border-emerald-200 bg-emerald-50 text-emerald-800',
   reduced: 'border-amber-200 bg-amber-50 text-amber-800',
   paid: 'border-sky-200 bg-sky-50 text-sky-800',
-  not_eligible: 'border-slate-200 bg-slate-100 text-slate-600',
+  not_eligible: 'border-stone-200 bg-stone-100 text-stone-600',
 };
 
 const DEFAULT_VALUES: StudentFormValues = {
@@ -425,10 +425,10 @@ export default function StudentsPage() {
               <Users className="h-3 w-3 shrink-0" aria-hidden="true" />
               Student Roster &amp; Dietary Safety
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Student Management
             </h1>
-            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
               Maintain student rosters, allergy alerts, and meal eligibility programs.
             </p>
           </div>
@@ -438,7 +438,7 @@ export default function StudentsPage() {
               type="button"
               leftIcon={<Plus className="h-4 w-4" />}
               onClick={openCreate}
-              className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400"
+              className="bg-emerald-500 font-semibold text-stone-950 shadow-sm  hover:bg-emerald-400"
             >
               Register Student
             </Button>
@@ -459,7 +459,7 @@ export default function StudentsPage() {
                   <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-800">
                     Administrator Only • Direct Student Lookup
                   </span>
-                  <h2 className="break-words text-sm font-bold text-slate-900 sm:text-base">
+                  <h2 className="break-words text-sm font-bold text-stone-900 sm:text-base">
                     Search Student by ID &amp; Class
                   </h2>
                 </div>
@@ -527,28 +527,28 @@ export default function StudentsPage() {
             {inspectedStudent && (
               <div className="grid grid-cols-1 gap-4 rounded-lg border border-emerald-200/90 bg-white p-4 text-xs shadow-sm sm:grid-cols-2 lg:grid-cols-4">
                 <div className="min-w-0 space-y-1">
-                  <div className="font-medium text-slate-400">Student Name &amp; ID</div>
-                  <div className="break-words text-sm font-bold text-slate-900">
+                  <div className="font-medium text-stone-400">Student Name &amp; ID</div>
+                  <div className="break-words text-sm font-bold text-stone-900">
                     {inspectedStudent.name}
                   </div>
-                  <span className="inline-block rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                  <span className="inline-block rounded-lg border border-stone-200 bg-stone-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-stone-700">
                     {inspectedStudent.studentId}
                   </span>
                 </div>
 
                 <div className="min-w-0 space-y-1">
-                  <div className="font-medium text-slate-400">Grade &amp; Class</div>
-                  <div className="font-semibold text-slate-800">
+                  <div className="font-medium text-stone-400">Grade &amp; Class</div>
+                  <div className="font-semibold text-stone-800">
                     Grade {inspectedStudent.grade} • Class {inspectedStudent['class']}
                   </div>
-                  <div className="text-slate-600 capitalize">
+                  <div className="text-stone-600 capitalize">
                     Meal eligibility:{' '}
                     {inspectedStudent.mealEligibility.replace('_', ' ')}
                   </div>
                 </div>
 
                 <div className="min-w-0 space-y-1">
-                  <div className="font-medium text-slate-400">Allergies &amp; Dietary</div>
+                  <div className="font-medium text-stone-400">Allergies &amp; Dietary</div>
                   <div className="flex flex-wrap items-center gap-1 font-semibold text-rose-700">
                     {(inspectedStudent.allergies || []).length > 0 && (
                       <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -558,7 +558,7 @@ export default function StudentsPage() {
                       {(inspectedStudent.allergies || []).join(', ') || 'None'}
                     </span>
                   </div>
-                  <div className="break-words text-slate-600">
+                  <div className="break-words text-stone-600">
                     Diet:{' '}
                     {(inspectedStudent.dietaryRestrictions || []).join(', ') ||
                       'Standard'}
@@ -633,9 +633,9 @@ export default function StudentsPage() {
       </div>
 
       {/* Students Table */}
-      <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+      <Card className="overflow-hidden rounded-xl border-stone-200 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 px-5 py-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-stone-900">
             <Users className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
             <span>Student Roster</span>
           </div>
@@ -663,9 +663,9 @@ export default function StudentsPage() {
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
-                  <thead className="bg-slate-50/90">
-                    <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <table className="w-full border-collapse divide-y divide-stone-100 text-left text-sm">
+                  <thead className="bg-stone-50">
+                    <tr className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                       <th className="whitespace-nowrap px-4 py-3 text-left">Name</th>
                       <th className="whitespace-nowrap px-4 py-3 text-left">Student ID</th>
                       <th className="whitespace-nowrap px-4 py-3 text-left">Grade</th>
@@ -677,27 +677,27 @@ export default function StudentsPage() {
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-slate-100 text-slate-800">
+                  <tbody className="divide-y divide-stone-100 text-stone-800">
                     {students.map((student) => {
                       const mealBadgeClass =
                         MEAL_BADGE_STYLES[student.mealEligibility] ??
-                        'border-slate-200 bg-slate-100 text-slate-700';
+                        'border-stone-200 bg-stone-100 text-stone-700';
 
                       return (
                         <tr
                           key={student._id}
                           className="transition-colors hover:bg-emerald-50/40"
                         >
-                          <td className="px-4 py-3 font-semibold text-slate-900">
+                          <td className="px-4 py-3 font-semibold text-stone-900">
                             <div className="break-words">{student.name}</div>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-slate-700">
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-stone-700">
                             {student.studentId}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-slate-700">
+                          <td className="whitespace-nowrap px-4 py-3 text-stone-700">
                             {student.grade}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-slate-700">
+                          <td className="whitespace-nowrap px-4 py-3 text-stone-700">
                             {student['class']}
                           </td>
                           <td className="whitespace-nowrap px-4 py-3">
@@ -707,7 +707,7 @@ export default function StudentsPage() {
                               {student.mealEligibility.replace('_', ' ')}
                             </span>
                           </td>
-                          <td className="max-w-[220px] px-4 py-3 text-xs text-slate-600">
+                          <td className="max-w-[220px] px-4 py-3 text-xs text-stone-600">
                             {(student.allergies || []).length > 0 && (
                               <div className="break-words font-semibold text-rose-700">
                                 Allergies: {(student.allergies || []).join(', ')}
@@ -761,18 +761,18 @@ export default function StudentsPage() {
               </div>
 
               {meta && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 text-xs text-slate-600">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 bg-stone-50 px-5 py-3.5 text-xs text-stone-600">
                   <div>
                     Showing{' '}
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-stone-900">
                       {meta.total === 0 ? 0 : Math.min((page - 1) * limit + 1, meta.total)}
                     </span>{' '}
                     to{' '}
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-stone-900">
                       {Math.min(page * limit, meta.total)}
                     </span>{' '}
                     of{' '}
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-stone-900">
                       {meta.total}
                     </span>{' '}
                     students
@@ -792,7 +792,7 @@ export default function StudentsPage() {
                       <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>
 
-                    <span className="whitespace-nowrap px-2 font-medium text-slate-700">
+                    <span className="whitespace-nowrap px-2 font-medium text-stone-700">
                       Page {page} of {meta.totalPages || 1}
                     </span>
 
@@ -833,7 +833,7 @@ export default function StudentsPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Full name <span className="text-rose-500">*</span>
               </label>
               <Input
@@ -849,7 +849,7 @@ export default function StudentsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Student ID <span className="text-rose-500">*</span>
               </label>
               <Input
@@ -865,7 +865,7 @@ export default function StudentsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Grade <span className="text-rose-500">*</span>
               </label>
               <Select {...register('grade')} error={errors.grade?.message}>
@@ -886,7 +886,7 @@ export default function StudentsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Class <span className="text-rose-500">*</span>
               </label>
               <Select {...register('class')} error={errors.class?.message}>
@@ -907,7 +907,7 @@ export default function StudentsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Date of birth
               </label>
               <Input
@@ -918,7 +918,7 @@ export default function StudentsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Meal eligibility
               </label>
               <Select
@@ -935,10 +935,10 @@ export default function StudentsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-stone-700">
               Dietary restrictions
             </label>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-stone-500">
               Comma-separated, e.g. Vegetarian, Gluten-free
             </p>
             <Input
@@ -954,10 +954,10 @@ export default function StudentsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-stone-700">
               Allergies
             </label>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-stone-500">
               Comma-separated, e.g. Peanuts, Shellfish
             </p>
             <Input
@@ -973,7 +973,7 @@ export default function StudentsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-stone-700">
               Status
             </label>
             <Select {...register('status')} error={errors.status?.message}>
@@ -985,7 +985,7 @@ export default function StudentsPage() {
             </Select>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-stone-100 pt-4">
             <Button type="button" variant="outline" onClick={closeModal}>
               Cancel
             </Button>

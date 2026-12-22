@@ -197,7 +197,7 @@ function ForgotPasswordContent() {
       <div className="relative z-10 mb-5 flex w-full max-w-4xl flex-wrap items-center justify-between gap-2">
         <Link
           href="/login"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm  transition hover:border-emerald-300 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 shadow-sm  transition hover:border-emerald-300 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
         >
           <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Back to Sign In</span>
@@ -212,7 +212,7 @@ function ForgotPasswordContent() {
       </div>
 
       {/* Main Card */}
-      <div className="relative z-10 grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm shadow-slate-900/10  lg:grid-cols-5">
+      <div className="relative z-10 grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm shadow-slate-900/10  lg:grid-cols-5">
         {/* Left Dark Emerald Panel */}
         <div className="relative flex min-w-0 flex-col justify-between overflow-hidden bg-emerald-950 p-6 text-white sm:p-8 lg:col-span-2">
 
@@ -242,10 +242,10 @@ function ForgotPasswordContent() {
             </div>
 
             <div className="space-y-2.5">
-              <h1 className="break-words text-[clamp(1.5rem,3vw,2rem)] font-extrabold leading-tight tracking-tight">
+              <h1 className="break-words text-[clamp(1.5rem,3vw,2rem)] font-bold leading-tight tracking-tight">
                 {isSetupMode ? 'Set Up Your Password' : 'Reset Your Password'}
               </h1>
-              <p className="break-words text-xs leading-relaxed text-slate-300 sm:text-sm">
+              <p className="break-words text-xs leading-relaxed text-stone-300 sm:text-sm">
                 {isSetupMode
                   ? 'Activate your approved Administrator account using the 6-digit setup code sent to your email.'
                   : 'Enter your work email to receive a one-time 6-digit code and set a new password securely.'}
@@ -276,10 +276,10 @@ function ForgotPasswordContent() {
           {step === 'request' && (
             <form onSubmit={handleRequestCode} className="space-y-5">
               <div className="min-w-0">
-                <h2 className="break-words text-lg font-bold tracking-tight text-slate-900">
+                <h2 className="break-words text-lg font-bold tracking-tight text-stone-900">
                   Request a verification code
                 </h2>
-                <p className="mt-1 break-words text-xs text-slate-500 sm:text-sm">
+                <p className="mt-1 break-words text-xs text-stone-500 sm:text-sm">
                   We will send a 6-digit code if an active staff account matches
                   your email address.
                 </p>
@@ -298,13 +298,13 @@ function ForgotPasswordContent() {
               <div className="min-w-0 space-y-1.5">
                 <label
                   htmlFor="reset-email"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-stone-700"
                 >
                   Work Email
                 </label>
                 <div className="relative">
                   <Mail
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
                     aria-hidden="true"
                   />
                   <input
@@ -318,7 +318,7 @@ function ForgotPasswordContent() {
                       if (error) setError(null);
                     }}
                     placeholder="you@school.edu"
-                    className="w-full min-w-0 rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                    className="w-full min-w-0 rounded-xl border border-stone-200 bg-white py-2.5 pl-9 pr-3.5 text-sm text-stone-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
                   />
                 </div>
               </div>
@@ -344,7 +344,7 @@ function ForgotPasswordContent() {
                 )}
               </button>
 
-              <p className="text-center text-[11px] text-slate-500">
+              <p className="text-center text-[11px] text-stone-500">
                 Already have a 6-digit code?{' '}
                 <button
                   type="button"
@@ -363,10 +363,10 @@ function ForgotPasswordContent() {
           {step === 'reset' && (
             <form onSubmit={handleResetPassword} className="space-y-4">
               <div className="min-w-0">
-                <h2 className="break-words text-lg font-bold tracking-tight text-slate-900">
+                <h2 className="break-words text-lg font-bold tracking-tight text-stone-900">
                   {isSetupMode ? 'Activate your account' : 'Enter code & new password'}
                 </h2>
-                <p className="mt-1 break-words text-xs text-slate-500 sm:text-sm">
+                <p className="mt-1 break-words text-xs text-stone-500 sm:text-sm">
                   Check your inbox (and spam folder) for a 6-digit code from
                   NutriKitchen.
                 </p>
@@ -396,13 +396,13 @@ function ForgotPasswordContent() {
                 <div className="min-w-0 space-y-1.5">
                   <label
                     htmlFor="verify-email"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-stone-700"
                   >
                     Work Email
                   </label>
                   <div className="relative">
                     <Mail
-                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
                       aria-hidden="true"
                     />
                     <input
@@ -416,7 +416,7 @@ function ForgotPasswordContent() {
                         if (error) setError(null);
                       }}
                       placeholder="you@school.edu"
-                      className="w-full min-w-0 rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                      className="w-full min-w-0 rounded-xl border border-stone-200 bg-white py-2.5 pl-9 pr-3.5 text-sm text-stone-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
                     />
                   </div>
                 </div>
@@ -425,7 +425,7 @@ function ForgotPasswordContent() {
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="otp-code"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-stone-700"
                     >
                       6-Digit Verification Code
                     </label>
@@ -433,7 +433,7 @@ function ForgotPasswordContent() {
                       type="button"
                       disabled={resending || cooldown > 0}
                       onClick={handleResendCode}
-                      className="inline-flex items-center gap-1 rounded text-[11px] font-semibold text-emerald-700 underline-offset-2 hover:text-emerald-900 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
+                      className="inline-flex items-center gap-1 rounded text-[11px] font-semibold text-emerald-700 underline-offset-2 hover:text-emerald-900 hover:underline disabled:cursor-not-allowed disabled:text-stone-400 disabled:no-underline"
                     >
                       <RefreshCw
                         className={cn('h-3 w-3', resending && 'animate-spin')}
@@ -444,7 +444,7 @@ function ForgotPasswordContent() {
                   </div>
                   <div className="relative">
                     <KeyRound
-                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
                       aria-hidden="true"
                     />
                     <input
@@ -461,7 +461,7 @@ function ForgotPasswordContent() {
                         if (error) setError(null);
                       }}
                       placeholder="123456"
-                      className="w-full min-w-0 rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3.5 text-sm font-semibold tracking-[0.28em] text-slate-900 shadow-sm outline-none transition placeholder:tracking-normal placeholder:font-normal focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                      className="w-full min-w-0 rounded-xl border border-stone-200 bg-white py-2.5 pl-9 pr-3.5 text-sm font-semibold tracking-[0.28em] text-stone-900 shadow-sm outline-none transition placeholder:tracking-normal placeholder:font-normal focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
                     />
                   </div>
                 </div>
@@ -469,13 +469,13 @@ function ForgotPasswordContent() {
                 <div className="min-w-0 space-y-1.5">
                   <label
                     htmlFor="new-password"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-stone-700"
                   >
                     New Password
                   </label>
                   <div className="relative">
                     <Lock
-                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
                       aria-hidden="true"
                     />
                     <input
@@ -491,13 +491,13 @@ function ForgotPasswordContent() {
                         if (error) setError(null);
                       }}
                       placeholder="Minimum 10 characters"
-                      className="w-full min-w-0 rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-10 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                      className="w-full min-w-0 rounded-xl border border-stone-200 bg-white py-2.5 pl-9 pr-10 text-sm text-stone-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-stone-400 transition hover:text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -511,13 +511,13 @@ function ForgotPasswordContent() {
                 <div className="min-w-0 space-y-1.5">
                   <label
                     htmlFor="confirm-password"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-stone-700"
                   >
                     Confirm New Password
                   </label>
                   <div className="relative">
                     <Lock
-                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
                       aria-hidden="true"
                     />
                     <input
@@ -533,7 +533,7 @@ function ForgotPasswordContent() {
                         if (error) setError(null);
                       }}
                       placeholder="Re-enter your new password"
-                      className="w-full min-w-0 rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                      className="w-full min-w-0 rounded-xl border border-stone-200 bg-white py-2.5 pl-9 pr-3.5 text-sm text-stone-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
                     />
                   </div>
                 </div>
@@ -562,7 +562,7 @@ function ForgotPasswordContent() {
                 )}
               </button>
 
-              <p className="text-center text-[11px] text-slate-500">
+              <p className="text-center text-[11px] text-stone-500">
                 <button
                   type="button"
                   onClick={() => {
@@ -584,10 +584,10 @@ function ForgotPasswordContent() {
                 <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="space-y-1.5">
-                <h2 className="text-lg font-bold tracking-tight text-slate-900">
+                <h2 className="text-lg font-bold tracking-tight text-stone-900">
                   Password updated
                 </h2>
-                <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+                <p className="text-xs leading-relaxed text-stone-600 sm:text-sm">
                   {info ||
                     'Your password has been updated successfully. You can now sign in with your new password.'}
                 </p>
@@ -614,8 +614,8 @@ export default function ForgotPasswordPage() {
   return (
     <React.Suspense
       fallback={
-        <div className="flex min-h-[100dvh] items-center justify-center bg-[#f4f8f6] text-slate-600">
-          <div className="flex items-center gap-2 rounded-lg border border-slate-200/80 bg-white px-5 py-3 text-sm font-medium shadow-sm">
+        <div className="flex min-h-[100dvh] items-center justify-center bg-[#f4f8f6] text-stone-600">
+          <div className="flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-5 py-3 text-sm font-medium shadow-sm">
             <Loader2 className="h-4 w-4 animate-spin text-emerald-700" aria-hidden="true" />
             <span>Loading recovery page...</span>
           </div>

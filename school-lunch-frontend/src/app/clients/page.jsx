@@ -27,15 +27,15 @@ export default async function ClientsPage() {
       <section className="w-full bg-white py-16 sm:py-20">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           {items.length === 0 ? (
-            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
+            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-stone-300 bg-stone-50 p-10 text-center">
               <Building2
-                className="mx-auto h-10 w-10 text-slate-400"
+                className="mx-auto h-10 w-10 text-stone-400"
                 aria-hidden="true"
               />
-              <h2 className="mt-4 text-lg font-bold text-slate-900">
+              <h2 className="mt-4 text-lg font-bold text-stone-900">
                 Partner showcase coming soon
               </h2>
-              <p className="mt-1.5 text-sm text-slate-600">
+              <p className="mt-1.5 text-sm text-stone-600">
                 Add client schools and partner organizations via the CMS admin
                 panel.
               </p>
@@ -45,11 +45,11 @@ export default async function ClientsPage() {
               {items.map((c) => (
                 <article
                   key={c._id}
-                  className="group flex min-w-0 flex-col rounded-lg border border-slate-200/90 bg-white p-6 shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
+                  className="group flex min-w-0 flex-col rounded-lg border border-stone-200 bg-white p-6 shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
                 >
                   <div className="flex min-h-16 items-center justify-between gap-3">
                     {c.logoUrl ? (
-                      <div className="flex h-14 max-w-[160px] items-center rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2">
+                      <div className="flex h-14 max-w-[160px] items-center rounded-xl border border-stone-100 bg-stone-50 px-3 py-2">
                         <img
                           src={c.logoUrl}
                           alt={c.name}
@@ -69,10 +69,10 @@ export default async function ClientsPage() {
                     )}
                   </div>
 
-                  <h2 className="mt-5 break-words text-lg font-bold text-slate-900">
+                  <h2 className="mt-5 break-words text-lg font-bold text-stone-900">
                     {c.name}
                   </h2>
-                  <p className="mt-2 break-words text-sm leading-relaxed text-slate-600">
+                  <p className="mt-2 break-words text-sm leading-relaxed text-stone-600">
                     {c.description}
                   </p>
                 </article>
@@ -82,10 +82,10 @@ export default async function ClientsPage() {
 
           <div className="mt-16 rounded-lg border border-emerald-200/80 bg-stone-50 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-sm">
             <div className="min-w-0">
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-stone-900">
                 Interested in partnering with NutriKitchen?
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-stone-600">
                 Connect with our team for institutional rollouts or vendor
                 integrations.
               </p>

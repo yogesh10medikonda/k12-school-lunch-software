@@ -87,7 +87,7 @@ export default function SuperAdminLoginPage() {
       <div className="relative z-10 mb-5 flex w-full max-w-4xl flex-wrap items-center justify-between gap-2">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-slate-200  transition hover:border-violet-400/50 hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-stone-200  transition hover:border-violet-400/50 hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Back to Home</span>
@@ -101,7 +101,7 @@ export default function SuperAdminLoginPage() {
         </Link>
       </div>
 
-      <div className="relative z-10 grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-xl border border-white/15 bg-slate-900/90 shadow-sm  lg:grid-cols-5">
+      <div className="relative z-10 grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-xl border border-white/15 bg-stone-900/90 shadow-sm  lg:grid-cols-5">
         <div className="relative flex min-w-0 flex-col justify-between overflow-hidden bg-emerald-950 p-6 text-white sm:p-8 lg:col-span-2">
           <div className="relative z-10 space-y-5">
             <div className="inline-flex items-center gap-3">
@@ -124,10 +124,10 @@ export default function SuperAdminLoginPage() {
             </span>
 
             <div className="space-y-2.5">
-              <h1 className="text-[clamp(1.45rem,3vw,1.95rem)] font-extrabold leading-tight tracking-tight">
+              <h1 className="text-[clamp(1.45rem,3vw,1.95rem)] font-bold leading-tight tracking-tight">
                 Manage All Client Schools
               </h1>
-              <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+              <p className="text-xs leading-relaxed text-stone-300 sm:text-sm">
                 Review incoming school onboarding requests, activate or suspend
                 workspaces, spin up demo schools, and monitor any school in real
                 time.
@@ -152,10 +152,10 @@ export default function SuperAdminLoginPage() {
           className="flex min-w-0 flex-col justify-center space-y-5 bg-white p-6 sm:p-8 lg:col-span-3"
         >
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-slate-900">
+            <h2 className="text-lg font-bold tracking-tight text-stone-900">
               Platform Owner Sign In
             </h2>
-            <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+            <p className="mt-1 text-xs text-stone-500 sm:text-sm">
               Enter your Super Admin credentials to open the central console.
             </p>
           </div>
@@ -188,13 +188,13 @@ export default function SuperAdminLoginPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="sa-email"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Super Admin Email
               </label>
               <div className="relative">
                 <Mail
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
                   aria-hidden="true"
                 />
                 <input
@@ -208,7 +208,7 @@ export default function SuperAdminLoginPage() {
                     if (formError) setFormError(null);
                   }}
                   placeholder="care@nutrikitchen.cv"
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+                  className="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-9 pr-3.5 text-sm text-stone-900 shadow-sm outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
                 />
               </div>
             </div>
@@ -217,7 +217,7 @@ export default function SuperAdminLoginPage() {
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="sa-password"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-stone-700"
                 >
                   Password
                 </label>
@@ -230,7 +230,7 @@ export default function SuperAdminLoginPage() {
               </div>
               <div className="relative">
                 <Lock
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
                   aria-hidden="true"
                 />
                 <input
@@ -245,17 +245,17 @@ export default function SuperAdminLoginPage() {
                   }}
                   placeholder="Enter your password"
                   className={cn(
-                    'w-full rounded-xl border bg-white py-2.5 pl-9 pr-10 text-sm text-slate-900 shadow-sm outline-none transition focus:ring-4',
+                    'w-full rounded-xl border bg-white py-2.5 pl-9 pr-10 text-sm text-stone-900 shadow-sm outline-none transition focus:ring-4',
                     displayedError
                       ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/10'
-                      : 'border-slate-200 focus:border-violet-500 focus:ring-violet-500/10'
+                      : 'border-stone-200 focus:border-violet-500 focus:ring-violet-500/10'
                   )}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-700"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-stone-400 hover:text-stone-700"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -288,7 +288,7 @@ export default function SuperAdminLoginPage() {
             )}
           </button>
 
-          <p className="text-[11px] leading-relaxed text-slate-500">
+          <p className="text-[11px] leading-relaxed text-stone-500">
             School administrator or kitchen staff?{' '}
             <Link
               href="/login"

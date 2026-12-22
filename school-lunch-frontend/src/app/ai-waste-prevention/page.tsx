@@ -105,7 +105,7 @@ function formatDaysLeftLabel(daysLeft: number): string {
 
 function getUrgencyBadge(daysLeft: number): string {
   if (!Number.isFinite(daysLeft)) {
-    return 'border-slate-200 bg-slate-50 text-slate-600';
+    return 'border-stone-200 bg-stone-50 text-stone-600';
   }
   if (daysLeft <= 2) return 'border-rose-200 bg-rose-50 text-rose-700';
   if (daysLeft <= 5) return 'border-amber-200 bg-amber-50 text-amber-800';
@@ -342,7 +342,7 @@ export default function AIWastePreventionPage() {
         stats.approvedSavings > 0
           ? `₹${stats.approvedSavings.toLocaleString('en-IN')} already approved`
           : 'Potential waste value avoided',
-      subClass: stats.approvedSavings > 0 ? 'text-emerald-700' : 'text-slate-500',
+      subClass: stats.approvedSavings > 0 ? 'text-emerald-700' : 'text-stone-500',
       icon: IndianRupee,
       accent:
         'text-emerald-900 bg-emerald-50 ring-1 ring-emerald-200',
@@ -368,10 +368,10 @@ export default function AIWastePreventionPage() {
               <TrendingDown className="h-3 w-3 shrink-0" aria-hidden="true" />
               NutriKitchen AI • Smart Food Waste Prevention
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               AI Food Waste Prevention
             </h1>
-            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
               Review expiry-driven kitchen recommendations powered by Gemini &amp;
               MCP tools before applying any menu changes.
             </p>
@@ -396,7 +396,7 @@ export default function AIWastePreventionPage() {
               type="button"
               onClick={handleGenerate}
               disabled={generating}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-sm  transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-stone-950 shadow-sm  transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {generating ? (
                 <>
@@ -491,13 +491,13 @@ export default function AIWastePreventionPage() {
         {kpiCards.map(({ label, value, sub, subClass, icon: Icon, accent }) => (
           <div
             key={label}
-            className="flex min-w-0 items-start justify-between gap-3 rounded-xl border border-slate-200/90 bg-white p-5 shadow-sm  transition-all duration-200  hover:border-emerald-400 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            className="flex min-w-0 items-start justify-between gap-3 rounded-xl border border-stone-200 bg-white p-5 shadow-sm  transition-all duration-200  hover:border-emerald-400 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
             <div className="min-w-0 space-y-1">
-              <p className="break-words text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <p className="break-words text-[11px] font-bold uppercase tracking-wider text-stone-500">
                 {label}
               </p>
-              <p className="break-words text-[clamp(1.4rem,2.5vw,1.9rem)] font-extrabold tracking-tight tabular-nums text-slate-900">
+              <p className="break-words text-[clamp(1.4rem,2.5vw,1.9rem)] font-bold tracking-tight tabular-nums text-stone-900">
                 {value}
               </p>
               <p className={`break-words text-xs font-medium tabular-nums ${subClass}`}>
@@ -512,7 +512,7 @@ export default function AIWastePreventionPage() {
       </div>
 
       {/* Filter Pill Bar */}
-      <div className="rounded-lg border border-slate-200/90 bg-white p-3 shadow-sm ">
+      <div className="rounded-lg border border-stone-200 bg-white p-3 shadow-sm ">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
@@ -531,7 +531,7 @@ export default function AIWastePreventionPage() {
                   className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 sm:text-sm ${
                     isSelected
                       ? 'bg-emerald-900 text-white shadow-md '
-                      : 'bg-slate-100/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                      : 'bg-stone-100/80 text-stone-700 hover:bg-emerald-50 hover:text-emerald-800'
                   }`}
                 >
                   <span>{tab}</span>
@@ -539,7 +539,7 @@ export default function AIWastePreventionPage() {
                     className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
                       isSelected
                         ? 'bg-white/20 text-white'
-                        : 'bg-white text-slate-600'
+                        : 'bg-white text-stone-600'
                     }`}
                   >
                     {tabCounts[tab]}
@@ -561,7 +561,7 @@ export default function AIWastePreventionPage() {
 
       {/* Recommendations List */}
       {loading ? (
-        <div className="flex items-center justify-center rounded-xl border border-slate-200/90 bg-white p-12 text-sm text-slate-500 shadow-sm">
+        <div className="flex items-center justify-center rounded-xl border border-stone-200 bg-white p-12 text-sm text-stone-500 shadow-sm">
           <Loader2
             className="mr-2 h-5 w-5 animate-spin text-emerald-700"
             aria-hidden="true"
@@ -569,18 +569,18 @@ export default function AIWastePreventionPage() {
           Loading AI recommendations...
         </div>
       ) : loadError && recommendations.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500 shadow-sm">
+        <div className="rounded-xl border border-dashed border-stone-300 bg-white p-12 text-center text-sm text-stone-500 shadow-sm">
           Could not load recommendations right now. Use{' '}
-          <strong className="text-slate-800">Retry</strong> above to reconnect.
+          <strong className="text-stone-800">Retry</strong> above to reconnect.
         </div>
       ) : filteredList.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center shadow-sm">
-          <p className="text-sm font-semibold text-slate-800">
+        <div className="rounded-xl border border-dashed border-stone-300 bg-white p-12 text-center shadow-sm">
+          <p className="text-sm font-semibold text-stone-800">
             No {filter === 'All' ? '' : `${filter.toLowerCase()} `}
             recommendations found.
           </p>
           {filter !== 'All' && recommendations.length > 0 ? (
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-stone-500">
               <button
                 type="button"
                 onClick={() => setFilter('All')}
@@ -590,7 +590,7 @@ export default function AIWastePreventionPage() {
               </button>
             </p>
           ) : (
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-stone-500">
               Click &ldquo;Generate AI Plan&rdquo; above to scan expiring
               ingredients.
             </p>
@@ -611,7 +611,7 @@ export default function AIWastePreventionPage() {
             return (
               <article
                 key={rec._id}
-                className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-slate-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:border-emerald-400 hover:shadow-md motion-reduce:transition-none"
+                className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm transition-all duration-200 hover:border-emerald-400 hover:shadow-md motion-reduce:transition-none"
               >
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -619,7 +619,7 @@ export default function AIWastePreventionPage() {
                       <span className="inline-block rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-800">
                         {ACTION_LABELS[rec.actionType] || rec.actionType}
                       </span>
-                      <h3 className="mt-2 break-words text-base font-bold text-slate-900">
+                      <h3 className="mt-2 break-words text-base font-bold text-stone-900">
                         {rec.title}
                       </h3>
                     </div>
@@ -632,18 +632,18 @@ export default function AIWastePreventionPage() {
                     </span>
                   </div>
 
-                  <p className="break-words text-sm leading-relaxed text-slate-700">
+                  <p className="break-words text-sm leading-relaxed text-stone-700">
                     {rec.suggestedAction}
                   </p>
 
-                  <p className="break-words text-xs text-slate-500">
+                  <p className="break-words text-xs text-stone-500">
                     {rec.reason}
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-                    <span className="rounded-xl border border-slate-200/80 bg-slate-100/90 px-2.5 py-1 font-medium text-slate-700">
+                    <span className="rounded-xl border border-stone-200 bg-stone-100/90 px-2.5 py-1 font-medium text-stone-700">
                       {rec.ingredientName}:{' '}
-                      <span className="font-mono font-semibold tabular-nums text-slate-900">
+                      <span className="font-mono font-semibold tabular-nums text-stone-900">
                         {qtyAtRisk.toLocaleString('en-IN')} {rec.unit}
                       </span>
                     </span>
@@ -656,21 +656,21 @@ export default function AIWastePreventionPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
                         rec.status === 'Approved'
                           ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                           : rec.status === 'Dismissed'
-                            ? 'border-slate-200 bg-slate-100 text-slate-500'
+                            ? 'border-stone-200 bg-stone-100 text-stone-500'
                             : 'border-amber-200 bg-amber-50 text-amber-800'
                       }`}
                     >
                       {rec.status}
                     </span>
                     {createdDate && (
-                      <span className="font-mono text-[11px] tabular-nums text-slate-400">
+                      <span className="font-mono text-[11px] tabular-nums text-stone-400">
                         {createdDate}
                       </span>
                     )}
@@ -683,7 +683,7 @@ export default function AIWastePreventionPage() {
                         onClick={() => handleStatusUpdate(rec, 'Dismissed')}
                         disabled={isCardBusy}
                         aria-label={`Dismiss plan: ${rec.title}`}
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-600 transition hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {isDismissing ? (
                           <Loader2

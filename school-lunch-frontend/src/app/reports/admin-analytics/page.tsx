@@ -79,13 +79,13 @@ const CATEGORY_STYLES: Record<FeedbackItem['category'], string> = {
   bug: 'border-rose-200 bg-rose-50 text-rose-700',
   feature: 'border-sky-200 bg-sky-50 text-sky-700',
   usability: 'border-amber-200 bg-amber-50 text-amber-800',
-  general: 'border-slate-200 bg-slate-100 text-slate-700',
+  general: 'border-stone-200 bg-stone-100 text-stone-700',
 };
 
 const STATUS_STYLES: Record<FeedbackStatus, string> = {
   new: 'border-emerald-200 bg-emerald-50 text-emerald-800',
   reviewed: 'border-sky-200 bg-sky-50 text-sky-800',
-  resolved: 'border-slate-200 bg-slate-100 text-slate-700',
+  resolved: 'border-stone-200 bg-stone-100 text-stone-700',
 };
 
 function getIstDateKey(date: Date): string {
@@ -309,8 +309,8 @@ export default function AdminAnalyticsPage() {
   if (!isReady) {
     return (
       <div className="mx-auto w-full max-w-7xl p-6">
-        <Card className="rounded-xl border-slate-200/90 shadow-sm">
-          <CardContent className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
+        <Card className="rounded-xl border-stone-200 shadow-sm">
+          <CardContent className="flex items-center justify-center gap-2 py-16 text-sm text-stone-500">
             <Loader2
               className="h-5 w-5 animate-spin text-emerald-700 motion-reduce:animate-none"
               aria-hidden="true"
@@ -330,10 +330,10 @@ export default function AdminAnalyticsPage() {
             <div className="rounded-lg bg-amber-100 p-3 text-amber-800">
               <ShieldAlert className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h1 className="text-lg font-bold text-slate-900">
+            <h1 className="text-lg font-bold text-stone-900">
               Administrator Access Required
             </h1>
-            <p className="max-w-md text-sm text-slate-600">
+            <p className="max-w-md text-sm text-stone-600">
               Daily user acquisition reports, conversion metrics, and customer
               feedback triage are restricted to Administrator accounts.
             </p>
@@ -363,10 +363,10 @@ export default function AdminAnalyticsPage() {
               <BarChart3 className="h-3 w-3 shrink-0" aria-hidden="true" />
               Growth, Acquisition &amp; Feedback
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Admin Analytics Reports
             </h1>
-            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
               Track daily sign-ups, demo requests, product activation events, and
               customer feedback in IST.
             </p>
@@ -388,8 +388,8 @@ export default function AdminAnalyticsPage() {
                     onClick={() => setWindowDays(days)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none ${
                       active
-                        ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                        : 'text-slate-200 hover:bg-white/10'
+                        ? 'bg-emerald-500 text-stone-950 shadow-sm'
+                        : 'text-stone-200 hover:bg-white/10'
                     }`}
                   >
                     {days}d
@@ -452,10 +452,10 @@ export default function AdminAnalyticsPage() {
       )}
 
       {loading ? (
-        <Card className="rounded-xl border-slate-200/90 shadow-sm">
+        <Card className="rounded-xl border-stone-200 shadow-sm">
           <CardContent
             aria-live="polite"
-            className="flex flex-col items-center justify-center gap-2 py-16 text-slate-500"
+            className="flex flex-col items-center justify-center gap-2 py-16 text-stone-500"
           >
             <Loader2
               className="h-6 w-6 animate-spin text-emerald-700 motion-reduce:animate-none"
@@ -468,65 +468,65 @@ export default function AdminAnalyticsPage() {
         <>
           {/* KPI Summary Grid */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-            <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
+            <Card className="rounded-xl border-stone-200 bg-white shadow-sm">
               <CardContent className="space-y-2 p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-500">
+                  <span className="text-xs font-semibold text-stone-500">
                     Sign-ups ({windowDays}d)
                   </span>
                   <div className="rounded-xl bg-emerald-50 p-2 text-emerald-700">
                     <Users className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </div>
-                <p className="font-mono text-2xl font-extrabold tabular-nums text-slate-900">
+                <p className="font-mono text-2xl font-bold tabular-nums text-stone-900">
                   {signUpsTotal.toLocaleString('en-IN')}
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
+            <Card className="rounded-xl border-stone-200 bg-white shadow-sm">
               <CardContent className="space-y-2 p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-500">
+                  <span className="text-xs font-semibold text-stone-500">
                     Contact / Demos
                   </span>
                   <div className="rounded-xl bg-sky-50 p-2 text-sky-700">
                     <Mail className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </div>
-                <p className="font-mono text-2xl font-extrabold tabular-nums text-slate-900">
+                <p className="font-mono text-2xl font-bold tabular-nums text-stone-900">
                   {contactsTotal.toLocaleString('en-IN')}
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
+            <Card className="rounded-xl border-stone-200 bg-white shadow-sm">
               <CardContent className="space-y-2 p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-500">
+                  <span className="text-xs font-semibold text-stone-500">
                     First Menus Created
                   </span>
                   <div className="rounded-xl bg-teal-50 p-2 text-teal-700">
                     <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </div>
-                <p className="font-mono text-2xl font-extrabold tabular-nums text-slate-900">
+                <p className="font-mono text-2xl font-bold tabular-nums text-stone-900">
                   {firstMenusTotal.toLocaleString('en-IN')}
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
+            <Card className="rounded-xl border-stone-200 bg-white shadow-sm">
               <CardContent className="space-y-2 p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-500">
+                  <span className="text-xs font-semibold text-stone-500">
                     Sample Datasets
                   </span>
                   <div className="rounded-xl bg-indigo-50 p-2 text-indigo-700">
                     <Gauge className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </div>
-                <p className="font-mono text-2xl font-extrabold tabular-nums text-slate-900">
+                <p className="font-mono text-2xl font-bold tabular-nums text-stone-900">
                   {sampleSeedsTotal.toLocaleString('en-IN')}
                 </p>
               </CardContent>
@@ -542,14 +542,14 @@ export default function AdminAnalyticsPage() {
                     <MessageSquare className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </div>
-                <p className="font-mono text-2xl font-extrabold tabular-nums text-slate-900">
+                <p className="font-mono text-2xl font-bold tabular-nums text-stone-900">
                   {openFeedbackCount.toLocaleString('en-IN')}
                 </p>
               </CardContent>
             </Card>
           </div>
 
-          <p className="px-1 text-xs text-slate-500">
+          <p className="px-1 text-xs text-stone-500">
             Internal event counts come directly from MongoDB (immune to ad blockers). For
             total website traffic and visitor-to-signup conversion rate, check Google
             Analytics 4.
@@ -557,19 +557,19 @@ export default function AdminAnalyticsPage() {
 
           {/* Daily User Acquisition + Sources */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm lg:col-span-2">
+            <Card className="overflow-hidden rounded-xl border-stone-200 bg-white shadow-sm lg:col-span-2">
               <CardContent className="space-y-4 p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-base font-bold text-slate-900">
+                    <h2 className="text-base font-bold text-stone-900">
                       Daily User Acquisition (IST)
                     </h2>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-stone-500">
                       Daily sign-ups and contact/demo requests over the last {windowDays}{' '}
                       days
                     </p>
                   </div>
-                  <div className="flex items-center gap-3 text-xs font-medium text-slate-600">
+                  <div className="flex items-center gap-3 text-xs font-medium text-stone-600">
                     <span className="inline-flex items-center gap-1.5">
                       <span
                         className="h-2.5 w-2.5 rounded-sm bg-emerald-600"
@@ -588,7 +588,7 @@ export default function AdminAnalyticsPage() {
                 </div>
 
                 {/* Lightweight Responsive Stacked Bar Chart */}
-                <div className="nk-table-scroll rounded-lg border border-slate-100 bg-slate-50/70 p-4">
+                <div className="nk-table-scroll rounded-lg border border-stone-100 bg-stone-50 p-4">
                   <div
                     role="img"
                     aria-label={`Daily acquisition stacked bar chart for the last ${windowDays} days`}
@@ -610,7 +610,7 @@ export default function AdminAnalyticsPage() {
                           title={`${formatDayKey(row.day, true)}: ${row.signUps} sign-up(s), ${row.contacts} contact(s)`}
                           className="group flex h-full flex-1 flex-col items-center justify-end gap-1"
                         >
-                          <div className="flex h-full w-full max-w-[22px] flex-col justify-end overflow-hidden rounded-t-md bg-slate-200/40">
+                          <div className="flex h-full w-full max-w-[22px] flex-col justify-end overflow-hidden rounded-t-md bg-stone-200/40">
                             {row.contacts > 0 && (
                               <div
                                 className="w-full bg-sky-500 transition-all group-hover:bg-sky-600 motion-reduce:transition-none"
@@ -624,14 +624,14 @@ export default function AdminAnalyticsPage() {
                               />
                             )}
                             {total === 0 && (
-                              <div className="h-[2px] w-full bg-slate-300/70" />
+                              <div className="h-[2px] w-full bg-stone-300/70" />
                             )}
                           </div>
                         </div>
                       );
                     })}
                   </div>
-                  <div className="mt-2 flex items-center justify-between text-[10px] font-medium tabular-nums text-slate-500">
+                  <div className="mt-2 flex items-center justify-between text-[10px] font-medium tabular-nums text-stone-500">
                     <span>
                       {dailyBuckets[0] ? formatDayKey(dailyBuckets[0].day) : ''}
                     </span>
@@ -645,7 +645,7 @@ export default function AdminAnalyticsPage() {
 
                 {/* Daily Table */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span className="text-xs font-semibold text-slate-700">
+                  <span className="text-xs font-semibold text-stone-700">
                     Daily Breakdown
                   </span>
                   <button
@@ -658,14 +658,14 @@ export default function AdminAnalyticsPage() {
                 </div>
 
                 {visibleTableRows.length === 0 ? (
-                  <div className="rounded-lg border border-dashed border-slate-200 py-8 text-center text-xs text-slate-500">
+                  <div className="rounded-lg border border-dashed border-stone-200 py-8 text-center text-xs text-stone-500">
                     No sign-up or contact events logged in the last {windowDays} days.
                   </div>
                 ) : (
-                  <div className="nk-table-scroll max-h-64 overflow-y-auto rounded-lg border border-slate-200/80">
-                    <table className="w-full border-collapse divide-y divide-slate-100 text-left text-xs sm:text-sm">
-                      <thead className="sticky top-0 bg-slate-50">
-                        <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <div className="nk-table-scroll max-h-64 overflow-y-auto rounded-lg border border-stone-200">
+                    <table className="w-full border-collapse divide-y divide-stone-100 text-left text-xs sm:text-sm">
+                      <thead className="sticky top-0 bg-stone-50">
+                        <tr className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                           <th className="whitespace-nowrap px-4 py-2.5">Date (IST)</th>
                           <th className="whitespace-nowrap px-4 py-2.5 text-right">
                             Sign-ups
@@ -678,10 +678,10 @@ export default function AdminAnalyticsPage() {
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 bg-white tabular-nums text-slate-800">
+                      <tbody className="divide-y divide-stone-100 bg-white tabular-nums text-stone-800">
                         {visibleTableRows.map((row) => (
                           <tr key={row.day} className="hover:bg-emerald-50/40">
-                            <td className="whitespace-nowrap px-4 py-2 font-medium text-slate-900">
+                            <td className="whitespace-nowrap px-4 py-2 font-medium text-stone-900">
                               {formatDayKey(row.day, true)}
                             </td>
                             <td className="whitespace-nowrap px-4 py-2 text-right font-mono font-semibold text-emerald-700">
@@ -690,7 +690,7 @@ export default function AdminAnalyticsPage() {
                             <td className="whitespace-nowrap px-4 py-2 text-right font-mono font-semibold text-sky-700">
                               {row.contacts.toLocaleString('en-IN')}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-2 text-right font-mono font-bold text-slate-900">
+                            <td className="whitespace-nowrap px-4 py-2 text-right font-mono font-bold text-stone-900">
                               {(row.signUps + row.contacts).toLocaleString('en-IN')}
                             </td>
                           </tr>
@@ -703,19 +703,19 @@ export default function AdminAnalyticsPage() {
             </Card>
 
             {/* Top Sign-up Sources */}
-            <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
+            <Card className="rounded-xl border-stone-200 bg-white shadow-sm">
               <CardContent className="space-y-4 p-5 sm:p-6">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">
+                  <h2 className="text-base font-bold text-stone-900">
                     Top Acquisition Sources
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-stone-500">
                     Sign-ups grouped by UTM source ({windowDays}d)
                   </p>
                 </div>
 
                 {topSources.length === 0 ? (
-                  <div className="rounded-lg border border-dashed border-slate-200 py-10 text-center text-xs text-slate-500">
+                  <div className="rounded-lg border border-dashed border-stone-200 py-10 text-center text-xs text-stone-500">
                     No source data yet. Add <code>?utm_source=...</code> to campaign
                     links to track channels.
                   </div>
@@ -726,14 +726,14 @@ export default function AdminAnalyticsPage() {
                       return (
                         <li key={src._id || 'direct'} className="space-y-1.5">
                           <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="truncate font-semibold text-slate-800">
+                            <span className="truncate font-semibold text-stone-800">
                               {src._id || 'direct'}
                             </span>
                             <span className="shrink-0 font-mono font-bold tabular-nums text-emerald-800">
                               {src.count.toLocaleString('en-IN')}
                             </span>
                           </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100">
                             <div
                               className="h-full rounded-full bg-emerald-800"
                               style={{ width: `${Math.max(pct, 6)}%` }}
@@ -749,7 +749,7 @@ export default function AdminAnalyticsPage() {
           </div>
 
           {/* Customer Feedback Inbox */}
-          <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
+          <Card className="overflow-hidden rounded-xl border-stone-200 bg-white shadow-sm">
             <CardContent className="space-y-4 p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -758,10 +758,10 @@ export default function AdminAnalyticsPage() {
                     aria-hidden="true"
                   />
                   <div>
-                    <h2 className="text-base font-bold text-slate-900">
+                    <h2 className="text-base font-bold text-stone-900">
                       Customer Feedback Inbox
                     </h2>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-stone-500">
                       Recent ratings, bug reports, and feature requests from staff
                     </p>
                   </div>
@@ -784,7 +784,7 @@ export default function AdminAnalyticsPage() {
                           className={`rounded-xl px-3 py-1.5 text-xs font-semibold capitalize transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none ${
                             active
                               ? 'bg-emerald-700 text-white shadow-sm'
-                              : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                              : 'bg-stone-100 text-stone-700 hover:bg-emerald-50 hover:text-emerald-800'
                           }`}
                         >
                           {tab}
@@ -796,7 +796,7 @@ export default function AdminAnalyticsPage() {
               </div>
 
               {filteredFeedback.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">
+                <div className="rounded-lg border border-dashed border-stone-200 py-10 text-center text-sm text-stone-500">
                   No feedback items match this filter.
                 </div>
               ) : (
@@ -806,7 +806,7 @@ export default function AdminAnalyticsPage() {
                     return (
                       <div
                         key={item._id}
-                        className="rounded-lg border border-slate-200/90 bg-slate-50/50 p-4 transition hover:border-emerald-300 motion-reduce:transition-none"
+                        className="rounded-lg border border-stone-200 bg-stone-50/50 p-4 transition hover:border-emerald-300 motion-reduce:transition-none"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -835,25 +835,25 @@ export default function AdminAnalyticsPage() {
                             </span>
                           </div>
 
-                          <span className="whitespace-nowrap text-[11px] tabular-nums text-slate-500">
+                          <span className="whitespace-nowrap text-[11px] tabular-nums text-stone-500">
                             {formatIstDateTime(item.createdAt)}
                           </span>
                         </div>
 
-                        <p className="mt-2.5 break-words text-sm leading-relaxed text-slate-800">
+                        <p className="mt-2.5 break-words text-sm leading-relaxed text-stone-800">
                           {item.message}
                         </p>
 
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 pt-3">
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-3">
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
                             <span>
                               Role:{' '}
-                              <strong className="font-semibold text-slate-700">
+                              <strong className="font-semibold text-stone-700">
                                 {item.role || 'Staff'}
                               </strong>
                             </span>
                             <span>•</span>
-                            <span className="font-mono text-[11px] text-slate-600">
+                            <span className="font-mono text-[11px] text-stone-600">
                               {item.pagePath || '/'}
                             </span>
                           </div>

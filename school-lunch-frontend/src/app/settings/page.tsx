@@ -1069,10 +1069,10 @@ export default function SettingsPage() {
               <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
               Access Control &amp; Configuration
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Settings
             </h1>
-            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
               Manage school staff accounts, roles, passwords, and application sample data.
             </p>
           </div>
@@ -1097,10 +1097,10 @@ export default function SettingsPage() {
               <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 space-y-1">
-              <h2 className="break-words text-sm font-bold text-slate-900 sm:text-base">
+              <h2 className="break-words text-sm font-bold text-stone-900 sm:text-base">
                 Sample School Dataset
               </h2>
-              <p className="max-w-2xl break-words text-xs leading-relaxed text-slate-600 sm:text-sm">
+              <p className="max-w-2xl break-words text-xs leading-relaxed text-stone-600 sm:text-sm">
                 Populate allergy-flagged students, low-stock &amp; expiring inventory, scheduled menus, open purchase orders, and food-waste logs.
               </p>
             </div>
@@ -1156,7 +1156,7 @@ export default function SettingsPage() {
                     aria-hidden="true"
                   />
                 )}
-                <p className="break-words text-sm font-bold text-slate-900">
+                <p className="break-words text-sm font-bold text-stone-900">
                   {seedDone
                     ? 'All operational modules populated successfully!'
                     : 'Some sample records could not be created.'}
@@ -1170,7 +1170,7 @@ export default function SettingsPage() {
                   setSeedError('');
                   setSeedResults([]);
                 }}
-                className="rounded-lg p-1 text-slate-500 transition hover:bg-black/5 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
+                className="rounded-lg p-1 text-stone-500 transition hover:bg-black/5 hover:text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -1183,11 +1183,11 @@ export default function SettingsPage() {
             )}
 
             {seedResults.length > 0 && (
-              <ul className="max-h-60 space-y-1.5 overflow-y-auto rounded-lg border border-slate-200/70 bg-white p-3 text-xs">
+              <ul className="max-h-60 space-y-1.5 overflow-y-auto rounded-lg border border-stone-200 bg-white p-3 text-xs">
                 {seedResults.map((result, idx) => (
                   <li
                     key={`${idx}-${result.resource}`}
-                    className="flex items-start gap-2 text-slate-700"
+                    className="flex items-start gap-2 text-stone-700"
                   >
                     {result.success ? (
                       <CheckCircle2
@@ -1244,10 +1244,10 @@ export default function SettingsPage() {
                   <Mail className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 space-y-1">
-                  <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                  <h2 className="text-sm font-bold text-stone-900 sm:text-base">
                     Verify Your Email Address
                   </h2>
-                  <p className="break-words text-xs leading-relaxed text-slate-600 sm:text-sm">
+                  <p className="break-words text-xs leading-relaxed text-stone-600 sm:text-sm">
                     Your account email (<strong>{currentUser.email}</strong>) is
                     not verified yet. Send a 6-digit OTP to confirm ownership.
                   </p>
@@ -1293,7 +1293,7 @@ export default function SettingsPage() {
                   setVerifyOtpError('');
                 }}
                 placeholder="Enter 6-digit code"
-                className="w-44 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold tracking-[0.22em] text-slate-900 outline-none transition placeholder:font-normal placeholder:tracking-normal focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="w-44 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm font-semibold tracking-[0.22em] text-stone-900 outline-none transition placeholder:font-normal placeholder:tracking-normal focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
               />
               <Button
                 type="submit"
@@ -1319,13 +1319,13 @@ export default function SettingsPage() {
       )}
 
       {/* CHANGE OWN PASSWORD */}
-      <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
+      <Card className="rounded-xl border-stone-200 bg-white shadow-sm">
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <Lock className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="text-base font-bold text-stone-900">
                   Change Your Password
                 </h2>
                 {currentUser?.emailVerified === true && (
@@ -1335,7 +1335,7 @@ export default function SettingsPage() {
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-stone-600">
                 Use a unique password of at least 10 characters for your Administrator account.
               </p>
             </div>
@@ -1348,7 +1348,7 @@ export default function SettingsPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="own-current-password"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Current Password
               </label>
@@ -1362,14 +1362,14 @@ export default function SettingsPage() {
                   setChangePasswordError('');
                   setChangePasswordSuccess('');
                 }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="own-new-password"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 New Password
               </label>
@@ -1384,14 +1384,14 @@ export default function SettingsPage() {
                   setChangePasswordSuccess('');
                 }}
                 placeholder="Min 10 characters"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="own-confirm-password"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Confirm New Password
               </label>
@@ -1405,7 +1405,7 @@ export default function SettingsPage() {
                   setChangePasswordError('');
                   setChangePasswordSuccess('');
                 }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
               />
             </div>
 
@@ -1440,10 +1440,10 @@ export default function SettingsPage() {
                 <Globe className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0 space-y-1">
-                <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                <h2 className="text-sm font-bold text-stone-900 sm:text-base">
                   Platform Owner Console
                 </h2>
-                <p className="max-w-2xl break-words text-xs leading-relaxed text-slate-600 sm:text-sm">
+                <p className="max-w-2xl break-words text-xs leading-relaxed text-stone-600 sm:text-sm">
                   Client schools, onboarding request approvals, and multi-school monitoring now live in your dedicated Super Admin Console.
                 </p>
               </div>
@@ -1467,11 +1467,11 @@ export default function SettingsPage() {
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
             <Users className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
-            <h2 className="break-words text-base font-bold text-slate-900 sm:text-lg">
+            <h2 className="break-words text-base font-bold text-stone-900 sm:text-lg">
               Staff Accounts &amp; Roles
             </h2>
           </div>
-          <p className="break-words text-xs text-slate-600 sm:text-sm">
+          <p className="break-words text-xs text-stone-600 sm:text-sm">
             Create and manage real staff logins stored securely on the backend server.
           </p>
         </div>
@@ -1486,7 +1486,7 @@ export default function SettingsPage() {
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <UserPlus className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-stone-900">
               Add Staff Account
             </h3>
           </div>
@@ -1496,7 +1496,7 @@ export default function SettingsPage() {
             className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5 xl:items-end"
           >
             <div className="space-y-1.5">
-              <label htmlFor="new-user-name" className="block text-xs font-semibold text-slate-700">
+              <label htmlFor="new-user-name" className="block text-xs font-semibold text-stone-700">
                 Full Name
               </label>
               <input
@@ -1510,12 +1510,12 @@ export default function SettingsPage() {
                   setCreateUserSuccess('');
                 }}
                 placeholder="Staff full name"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="new-user-email" className="block text-xs font-semibold text-slate-700">
+              <label htmlFor="new-user-email" className="block text-xs font-semibold text-stone-700">
                 Work Email
               </label>
               <input
@@ -1529,12 +1529,12 @@ export default function SettingsPage() {
                   setCreateUserSuccess('');
                 }}
                 placeholder="staff@school.edu"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="new-user-role" className="block text-xs font-semibold text-slate-700">
+              <label htmlFor="new-user-role" className="block text-xs font-semibold text-stone-700">
                 Role
               </label>
               <select
@@ -1543,7 +1543,7 @@ export default function SettingsPage() {
                 onChange={(e) =>
                   setNewUser((p) => ({ ...p, role: e.target.value as UserRole }))
                 }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
               >
                 {assignableRoles.map((r) => (
                   <option key={r} value={r}>
@@ -1554,7 +1554,7 @@ export default function SettingsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="new-user-password" className="block text-xs font-semibold text-slate-700">
+              <label htmlFor="new-user-password" className="block text-xs font-semibold text-stone-700">
                 Initial Password
               </label>
               <div className="relative">
@@ -1570,13 +1570,13 @@ export default function SettingsPage() {
                     setCreateUserSuccess('');
                   }}
                   placeholder="Min 10 characters"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 pr-9 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                  className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 pr-9 text-sm text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNewPassword((v) => !v)}
                   aria-label={showNewPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-700"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-stone-400 hover:text-stone-700"
                 >
                   {showNewPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -1611,7 +1611,7 @@ export default function SettingsPage() {
 
       {/* EXISTING STAFF ACCOUNTS */}
       {loadingUsers ? (
-        <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-5 text-sm text-slate-600">
+        <div className="flex items-center gap-2 rounded-lg border border-stone-200 bg-white p-5 text-sm text-stone-600">
           <Loader2 className="h-4 w-4 animate-spin text-emerald-700" aria-hidden="true" />
           <span>Loading staff accounts...</span>
         </div>
@@ -1639,20 +1639,20 @@ export default function SettingsPage() {
             return (
               <Card
                 key={u.id}
-                className="rounded-xl border-slate-200/90 bg-white shadow-sm transition-all duration-200 hover:border-emerald-400 hover:shadow-md"
+                className="rounded-xl border-stone-200 bg-white shadow-sm transition-all duration-200 hover:border-emerald-400 hover:shadow-md"
               >
                 <CardContent className="space-y-4 p-5 sm:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="break-words text-base font-bold text-slate-900">
+                        <h3 className="break-words text-base font-bold text-stone-900">
                           {u.name}
                         </h3>
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                             u.isActive
                               ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
-                              : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200'
+                              : 'bg-stone-100 text-stone-600 ring-1 ring-stone-200'
                           }`}
                         >
                           {u.isActive ? 'Active' : 'Inactive'}
@@ -1674,8 +1674,8 @@ export default function SettingsPage() {
                           </span>
                         )}
                       </div>
-                      <p className="break-all text-xs text-slate-500">{u.email}</p>
-                      <span className="inline-flex rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                      <p className="break-all text-xs text-stone-500">{u.email}</p>
+                      <span className="inline-flex rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-[11px] font-medium text-stone-600">
                         {ROLE_METADATA[draft.role]?.badgeText ?? draft.role}
                       </span>
                     </div>
@@ -1687,7 +1687,7 @@ export default function SettingsPage() {
 
                   <div className="space-y-3.5">
                     <div className="space-y-1.5">
-                      <label htmlFor={`user-name-${u.id}`} className="block text-xs font-semibold text-slate-700">
+                      <label htmlFor={`user-name-${u.id}`} className="block text-xs font-semibold text-stone-700">
                         Full Name
                       </label>
                       <input
@@ -1696,13 +1696,13 @@ export default function SettingsPage() {
                         value={draft.name}
                         disabled={isLockedSuperAdmin}
                         onChange={(e) => handleDraftChange(u.id, 'name', e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-slate-50 disabled:text-slate-500"
+                        className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-stone-50 disabled:text-stone-500"
                       />
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div className="space-y-1.5">
-                        <label htmlFor={`user-role-${u.id}`} className="block text-xs font-semibold text-slate-700">
+                        <label htmlFor={`user-role-${u.id}`} className="block text-xs font-semibold text-stone-700">
                           Role
                         </label>
                         <select
@@ -1712,7 +1712,7 @@ export default function SettingsPage() {
                           onChange={(e) =>
                             handleDraftChange(u.id, 'role', e.target.value as UserRole)
                           }
-                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-slate-50 disabled:text-slate-500"
+                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-stone-50 disabled:text-stone-500"
                         >
                           {(isLockedSuperAdmin ? USER_ROLES : assignableRoles).map((r) => (
                             <option key={r} value={r}>
@@ -1723,10 +1723,10 @@ export default function SettingsPage() {
                       </div>
 
                       <div className="space-y-1.5">
-                        <span className="block text-xs font-semibold text-slate-700">
+                        <span className="block text-xs font-semibold text-stone-700">
                           Account Status
                         </span>
-                        <label className="flex h-[38px] cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800">
+                        <label className="flex h-[38px] cursor-pointer items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 text-sm text-stone-800">
                           <input
                             type="checkbox"
                             checked={draft.isActive}
@@ -1742,7 +1742,7 @@ export default function SettingsPage() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <label htmlFor={`user-pw-${u.id}`} className="block text-xs font-semibold text-slate-700">
+                      <label htmlFor={`user-pw-${u.id}`} className="block text-xs font-semibold text-stone-700">
                         Reset Password (optional)
                       </label>
                       <div className="relative">
@@ -1756,7 +1756,7 @@ export default function SettingsPage() {
                             handleDraftChange(u.id, 'newPassword', e.target.value)
                           }
                           placeholder="Leave blank to keep current password"
-                          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-slate-50 disabled:text-slate-500"
+                          className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 pr-10 text-sm text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-stone-50 disabled:text-stone-500"
                         />
                         <button
                           type="button"
@@ -1764,7 +1764,7 @@ export default function SettingsPage() {
                             setVisiblePasswords((prev) => ({ ...prev, [u.id]: !pwVisible }))
                           }
                           aria-label={`${pwVisible ? 'Hide' : 'Show'} password for ${u.name}`}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
                         >
                           {pwVisible ? (
                             <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -1785,7 +1785,7 @@ export default function SettingsPage() {
                     </p>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-4">
                     {savedUserId === u.id ? (
                       <span
                         role="status"
@@ -1795,7 +1795,7 @@ export default function SettingsPage() {
                         Saved successfully
                       </span>
                     ) : (
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-stone-500">
                         {u.lastLoginAt
                           ? `Last login: ${new Date(u.lastLoginAt).toLocaleString('en-IN')}`
                           : 'Never signed in'}
@@ -1827,10 +1827,10 @@ export default function SettingsPage() {
       </>
       )}
       {/* FOOTER INFORMATION */}
-      <div className="rounded-lg border border-slate-200/90 bg-slate-50/90 p-4">
+      <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
         <div className="flex items-start gap-2.5">
           <Database className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-          <p className="break-words text-xs leading-5 text-slate-600">
+          <p className="break-words text-xs leading-5 text-stone-600">
             Sample records are sent to your configured backend API. Loading sample data does not delete existing records. Check each module after loading to confirm the records were saved successfully.
           </p>
         </div>
@@ -1839,7 +1839,7 @@ export default function SettingsPage() {
       {/* SAMPLE DATA CONFIRMATION DIALOG */}
       {confirmSeedOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 "
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 "
           onClick={() => {
             if (!seeding) setConfirmSeedOpen(false);
           }}
@@ -1848,17 +1848,17 @@ export default function SettingsPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="seed-confirm-title"
-            className="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="w-full max-w-md space-y-4 rounded-xl border border-stone-200 bg-white p-6 shadow-sm"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="space-y-1.5">
               <h2
                 id="seed-confirm-title"
-                className="text-base font-bold text-slate-900"
+                className="text-base font-bold text-stone-900"
               >
                 Load Sample School Dataset?
               </h2>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-stone-600">
                 This will create allergy-flagged students, low-stock and expiring inventory items, scheduled menus, a vendor, purchase orders, and food-waste logs in your database. Existing records will not be deleted.
               </p>
             </div>

@@ -54,11 +54,11 @@ export default function AppError({
         </div>
 
         <div className="space-y-1">
-          <h2 className="text-lg font-bold text-slate-900">
+          <h2 className="text-lg font-bold text-stone-900">
             Something went wrong
           </h2>
 
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-stone-600">
             An unexpected error occurred while loading this view.
             {error.digest ? ` Reference: ${error.digest}` : ''}
           </p>

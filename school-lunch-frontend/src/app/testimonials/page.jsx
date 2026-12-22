@@ -27,15 +27,15 @@ export default async function TestimonialsPage() {
       <section className="w-full bg-stone-50 py-16 sm:py-20">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           {items.length === 0 ? (
-            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
+            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-stone-300 bg-stone-50 p-10 text-center">
               <Quote
-                className="mx-auto h-10 w-10 text-slate-400"
+                className="mx-auto h-10 w-10 text-stone-400"
                 aria-hidden="true"
               />
-              <h2 className="mt-4 text-lg font-bold text-slate-900">
+              <h2 className="mt-4 text-lg font-bold text-stone-900">
                 No reviews published yet
               </h2>
-              <p className="mt-1.5 text-sm text-slate-600">
+              <p className="mt-1.5 text-sm text-stone-600">
                 Testimonials added in the admin CMS panel will display here.
               </p>
             </div>
@@ -48,7 +48,7 @@ export default async function TestimonialsPage() {
                 return (
                   <article
                     key={t._id}
-                    className="relative flex min-w-0 flex-col rounded-lg border border-slate-200/90 bg-white p-6 sm:p-7 shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
+                    className="relative flex min-w-0 flex-col rounded-lg border border-stone-200 bg-white p-6 sm:p-7 shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
                   >
                     <Quote
                       className="pointer-events-none absolute right-6 top-6 h-8 w-8 text-emerald-100"
@@ -65,14 +65,14 @@ export default async function TestimonialsPage() {
                           className={`h-4 w-4 ${
                             n <= rating
                               ? 'fill-amber-400 text-amber-400'
-                              : 'fill-slate-100 text-slate-200'
+                              : 'fill-stone-100 text-stone-200'
                           }`}
                           aria-hidden="true"
                         />
                       ))}
                     </div>
 
-                    <blockquote className="relative mt-4 break-words text-base leading-relaxed text-slate-700">
+                    <blockquote className="relative mt-4 break-words text-base leading-relaxed text-stone-700">
                       &ldquo;{t.quote}&rdquo;
                     </blockquote>
 
@@ -81,10 +81,10 @@ export default async function TestimonialsPage() {
                         {initial}
                       </div>
                       <div className="min-w-0">
-                        <p className="break-words text-sm font-bold text-slate-900">
+                        <p className="break-words text-sm font-bold text-stone-900">
                           {t.authorName}
                         </p>
-                        <p className="break-words text-xs text-slate-500">
+                        <p className="break-words text-xs text-stone-500">
                           {t.role}
                           {t.organization ? `, ${t.organization}` : ''}
                         </p>

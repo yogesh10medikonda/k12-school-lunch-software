@@ -261,7 +261,7 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 const INPUT_CLASS =
-  'w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 motion-reduce:transition-none';
+  'w-full min-w-0 rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 motion-reduce:transition-none';
 
 function isCollectionTab(tab: TabId): tab is CollectionTab {
   return Object.prototype.hasOwnProperty.call(EMPTY_TEMPLATES, tab);
@@ -696,10 +696,10 @@ export default function AdminCmsPage() {
               <Compass className="h-3 w-3 shrink-0" aria-hidden="true" />
               Live Website Manager
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Website CMS Admin Panel
             </h1>
-            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
               Updates saved here reflect immediately on the live NutriKitchen website.
             </p>
           </div>
@@ -736,7 +736,7 @@ export default function AdminCmsPage() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="rounded-lg border border-slate-200/90 bg-white p-2.5 shadow-sm ">
+      <div className="rounded-lg border border-stone-200 bg-white p-2.5 shadow-sm ">
         <div
           role="tablist"
           aria-label="CMS Sections"
@@ -757,7 +757,7 @@ export default function AdminCmsPage() {
                 className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 motion-reduce:transition-none ${
                   isSelected
                     ? 'bg-emerald-900 text-white shadow-md '
-                    : 'bg-slate-100/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                    : 'bg-stone-100/80 text-stone-700 hover:bg-emerald-50 hover:text-emerald-800'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden={true} />
@@ -822,7 +822,7 @@ export default function AdminCmsPage() {
         {isLoading && (
           <div
             aria-live="polite"
-            className="flex items-center justify-center gap-2.5 rounded-lg border border-slate-200/80 bg-white py-12 text-sm font-medium text-slate-600 shadow-sm"
+            className="flex items-center justify-center gap-2.5 rounded-lg border border-stone-200 bg-white py-12 text-sm font-medium text-stone-600 shadow-sm"
           >
             <Loader2
               className="h-4 w-4 animate-spin text-emerald-600 motion-reduce:animate-none"
@@ -849,7 +849,7 @@ export default function AdminCmsPage() {
                     className={`rounded-xl border px-3.5 py-2 text-xs font-semibold capitalize transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none ${
                       selectedSlug === slug
                         ? 'border-emerald-600 bg-emerald-50 text-emerald-900 shadow-sm ring-2 ring-emerald-500/15'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:text-emerald-800'
+                        : 'border-stone-200 bg-white text-stone-700 hover:border-emerald-300 hover:text-emerald-800'
                     }`}
                   >
                     {slug.replace(/-/g, ' & ')}
@@ -862,7 +862,7 @@ export default function AdminCmsPage() {
                   href={LIVE_PAGE_PATHS[selectedSlug]}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
                 >
                   <span>View live /{selectedSlug === 'home' ? '' : selectedSlug}</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -873,13 +873,13 @@ export default function AdminCmsPage() {
             {pageDraft && (
               <form
                 onSubmit={handleSavePage}
-                className="space-y-6 rounded-xl border border-slate-200/90 bg-white p-5 shadow-sm  sm:p-7"
+                className="space-y-6 rounded-xl border border-stone-200 bg-white p-5 shadow-sm  sm:p-7"
               >
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="min-w-0 space-y-1.5">
                     <label
                       htmlFor="page-title"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-stone-700"
                     >
                       Page Title
                     </label>
@@ -897,7 +897,7 @@ export default function AdminCmsPage() {
                   <div className="min-w-0 space-y-1.5">
                     <label
                       htmlFor="page-hero-media"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-stone-700"
                     >
                       Hero Media / Banner URL
                     </label>
@@ -919,7 +919,7 @@ export default function AdminCmsPage() {
                 </div>
 
                 {safeHeroMediaUrl && (
-                  <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-2">
+                  <div className="overflow-hidden rounded-lg border border-stone-200 bg-stone-50 p-2">
                     <img
                       src={safeHeroMediaUrl}
                       alt={pageDraft.title || selectedSlug}
@@ -931,7 +931,7 @@ export default function AdminCmsPage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="page-hero-heading"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-stone-700"
                   >
                     Hero Heading
                   </label>
@@ -949,7 +949,7 @@ export default function AdminCmsPage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="page-hero-subheading"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-stone-700"
                   >
                     Hero Subheading
                   </label>
@@ -974,7 +974,7 @@ export default function AdminCmsPage() {
                       <div className="min-w-0 space-y-1">
                         <label
                           htmlFor="meta-email"
-                          className="block text-xs font-semibold text-slate-700"
+                          className="block text-xs font-semibold text-stone-700"
                         >
                           Support Email
                         </label>
@@ -995,7 +995,7 @@ export default function AdminCmsPage() {
                       <div className="min-w-0 space-y-1">
                         <label
                           htmlFor="meta-address"
-                          className="block text-xs font-semibold text-slate-700"
+                          className="block text-xs font-semibold text-stone-700"
                         >
                           Business Address
                         </label>
@@ -1015,7 +1015,7 @@ export default function AdminCmsPage() {
                       <div className="min-w-0 space-y-1 md:col-span-2">
                         <label
                           htmlFor="meta-hours"
-                          className="block text-xs font-semibold text-slate-700"
+                          className="block text-xs font-semibold text-stone-700"
                         >
                           Support Hours
                         </label>
@@ -1043,17 +1043,17 @@ export default function AdminCmsPage() {
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900 tabular-nums">
+                      <h3 className="text-sm font-bold text-stone-900 tabular-nums">
                         Content Sections ({(pageDraft.sections ?? []).length.toLocaleString('en-IN')})
                       </h3>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-stone-500">
                         Ordered top to bottom on the live page.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={addSection}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 motion-reduce:transition-none"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 motion-reduce:transition-none"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       Add Section
@@ -1061,7 +1061,7 @@ export default function AdminCmsPage() {
                   </div>
 
                   {(pageDraft.sections ?? []).length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center text-xs text-slate-500">
+                    <div className="rounded-lg border border-dashed border-stone-300 bg-stone-50 p-8 text-center text-xs text-stone-500">
                       No sections yet. Click &ldquo;Add Section&rdquo; to add content
                       blocks to this page.
                     </div>
@@ -1073,7 +1073,7 @@ export default function AdminCmsPage() {
                         return (
                           <div
                             key={secKey}
-                            className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/60 p-4 sm:p-5"
+                            className="space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-4 sm:p-5"
                           >
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-[11px] font-bold tabular-nums text-emerald-800">
@@ -1089,7 +1089,7 @@ export default function AdminCmsPage() {
                                 onChange={(e) =>
                                   updateSection(idx, 'heading', e.target.value)
                                 }
-                                className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 motion-reduce:transition-none"
+                                className="min-w-0 flex-1 rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 motion-reduce:transition-none"
                               />
                               <div className="flex shrink-0 items-center gap-1">
                                 <button
@@ -1097,7 +1097,7 @@ export default function AdminCmsPage() {
                                   onClick={() => moveSection(idx, -1)}
                                   disabled={idx === 0}
                                   aria-label={`Move section ${idx + 1} up`}
-                                  className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-40 motion-reduce:transition-none"
+                                  className="rounded-lg border border-stone-200 bg-white p-1.5 text-stone-600 transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-40 motion-reduce:transition-none"
                                 >
                                   <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
@@ -1106,7 +1106,7 @@ export default function AdminCmsPage() {
                                   onClick={() => moveSection(idx, 1)}
                                   disabled={idx === (pageDraft.sections?.length ?? 0) - 1}
                                   aria-label={`Move section ${idx + 1} down`}
-                                  className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-40 motion-reduce:transition-none"
+                                  className="rounded-lg border border-stone-200 bg-white p-1.5 text-stone-600 transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-40 motion-reduce:transition-none"
                                 >
                                   <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
@@ -1151,7 +1151,7 @@ export default function AdminCmsPage() {
                                 <img
                                   src={safeSecImg}
                                   alt={sec.heading || 'Section preview'}
-                                  className="h-12 w-20 shrink-0 rounded-lg border border-slate-200 object-cover"
+                                  className="h-12 w-20 shrink-0 rounded-lg border border-stone-200 object-cover"
                                 />
                               )}
                             </div>
@@ -1162,7 +1162,7 @@ export default function AdminCmsPage() {
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
+                <div className="flex flex-wrap items-center justify-end gap-3 border-t border-stone-100 pt-4">
                   <button
                     type="submit"
                     disabled={isSaving}
@@ -1188,13 +1188,13 @@ export default function AdminCmsPage() {
         {!isLoading && (activeTab === 'enquiries' || activeTab === 'applications') && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs font-semibold tabular-nums text-slate-600">
+              <p className="text-xs font-semibold tabular-nums text-stone-600">
                 Showing {filteredItems.length.toLocaleString('en-IN')} of{' '}
                 {items.length.toLocaleString('en-IN')} submissions
               </p>
               <div className="relative w-full sm:w-72">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
                   aria-hidden="true"
                 />
                 <input
@@ -1203,18 +1203,18 @@ export default function AdminCmsPage() {
                   placeholder="Filter submissions..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-800 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 motion-reduce:transition-none"
+                  className="w-full rounded-xl border border-stone-200 bg-white py-2 pl-9 pr-3 text-xs text-stone-800 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 motion-reduce:transition-none"
                 />
               </div>
             </div>
 
             {filteredItems.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-                <Inbox className="mx-auto h-9 w-9 text-slate-400" aria-hidden="true" />
-                <p className="mt-3 text-sm font-semibold text-slate-700">
+              <div className="rounded-xl border border-dashed border-stone-300 bg-white p-10 text-center">
+                <Inbox className="mx-auto h-9 w-9 text-stone-400" aria-hidden="true" />
+                <p className="mt-3 text-sm font-semibold text-stone-700">
                   No submissions found
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-stone-500">
                   {searchQuery
                     ? 'Try clearing the filter text.'
                     : 'New website submissions will appear here.'}
@@ -1228,17 +1228,17 @@ export default function AdminCmsPage() {
                   return (
                     <div
                       key={item._id}
-                      className="flex flex-wrap items-start justify-between gap-4 rounded-lg border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-emerald-200 motion-reduce:transition-none"
+                      className="flex flex-wrap items-start justify-between gap-4 rounded-lg border border-stone-200 bg-white p-5 shadow-sm transition hover:border-emerald-200 motion-reduce:transition-none"
                     >
                       <div className="min-w-0 flex-1 space-y-1.5 text-sm">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="break-words font-bold text-slate-900">
+                          <p className="break-words font-bold text-stone-900">
                             {activeTab === 'enquiries' ? item.name : item.applicantName}
                           </p>
                           <span
                             className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
                               STATUS_STYLES[status] ??
-                              'border-slate-200 bg-slate-100 text-slate-700'
+                              'border-stone-200 bg-stone-100 text-stone-700'
                             }`}
                           >
                             {status}
@@ -1257,17 +1257,17 @@ export default function AdminCmsPage() {
                         {activeTab === 'enquiries' ? (
                           <>
                             {item.subject && (
-                              <p className="break-words pt-1 font-semibold text-slate-800">
+                              <p className="break-words pt-1 font-semibold text-stone-800">
                                 {item.subject}
                               </p>
                             )}
-                            <p className="break-words whitespace-pre-line leading-relaxed text-slate-600">
+                            <p className="break-words whitespace-pre-line leading-relaxed text-stone-600">
                               {item.message}
                             </p>
                           </>
                         ) : (
                           <>
-                            <p className="break-words pt-1 text-slate-800">
+                            <p className="break-words pt-1 text-stone-800">
                               <span className="font-semibold">Role:</span>{' '}
                               {item.jobId?.title || 'Job Opening'}
                             </p>
@@ -1283,7 +1283,7 @@ export default function AdminCmsPage() {
                               </a>
                             )}
                             {item.coverNote && (
-                              <p className="break-words whitespace-pre-line leading-relaxed text-slate-600">
+                              <p className="break-words whitespace-pre-line leading-relaxed text-stone-600">
                                 {item.coverNote}
                               </p>
                             )}
@@ -1300,7 +1300,7 @@ export default function AdminCmsPage() {
                         onChange={(e) =>
                           handleStatusChange(activeTab, item._id, e.target.value)
                         }
-                        className="h-10 shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-800 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/15 motion-reduce:transition-none"
+                        className="h-10 shrink-0 rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs font-semibold text-stone-800 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/15 motion-reduce:transition-none"
                       >
                         {activeTab === 'enquiries' ? (
                           <>
@@ -1333,10 +1333,10 @@ export default function AdminCmsPage() {
             <form
               ref={formRef}
               onSubmit={handleSaveItem}
-              className="h-fit space-y-4 rounded-xl border border-slate-200/90 bg-white p-5 shadow-sm  sm:p-6 xl:col-span-5"
+              className="h-fit space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm  sm:p-6 xl:col-span-5"
             >
-              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <h2 className="text-base font-bold text-slate-900">
+              <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-3">
+                <h2 className="text-base font-bold text-stone-900">
                   {editingId
                     ? `Edit ${activeTabMeta?.label ?? activeTab}`
                     : `Add New (${activeTabMeta?.label ?? activeTab})`}
@@ -1358,7 +1358,7 @@ export default function AdminCmsPage() {
                     <label
                       key={key}
                       htmlFor={fieldId}
-                      className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-800 transition hover:border-emerald-300 motion-reduce:transition-none"
+                      className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm font-medium text-stone-800 transition hover:border-emerald-300 motion-reduce:transition-none"
                     >
                       <input
                         id={fieldId}
@@ -1381,7 +1381,7 @@ export default function AdminCmsPage() {
                     <div key={key} className="space-y-1.5">
                       <label
                         htmlFor={fieldId}
-                        className="block text-xs font-semibold text-slate-700"
+                        className="block text-xs font-semibold text-stone-700"
                       >
                         {label}
                       </label>
@@ -1403,7 +1403,7 @@ export default function AdminCmsPage() {
                     <div key={key} className="space-y-1.5">
                       <label
                         htmlFor={fieldId}
-                        className="block text-xs font-semibold text-slate-700"
+                        className="block text-xs font-semibold text-stone-700"
                       >
                         {label}
                       </label>
@@ -1425,7 +1425,7 @@ export default function AdminCmsPage() {
                     <div key={key} className="space-y-1.5">
                       <label
                         htmlFor={fieldId}
-                        className="block text-xs font-semibold text-slate-700"
+                        className="block text-xs font-semibold text-stone-700"
                       >
                         {label}
                       </label>
@@ -1451,7 +1451,7 @@ export default function AdminCmsPage() {
                   <div key={key} className="space-y-1.5">
                     <label
                       htmlFor={fieldId}
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-stone-700"
                     >
                       {label}
                     </label>
@@ -1474,7 +1474,7 @@ export default function AdminCmsPage() {
                       </p>
                     )}
                     {safePreviewUrl && (
-                      <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1.5">
+                      <div className="overflow-hidden rounded-xl border border-stone-200 bg-stone-50 p-1.5">
                         <img
                           src={safePreviewUrl}
                           alt={label}
@@ -1486,7 +1486,7 @@ export default function AdminCmsPage() {
                 );
               })}
 
-              <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+              <div className="flex flex-wrap gap-2 border-t border-stone-100 pt-3">
                 <button
                   type="submit"
                   disabled={isSaving}
@@ -1512,7 +1512,7 @@ export default function AdminCmsPage() {
                       setEditingId(null);
                       setForm({ ...EMPTY_TEMPLATES[activeTab] });
                     }}
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
+                    className="rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
                   >
                     Cancel
                   </button>
@@ -1523,13 +1523,13 @@ export default function AdminCmsPage() {
             {/* Items List Column */}
             <div className="min-w-0 space-y-4 xl:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs font-semibold tabular-nums text-slate-600">
+                <p className="text-xs font-semibold tabular-nums text-stone-600">
                   {filteredItems.length.toLocaleString('en-IN')} of{' '}
                   {items.length.toLocaleString('en-IN')} items
                 </p>
                 <div className="relative w-full sm:w-64">
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
                     aria-hidden="true"
                   />
                   <input
@@ -1538,18 +1538,18 @@ export default function AdminCmsPage() {
                     placeholder={`Search ${activeTabMeta?.label ?? activeTab}...`}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-800 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 motion-reduce:transition-none"
+                    className="w-full rounded-xl border border-stone-200 bg-white py-2 pl-9 pr-3 text-xs text-stone-800 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 motion-reduce:transition-none"
                   />
                 </div>
               </div>
 
               {filteredItems.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-                  <Layers className="mx-auto h-9 w-9 text-slate-400" aria-hidden="true" />
-                  <p className="mt-3 text-sm font-semibold text-slate-700">
+                <div className="rounded-xl border border-dashed border-stone-300 bg-white p-10 text-center">
+                  <Layers className="mx-auto h-9 w-9 text-stone-400" aria-hidden="true" />
+                  <p className="mt-3 text-sm font-semibold text-stone-700">
                     No entries yet
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-stone-500">
                     Use the form to add your first {activeTabMeta?.label ?? activeTab} entry.
                   </p>
                 </div>
@@ -1576,7 +1576,7 @@ export default function AdminCmsPage() {
                         className={`flex flex-wrap items-start justify-between gap-4 rounded-lg border bg-white p-4 shadow-sm transition motion-reduce:transition-none ${
                           isSelected
                             ? 'border-emerald-500 ring-2 ring-emerald-500/15'
-                            : 'border-slate-200/90 hover:border-emerald-200'
+                            : 'border-stone-200 hover:border-emerald-200'
                         }`}
                       >
                         <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -1584,19 +1584,19 @@ export default function AdminCmsPage() {
                             <img
                               src={safeThumb}
                               alt={title || 'Thumbnail'}
-                              className="h-12 w-12 shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-cover"
+                              className="h-12 w-12 shrink-0 rounded-xl border border-stone-200 bg-stone-50 object-cover"
                             />
                           )}
                           <div className="min-w-0 space-y-1 text-sm">
                             <div className="flex flex-wrap items-center gap-2">
-                              <p className="break-words font-bold text-slate-900">
+                              <p className="break-words font-bold text-stone-900">
                                 {title}
                               </p>
                               {item.status && (
                                 <span
                                   className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
                                     STATUS_STYLES[item.status] ??
-                                    'border-slate-200 bg-slate-100 text-slate-600'
+                                    'border-stone-200 bg-stone-100 text-stone-600'
                                   }`}
                                 >
                                   {item.status}
@@ -1607,7 +1607,7 @@ export default function AdminCmsPage() {
                                   className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
                                     item.isPublished
                                       ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                      : 'border-slate-200 bg-slate-100 text-slate-600'
+                                      : 'border-stone-200 bg-stone-100 text-stone-600'
                                   }`}
                                 >
                                   {item.isPublished ? 'Live' : 'Hidden'}
@@ -1618,7 +1618,7 @@ export default function AdminCmsPage() {
                                   className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
                                     item.isActive
                                       ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                      : 'border-slate-200 bg-slate-100 text-slate-600'
+                                      : 'border-stone-200 bg-stone-100 text-stone-600'
                                   }`}
                                 >
                                   {item.isActive ? 'Active' : 'Closed'}
@@ -1626,7 +1626,7 @@ export default function AdminCmsPage() {
                               )}
                             </div>
                             {subtitle && (
-                              <p className="line-clamp-2 break-words text-xs text-slate-500">
+                              <p className="line-clamp-2 break-words text-xs text-stone-500">
                                 {subtitle}
                               </p>
                             )}
@@ -1641,7 +1641,7 @@ export default function AdminCmsPage() {
                                 href={`/blog/${encodeURIComponent(item.slug)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
+                                className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-emerald-300 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
                               >
                                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
                                 <span>View</span>
@@ -1684,7 +1684,7 @@ export default function AdminCmsPage() {
       {/* Delete Confirmation Dialog */}
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 "
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 "
           onClick={() => {
             if (!isDeleting) setDeleteTarget(null);
           }}
@@ -1693,19 +1693,19 @@ export default function AdminCmsPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="cms-delete-dialog-title"
-            className="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="w-full max-w-md space-y-4 rounded-xl border border-stone-200 bg-white p-6 shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-1.5">
               <h2
                 id="cms-delete-dialog-title"
-                className="text-base font-bold text-slate-900"
+                className="text-base font-bold text-stone-900"
               >
                 Delete CMS Entry?
               </h2>
-              <p className="break-words text-sm text-slate-600">
+              <p className="break-words text-sm text-stone-600">
                 This will permanently remove{' '}
-                <span className="font-semibold text-slate-900">{deleteTarget.label}</span>{' '}
+                <span className="font-semibold text-stone-900">{deleteTarget.label}</span>{' '}
                 from the website.
               </p>
             </div>
@@ -1716,7 +1716,7 @@ export default function AdminCmsPage() {
                 type="button"
                 disabled={isDeleting}
                 onClick={() => setDeleteTarget(null)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-60 motion-reduce:transition-none"
+                className="rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-60 motion-reduce:transition-none"
               >
                 Cancel
               </button>

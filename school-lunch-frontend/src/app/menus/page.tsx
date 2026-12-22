@@ -506,7 +506,7 @@ export default function MenusPage() {
 
   const statusBadge = (status: MenuStatus) => {
     if (status === 'Published') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-    if (status === 'Completed') return 'bg-slate-100 text-slate-700 border-slate-200';
+    if (status === 'Completed') return 'bg-stone-100 text-stone-700 border-stone-200';
     return 'bg-amber-50 text-amber-800 border-amber-200';
   };
 
@@ -595,10 +595,10 @@ export default function MenusPage() {
               <UtensilsCrossed className="h-3 w-3 shrink-0" aria-hidden="true" />
               Meal Planning &amp; Nutrition
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Menu Management &amp; Nutrition Calendar
             </h1>
-            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
               View weekly, monthly, and yearly meal plans with daily per-student nutrition totals.
             </p>
           </div>
@@ -625,7 +625,7 @@ export default function MenusPage() {
                 type="button"
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={() => openCreateModal()}
-                className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 motion-reduce:transition-none"
+                className="bg-emerald-500 font-semibold text-stone-950 shadow-sm  hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 motion-reduce:transition-none"
               >
                 Create Meal Plan
               </Button>
@@ -635,7 +635,7 @@ export default function MenusPage() {
       </div>
 
       {/* Calendar Controls Bar */}
-      <div className="rounded-lg border border-slate-200/90 bg-white p-3.5 shadow-sm ">
+      <div className="rounded-lg border border-stone-200 bg-white p-3.5 shadow-sm ">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
@@ -656,7 +656,7 @@ export default function MenusPage() {
                   className={`rounded-xl px-4 py-2 text-xs font-semibold capitalize transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 motion-reduce:transition-none sm:text-sm ${
                     isActive
                       ? 'bg-emerald-900 text-white shadow-md '
-                      : 'bg-slate-100/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                      : 'bg-stone-100/80 text-stone-700 hover:bg-emerald-50 hover:text-emerald-800'
                   }`}
                 >
                   {mode}
@@ -669,19 +669,19 @@ export default function MenusPage() {
             <button
               type="button"
               onClick={handlePrev}
-              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
+              className="rounded-xl border border-stone-200 bg-white p-2 text-stone-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
               aria-label="Previous period"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
-            <div className="flex min-w-[175px] items-center justify-center gap-1.5 px-1 text-center text-sm font-bold text-slate-900">
+            <div className="flex min-w-[175px] items-center justify-center gap-1.5 px-1 text-center text-sm font-bold text-stone-900">
               <CalendarIcon className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
               <span className="break-words">{headerLabel}</span>
             </div>
             <button
               type="button"
               onClick={handleNext}
-              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
+              className="rounded-xl border border-stone-200 bg-white p-2 text-stone-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
               aria-label="Next period"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -689,7 +689,7 @@ export default function MenusPage() {
             <button
               type="button"
               onClick={handleToday}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
+              className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
             >
               Today
             </button>
@@ -732,10 +732,10 @@ export default function MenusPage() {
         aria-labelledby={`menu-tab-${viewMode}`}
       >
         {loading ? (
-          <Card className="rounded-xl border-slate-200/90 shadow-sm">
+          <Card className="rounded-xl border-stone-200 shadow-sm">
             <CardContent
               aria-live="polite"
-              className="flex flex-col items-center justify-center gap-2 p-12 text-slate-500"
+              className="flex flex-col items-center justify-center gap-2 p-12 text-stone-500"
             >
               <Loader2
                 className="h-6 w-6 animate-spin text-emerald-700 motion-reduce:animate-none"
@@ -758,15 +758,15 @@ export default function MenusPage() {
                   return (
                     <Card
                       key={dayKey}
-                      className={`flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm transition hover:shadow-md motion-reduce:transition-none ${
+                      className={`flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border-stone-200 bg-white shadow-sm transition hover:shadow-md motion-reduce:transition-none ${
                         isToday ? 'border-emerald-400 ring-2 ring-emerald-500/80' : ''
                       }`}
                     >
                       <CardContent className="space-y-3 p-3.5">
-                        <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                        <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-2">
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                              <span className="text-[11px] font-semibold uppercase tracking-wide text-stone-400">
                                 {dayObj.toLocaleDateString('en-IN', { weekday: 'short' })}
                               </span>
                               {isToday && (
@@ -775,7 +775,7 @@ export default function MenusPage() {
                                 </span>
                               )}
                             </div>
-                            <div className="text-sm font-bold text-slate-900">
+                            <div className="text-sm font-bold text-stone-900">
                               {dayObj.toLocaleDateString('en-IN', {
                                 day: 'numeric',
                                 month: 'short',
@@ -788,7 +788,7 @@ export default function MenusPage() {
                               onClick={() => openCreateModal(dayKey)}
                               title="Add meal to this day"
                               aria-label={`Add meal for ${dayKey}`}
-                              className="shrink-0 rounded-lg p-1.5 text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
+                              className="shrink-0 rounded-lg p-1.5 text-stone-500 transition hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
                             >
                               <Plus className="h-4 w-4" aria-hidden="true" />
                             </button>
@@ -796,7 +796,7 @@ export default function MenusPage() {
                         </div>
 
                         {dayMenus.length === 0 ? (
-                          <div className="py-6 text-center text-xs text-slate-400">
+                          <div className="py-6 text-center text-xs text-stone-400">
                             No meals planned
                           </div>
                         ) : (
@@ -806,10 +806,10 @@ export default function MenusPage() {
                               return (
                                 <div
                                   key={m._id}
-                                  className="min-w-0 space-y-1.5 rounded-lg border border-slate-200/90 bg-slate-50/70 p-2.5"
+                                  className="min-w-0 space-y-1.5 rounded-lg border border-stone-200 bg-stone-50 p-2.5"
                                 >
                                   <div className="flex flex-wrap items-center justify-between gap-1">
-                                    <span className="text-xs font-bold text-slate-900">
+                                    <span className="text-xs font-bold text-stone-900">
                                       {m.mealType}
                                     </span>
                                     <span
@@ -821,13 +821,13 @@ export default function MenusPage() {
                                     </span>
                                   </div>
 
-                                  <div className="text-[11px] tabular-nums text-slate-500">
+                                  <div className="text-[11px] tabular-nums text-stone-500">
                                     {m.expectedServings.toLocaleString('en-IN')} servings •{' '}
                                     {m.items.length} item{m.items.length === 1 ? '' : 's'}
                                   </div>
 
                                   {m.items.length > 0 && (
-                                    <ul className="space-y-0.5 text-[11px] text-slate-700">
+                                    <ul className="space-y-0.5 text-[11px] text-stone-700">
                                       {m.items.map((it, idx) => {
                                         const fiId = getFoodItemId(it.foodItem);
                                         const fi = foodItemMap.get(fiId);
@@ -858,7 +858,7 @@ export default function MenusPage() {
                                   </div>
 
                                   {canManage && (
-                                    <div className="flex items-center gap-1 border-t border-slate-200/70 pt-1.5">
+                                    <div className="flex items-center gap-1 border-t border-stone-200 pt-1.5">
                                       {m.status === 'Draft' && (
                                         <>
                                           <button
@@ -874,7 +874,7 @@ export default function MenusPage() {
                                             type="button"
                                             disabled={actionBusyId === m._id}
                                             onClick={() => setDeleteTarget(m)}
-                                            className="rounded-lg p-1 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 motion-reduce:transition-none"
+                                            className="rounded-lg p-1 text-stone-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 motion-reduce:transition-none"
                                             title="Delete draft"
                                             aria-label={`Delete draft ${m.mealType} menu`}
                                           >
@@ -887,7 +887,7 @@ export default function MenusPage() {
                                           type="button"
                                           disabled={actionBusyId === m._id}
                                           onClick={() => handleStatusAction(m._id, 'complete')}
-                                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-slate-800 py-1 text-[11px] font-semibold text-white transition hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-600 disabled:opacity-50 motion-reduce:transition-none"
+                                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-stone-800 py-1 text-[11px] font-semibold text-white transition hover:bg-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-600 disabled:opacity-50 motion-reduce:transition-none"
                                         >
                                           <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
                                           Complete
@@ -912,7 +912,7 @@ export default function MenusPage() {
                             {Math.round(nut.calories).toLocaleString('en-IN')} kcal
                           </span>
                         </div>
-                        <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] font-medium tabular-nums text-slate-700">
+                        <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] font-medium tabular-nums text-stone-700">
                           <span>Protein: {nut.protein}g</span>
                           <span>Carbs: {nut.carbohydrates}g</span>
                           <span>Fats: {nut.fats}g</span>
@@ -928,10 +928,10 @@ export default function MenusPage() {
             {/* ================= MONTH VIEW ================= */}
             {viewMode === 'month' && (
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm lg:col-span-2">
+                <Card className="overflow-hidden rounded-xl border-stone-200 bg-white shadow-sm lg:col-span-2">
                   <CardContent className="nk-table-scroll p-4 sm:p-5">
                     <div className="min-w-[460px]">
-                      <div className="grid grid-cols-7 border-b border-slate-100 pb-2 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <div className="grid grid-cols-7 border-b border-stone-100 pb-2 text-center text-xs font-semibold uppercase tracking-wide text-stone-500">
                         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
                           <div key={d}>{d}</div>
                         ))}
@@ -942,7 +942,7 @@ export default function MenusPage() {
                             return (
                               <div
                                 key={`empty-${idx}`}
-                                className="min-h-[5.5rem] rounded-lg bg-slate-50/50"
+                                className="min-h-[5.5rem] rounded-lg bg-stone-50/50"
                               />
                             );
                           }
@@ -963,13 +963,13 @@ export default function MenusPage() {
                                   ? 'border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/50'
                                   : isToday
                                     ? 'border-emerald-300 bg-emerald-50/30 hover:border-emerald-500'
-                                    : 'border-slate-200/90 bg-white hover:border-emerald-400 hover:bg-emerald-50/20'
+                                    : 'border-stone-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/20'
                               }`}
                             >
                               <div className="flex w-full items-center justify-between gap-1">
                                 <span
                                   className={`text-xs font-bold tabular-nums ${
-                                    isToday ? 'text-emerald-800' : 'text-slate-800'
+                                    isToday ? 'text-emerald-800' : 'text-stone-800'
                                   }`}
                                 >
                                   {cellDate.getDate()}
@@ -983,7 +983,7 @@ export default function MenusPage() {
 
                               {dayMenus.length > 0 ? (
                                 <div className="w-full space-y-0.5">
-                                  <div className="truncate text-[10px] font-medium text-slate-600">
+                                  <div className="truncate text-[10px] font-medium text-stone-600">
                                     {dayMenus.map((m) => m.mealType[0]).join(' • ')}
                                   </div>
                                   <div className="font-mono text-[11px] font-bold tabular-nums text-emerald-800">
@@ -991,7 +991,7 @@ export default function MenusPage() {
                                   </div>
                                 </div>
                               ) : (
-                                <span className="text-[10px] text-slate-300">—</span>
+                                <span className="text-[10px] text-stone-300">—</span>
                               )}
                             </button>
                           );
@@ -1002,14 +1002,14 @@ export default function MenusPage() {
                 </Card>
 
                 {/* Selected Day Nutrition & Meals Drawer */}
-                <Card className="min-w-0 rounded-xl border-slate-200/90 bg-white shadow-sm">
+                <Card className="min-w-0 rounded-xl border-stone-200 bg-white shadow-sm">
                   <CardContent className="space-y-4 p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3">
                       <div className="min-w-0">
-                        <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                        <div className="text-[11px] font-semibold uppercase tracking-wide text-stone-400">
                           Selected Day
                         </div>
-                        <div className="break-words text-base font-bold text-slate-900">
+                        <div className="break-words text-base font-bold text-stone-900">
                           {formatDisplayDateKey(selectedDayKey)}
                         </div>
                       </div>
@@ -1032,26 +1032,26 @@ export default function MenusPage() {
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div className="min-w-0 rounded-xl border border-emerald-100 bg-white p-2.5">
-                          <div className="text-slate-500">Calories</div>
-                          <div className="font-mono text-sm font-bold tabular-nums text-slate-900">
+                          <div className="text-stone-500">Calories</div>
+                          <div className="font-mono text-sm font-bold tabular-nums text-stone-900">
                             {Math.round(selectedDayNut.calories).toLocaleString('en-IN')} kcal
                           </div>
                         </div>
                         <div className="min-w-0 rounded-xl border border-emerald-100 bg-white p-2.5">
-                          <div className="text-slate-500">Protein</div>
-                          <div className="font-mono text-sm font-bold tabular-nums text-slate-900">
+                          <div className="text-stone-500">Protein</div>
+                          <div className="font-mono text-sm font-bold tabular-nums text-stone-900">
                             {selectedDayNut.protein} g
                           </div>
                         </div>
                         <div className="min-w-0 rounded-xl border border-emerald-100 bg-white p-2.5">
-                          <div className="text-slate-500">Carbohydrates</div>
-                          <div className="font-mono text-sm font-bold tabular-nums text-slate-900">
+                          <div className="text-stone-500">Carbohydrates</div>
+                          <div className="font-mono text-sm font-bold tabular-nums text-stone-900">
                             {selectedDayNut.carbohydrates} g
                           </div>
                         </div>
                         <div className="min-w-0 rounded-xl border border-emerald-100 bg-white p-2.5">
-                          <div className="text-slate-500">Fats / Fibre</div>
-                          <div className="font-mono text-sm font-bold tabular-nums text-slate-900">
+                          <div className="text-stone-500">Fats / Fibre</div>
+                          <div className="font-mono text-sm font-bold tabular-nums text-stone-900">
                             {selectedDayNut.fats}g / {selectedDayNut.fibre}g
                           </div>
                         </div>
@@ -1059,7 +1059,7 @@ export default function MenusPage() {
                     </div>
 
                     {selectedDayMenus.length === 0 ? (
-                      <div className="rounded-lg border border-dashed border-slate-200 py-8 text-center text-xs text-slate-400">
+                      <div className="rounded-lg border border-dashed border-stone-200 py-8 text-center text-xs text-stone-400">
                         No meals scheduled for {formatDisplayDateKey(selectedDayKey)}.
                       </div>
                     ) : (
@@ -1069,10 +1069,10 @@ export default function MenusPage() {
                           return (
                             <div
                               key={m._id}
-                              className="min-w-0 space-y-1.5 rounded-lg border border-slate-200/90 bg-slate-50/60 p-3.5"
+                              className="min-w-0 space-y-1.5 rounded-lg border border-stone-200 bg-stone-50 p-3.5"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-sm font-bold text-slate-900">
+                                <span className="text-sm font-bold text-stone-900">
                                   {m.mealType}
                                 </span>
                                 <span
@@ -1084,7 +1084,7 @@ export default function MenusPage() {
                                 </span>
                               </div>
                               <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
-                                <span className="font-medium text-slate-500">
+                                <span className="font-medium text-stone-500">
                                   {m.expectedServings.toLocaleString('en-IN')} servings
                                 </span>
                                 <span className="font-mono font-semibold text-emerald-800">
@@ -1106,7 +1106,7 @@ export default function MenusPage() {
                                 return (
                                   <div
                                     key={`${fiId}-${i}`}
-                                    className="break-words text-xs text-slate-700"
+                                    className="break-words text-xs text-stone-700"
                                   >
                                     • {fi?.name || fallbackName || 'Food Item'} —{' '}
                                     {it.servingSize}
@@ -1116,7 +1116,7 @@ export default function MenusPage() {
                               })}
 
                               {canManage && (
-                                <div className="flex items-center gap-1.5 border-t border-slate-200/70 pt-2">
+                                <div className="flex items-center gap-1.5 border-t border-stone-200 pt-2">
                                   {m.status === 'Draft' && (
                                     <>
                                       <button
@@ -1144,7 +1144,7 @@ export default function MenusPage() {
                                       type="button"
                                       disabled={actionBusyId === m._id}
                                       onClick={() => handleStatusAction(m._id, 'complete')}
-                                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-slate-800 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-600 disabled:opacity-50 motion-reduce:transition-none"
+                                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-stone-800 py-1.5 text-xs font-semibold text-white transition hover:bg-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-600 disabled:opacity-50 motion-reduce:transition-none"
                                     >
                                       <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
                                       Complete
@@ -1172,22 +1172,22 @@ export default function MenusPage() {
                     onClick={() => openMonthFromYear(m.monthIdx)}
                     className="group min-w-0 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
                   >
-                    <Card className="h-full rounded-xl border-slate-200/90 bg-white shadow-sm transition group-hover:border-emerald-400 group-hover:shadow-md motion-reduce:transition-none">
+                    <Card className="h-full rounded-xl border-stone-200 bg-white shadow-sm transition group-hover:border-emerald-400 group-hover:shadow-md motion-reduce:transition-none">
                       <CardContent className="space-y-3 p-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="text-base font-bold text-slate-900">{m.name}</h3>
+                          <h3 className="text-base font-bold text-stone-900">{m.name}</h3>
                           <span className="whitespace-nowrap rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-emerald-900">
                             {m.mealCount.toLocaleString('en-IN')} meal
                             {m.mealCount === 1 ? '' : 's'}
                           </span>
                         </div>
 
-                        <div className="text-xs tabular-nums text-slate-500">
+                        <div className="text-xs tabular-nums text-stone-500">
                           {m.plannedDays} active menu day{m.plannedDays === 1 ? '' : 's'}
                         </div>
 
-                        <div className="space-y-1.5 rounded-lg border border-slate-100 bg-slate-50/90 p-3">
-                          <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                        <div className="space-y-1.5 rounded-lg border border-stone-100 bg-stone-50 p-3">
+                          <div className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
                             Avg Daily Nutrition
                           </div>
                           <div className="flex items-center justify-between gap-2 text-xs font-bold text-emerald-800">
@@ -1196,7 +1196,7 @@ export default function MenusPage() {
                               {m.avgDaily.calories.toLocaleString('en-IN')} kcal
                             </span>
                           </div>
-                          <div className="grid grid-cols-2 gap-1 pt-1 text-[11px] tabular-nums text-slate-600">
+                          <div className="grid grid-cols-2 gap-1 pt-1 text-[11px] tabular-nums text-stone-600">
                             <span>Protein: {m.avgDaily.protein}g</span>
                             <span>Carbs: {m.avgDaily.carbohydrates}g</span>
                             <span>Fats: {m.avgDaily.fats}g</span>
@@ -1221,7 +1221,7 @@ export default function MenusPage() {
       {/* ================= CREATE MEAL PLAN MODAL ================= */}
       {isModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 "
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 "
           onClick={() => {
             if (!submitting) setIsModalOpen(false);
           }}
@@ -1230,11 +1230,11 @@ export default function MenusPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-meal-plan-title"
-            className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm"
+            className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
-              <h2 id="create-meal-plan-title" className="text-base font-bold text-slate-900">
+            <div className="flex items-center justify-between gap-3 border-b border-stone-100 px-6 py-4">
+              <h2 id="create-meal-plan-title" className="text-base font-bold text-stone-900">
                 Create Meal Plan
               </h2>
               <button
@@ -1242,7 +1242,7 @@ export default function MenusPage() {
                 onClick={() => setIsModalOpen(false)}
                 disabled={submitting}
                 aria-label="Close modal"
-                className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
+                className="rounded-xl p-1.5 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -1265,7 +1265,7 @@ export default function MenusPage() {
                 <div>
                   <label
                     htmlFor="menu-form-date"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
+                    className="mb-1 block text-xs font-semibold text-stone-700"
                   >
                     Date
                   </label>
@@ -1275,14 +1275,14 @@ export default function MenusPage() {
                     required
                     value={formDate}
                     onChange={(e) => setFormDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="menu-form-type"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
+                    className="mb-1 block text-xs font-semibold text-stone-700"
                   >
                     Meal Type
                   </label>
@@ -1290,7 +1290,7 @@ export default function MenusPage() {
                     id="menu-form-type"
                     value={formMealType}
                     onChange={(e) => setFormMealType(e.target.value as MealType)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                   >
                     {MEAL_ORDER.map((mt) => (
                       <option key={mt} value={mt}>
@@ -1303,7 +1303,7 @@ export default function MenusPage() {
                 <div>
                   <label
                     htmlFor="menu-form-servings"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
+                    className="mb-1 block text-xs font-semibold text-stone-700"
                   >
                     Expected Servings
                   </label>
@@ -1315,14 +1315,14 @@ export default function MenusPage() {
                     required
                     value={formServings}
                     onChange={(e) => setFormServings(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm tabular-nums text-stone-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-700">
+                  <span className="text-xs font-semibold text-stone-700">
                     Menu Food Items (for Nutrition Calculation)
                   </span>
                   {foodItems.length > 0 && (
@@ -1337,11 +1337,11 @@ export default function MenusPage() {
                 </div>
 
                 {foodItems.length === 0 ? (
-                  <p className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-500">
+                  <p className="rounded-lg border border-stone-200 bg-stone-50 p-3.5 text-xs text-stone-500">
                     No food items found in Nutrition database yet. You can still save the meal plan now and add food items later.
                   </p>
                 ) : formItems.length === 0 ? (
-                  <p className="text-xs text-slate-400">No items added yet.</p>
+                  <p className="text-xs text-stone-400">No items added yet.</p>
                 ) : (
                   <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
                     {formItems.map((row, idx) => {
@@ -1374,7 +1374,7 @@ export default function MenusPage() {
                                 )
                               );
                             }}
-                            className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                            className="min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs text-stone-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                           >
                             {foodItems.map((fi) => (
                               <option key={fi._id} value={fi._id}>
@@ -1402,7 +1402,7 @@ export default function MenusPage() {
                                 )
                               )
                             }
-                            className="w-24 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs tabular-nums text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                            className="w-24 rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs tabular-nums text-stone-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                             placeholder={selectedFi?.servingUnit || 'g'}
                           />
 
@@ -1414,7 +1414,7 @@ export default function MenusPage() {
                               )
                             }
                             aria-label={`Remove food item ${idx + 1}`}
-                            className="shrink-0 rounded-xl p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 motion-reduce:transition-none"
+                            className="shrink-0 rounded-xl p-1.5 text-stone-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 motion-reduce:transition-none"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -1425,7 +1425,7 @@ export default function MenusPage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+              <div className="flex flex-wrap justify-end gap-2 border-t border-stone-100 pt-4">
                 <Button
                   type="button"
                   variant="outline"
@@ -1446,7 +1446,7 @@ export default function MenusPage() {
       {/* ================= DELETE DRAFT CONFIRMATION MODAL ================= */}
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 "
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 "
           onClick={() => {
             if (!actionBusyId) setDeleteTarget(null);
           }}
@@ -1455,20 +1455,20 @@ export default function MenusPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="menu-delete-title"
-            className="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="w-full max-w-md space-y-4 rounded-xl border border-stone-200 bg-white p-6 shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-1.5">
-              <h2 id="menu-delete-title" className="text-base font-bold text-slate-900">
+              <h2 id="menu-delete-title" className="text-base font-bold text-stone-900">
                 Delete Draft Meal Plan?
               </h2>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-stone-600">
                 This will permanently remove the{' '}
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold text-stone-900">
                   {deleteTarget.mealType}
                 </span>{' '}
                 draft on{' '}
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold text-stone-900">
                   {formatDisplayDateKey(toDateKey(deleteTarget.date))}
                 </span>
                 .

@@ -13,17 +13,17 @@ const buttonVariants = cva(
         default:
           'bg-emerald-800 text-white shadow-xs hover:bg-emerald-900 focus-visible:ring-emerald-700 active:scale-[0.98]',
         primary:
-          'bg-slate-900 text-white shadow-xs hover:bg-slate-800 focus-visible:ring-slate-800 active:scale-[0.98]',
+          'bg-stone-900 text-white shadow-xs hover:bg-stone-800 focus-visible:ring-stone-800 active:scale-[0.98]',
         secondary:
-          'bg-slate-100 text-slate-900 hover:bg-slate-200/80 focus-visible:ring-slate-400',
+          'bg-stone-100 text-stone-900 hover:bg-stone-200/80 focus-visible:ring-stone-400',
         outline:
-          'border border-slate-200 bg-white text-slate-800 shadow-xs hover:bg-slate-50 hover:border-slate-300 focus-visible:ring-emerald-600',
+          'border border-stone-200 bg-white text-stone-800 shadow-xs hover:bg-stone-50 hover:border-stone-300 focus-visible:ring-emerald-600',
         destructive:
           'bg-rose-600 text-white shadow-xs hover:bg-rose-700 focus-visible:ring-rose-500 active:scale-[0.98]',
         warning:
           'bg-amber-600 text-white shadow-xs hover:bg-amber-700 focus-visible:ring-amber-500 active:scale-[0.98]',
         ghost:
-          'text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-slate-400',
+          'text-stone-700 hover:bg-stone-100 hover:text-stone-900 focus-visible:ring-stone-400',
         link: 'text-emerald-800 underline-offset-4 hover:underline focus-visible:ring-emerald-700',
       },
       size: {

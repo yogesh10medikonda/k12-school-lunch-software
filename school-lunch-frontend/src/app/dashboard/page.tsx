@@ -593,11 +593,11 @@ export default function DashboardPage() {
               )}
             </div>
 
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2.1rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2.1rem)] font-bold tracking-tight">
               Welcome back, {displayName}
             </h1>
 
-            <p className="flex flex-wrap items-center gap-1.5 break-words text-xs text-slate-300 sm:text-sm">
+            <p className="flex flex-wrap items-center gap-1.5 break-words text-xs text-stone-300 sm:text-sm">
               <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
               <span>
                 {schoolName} — {badgeText}
@@ -609,7 +609,7 @@ export default function DashboardPage() {
             {canViewMenus && (
               <Link
                 href="/menus"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-sm  transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-stone-950 shadow-sm  transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none"
               >
                 <UtensilsCrossed className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Open Menu Calendar</span>
@@ -721,8 +721,8 @@ export default function DashboardPage() {
                 className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-amber-200/90 bg-white px-3.5 py-2.5 text-xs shadow-sm"
               >
                 <div className="min-w-0">
-                  <div className="break-words font-bold text-slate-900">{item.name}</div>
-                  <div className="text-[11px] text-slate-500 tabular-nums">
+                  <div className="break-words font-bold text-stone-900">{item.name}</div>
+                  <div className="text-[11px] text-stone-500 tabular-nums">
                     Available: {item.quantity.toLocaleString('en-IN')} {item.unit}
                   </div>
                 </div>
@@ -765,7 +765,7 @@ export default function DashboardPage() {
       {loading ? (
         <div
           aria-live="polite"
-          className="flex items-center justify-center rounded-xl border border-slate-200/80 bg-white p-12 text-sm text-slate-500"
+          className="flex items-center justify-center rounded-xl border border-stone-200 bg-white p-12 text-sm text-stone-500"
         >
           <Loader2
             className="mr-2 h-5 w-5 animate-spin text-emerald-700 motion-reduce:animate-none"
@@ -780,7 +780,7 @@ export default function DashboardPage() {
               const isNavigable = href !== '/dashboard';
               const cardInner = (
                 <Card
-                  className={`h-full min-w-0 rounded-xl border-slate-200/90 bg-white shadow-sm  transition-all duration-200 motion-reduce:transition-none ${
+                  className={`h-full min-w-0 rounded-xl border-stone-200 bg-white shadow-sm  transition-all duration-200 motion-reduce:transition-none ${
                     isNavigable
                       ? ' hover:border-emerald-500 hover:bg-white hover:shadow-sm motion-reduce:hover:translate-y-0'
                       : 'cursor-default opacity-90'
@@ -788,15 +788,15 @@ export default function DashboardPage() {
                 >
                   <CardContent className="flex min-w-0 items-start justify-between gap-3 p-5">
                     <div className="min-w-0 space-y-1">
-                      <div className="break-words text-[11px] font-bold tracking-wider text-slate-500">
+                      <div className="break-words text-[11px] font-bold tracking-wider text-stone-500">
                         {label}
                       </div>
 
-                      <div className="break-words text-[clamp(1.35rem,2.4vw,1.7rem)] font-extrabold tracking-tight tabular-nums text-slate-900">
+                      <div className="break-words text-[clamp(1.35rem,2.4vw,1.7rem)] font-bold tracking-tight tabular-nums text-stone-900">
                         {value}
                       </div>
 
-                      <div className="flex items-center gap-1 pt-0.5 text-xs text-slate-500">
+                      <div className="flex items-center gap-1 pt-0.5 text-xs text-stone-500">
                         <span className="break-words">{sub}</span>
                         {isNavigable && (
                           <ArrowRight
@@ -837,17 +837,17 @@ export default function DashboardPage() {
           {/* Operational Health Visual Bars */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Inventory Stock Readiness */}
-            <Card className="min-w-0 rounded-xl border-slate-200/90 bg-white shadow-sm ">
+            <Card className="min-w-0 rounded-xl border-stone-200 bg-white shadow-sm ">
               <CardContent className="space-y-3 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-slate-900">
+                  <span className="text-sm font-bold text-stone-900">
                     Inventory Stock Readiness
                   </span>
 
                   <span
                     className={`rounded-full border px-2.5 py-0.5 text-xs font-bold whitespace-nowrap tabular-nums ${
                       !hasInventory
-                        ? 'border-slate-200 bg-slate-100 text-slate-600'
+                        ? 'border-stone-200 bg-stone-100 text-stone-600'
                         : stockHealthPct >= 80
                           ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                           : 'border-amber-200 bg-amber-50 text-amber-800'
@@ -871,7 +871,7 @@ export default function DashboardPage() {
                   />
                 </div>
 
-                <p className="break-words text-xs text-slate-500 tabular-nums">
+                <p className="break-words text-xs text-stone-500 tabular-nums">
                   {hasInventory
                     ? `${lowStockCount.toLocaleString('en-IN')} of ${totalIngredients.toLocaleString('en-IN')} ingredients are at or below minimum stock levels.`
                     : 'No inventory ingredients have been added yet.'}
@@ -880,10 +880,10 @@ export default function DashboardPage() {
             </Card>
 
             {/* Kitchen Waste Efficiency */}
-            <Card className="min-w-0 rounded-xl border-slate-200/90 bg-white shadow-sm ">
+            <Card className="min-w-0 rounded-xl border-stone-200 bg-white shadow-sm ">
               <CardContent className="space-y-3 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-slate-900">
+                  <span className="text-sm font-bold text-stone-900">
                     Kitchen Waste Efficiency
                   </span>
 
@@ -900,7 +900,7 @@ export default function DashboardPage() {
                   aria-valuenow={wasteBarWidth}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/80"
+                  className="h-2.5 w-full overflow-hidden rounded-full bg-stone-200/80"
                 >
                   <div
                     className={`h-full rounded-full transition-all duration-300 motion-reduce:transition-none ${wasteBarClass}`}
@@ -908,7 +908,7 @@ export default function DashboardPage() {
                   />
                 </div>
 
-                <p className="break-words text-xs text-slate-500">
+                <p className="break-words text-xs text-stone-500">
                   Target is under 5% food waste across all prepared student servings.
                 </p>
               </CardContent>

@@ -30,7 +30,7 @@ export default function CmsPageView({ page, fallbackTitle }) {
         </Link>
         <Link
           href="/services"
-          className="rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-800 shadow-sm  transition duration-200  hover:border-emerald-300 hover:text-emerald-800"
+          className="rounded-xl border border-stone-200 bg-white px-6 py-3 text-sm font-semibold text-stone-800 shadow-sm  transition duration-200  hover:border-emerald-300 hover:text-emerald-800"
         >
           Explore Services
         </Link>
@@ -40,7 +40,7 @@ export default function CmsPageView({ page, fallbackTitle }) {
       {page?.heroMediaUrl && (
         <section className="w-full bg-white pt-10 sm:pt-14">
           <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
-            <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white p-2 shadow-sm shadow-slate-900/10">
+            <div className="overflow-hidden rounded-xl border border-stone-200 bg-white p-2 shadow-sm shadow-slate-900/10">
               <img
                 src={page.heroMediaUrl}
                 alt={page.title || fallbackTitle}
@@ -55,15 +55,15 @@ export default function CmsPageView({ page, fallbackTitle }) {
       <section className="w-full bg-stone-50 py-14 sm:py-20">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           {sections.length === 0 ? (
-            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
+            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-stone-300 bg-stone-50 p-10 text-center">
               <Layers
-                className="mx-auto h-10 w-10 text-slate-400"
+                className="mx-auto h-10 w-10 text-stone-400"
                 aria-hidden="true"
               />
-              <h2 className="mt-4 text-lg font-bold text-slate-900">
+              <h2 className="mt-4 text-lg font-bold text-stone-900">
                 Content coming soon
               </h2>
-              <p className="mt-1.5 text-sm text-slate-600">
+              <p className="mt-1.5 text-sm text-stone-600">
                 Add sections for this page in the Admin CMS panel to display
                 them here.
               </p>
@@ -77,7 +77,7 @@ export default function CmsPageView({ page, fallbackTitle }) {
                 return (
                   <article
                     key={sec._id || idx}
-                    className={`group flex min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5 ${
+                    className={`group flex min-w-0 flex-col overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5 ${
                       isTrailingOdd ? 'md:col-span-2' : ''
                     }`}
                   >
@@ -85,20 +85,20 @@ export default function CmsPageView({ page, fallbackTitle }) {
 
                     <div className="flex min-w-0 flex-1 flex-col p-6 sm:p-8">
                       <div className="flex items-center gap-3">
-                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-xs font-extrabold text-emerald-800 ring-1 ring-emerald-200/80 transition group-hover:bg-emerald-900 group-hover:text-white group-hover:ring-transparent">
+                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200/80 transition group-hover:bg-emerald-900 group-hover:text-white group-hover:ring-transparent">
                           {badgeNum}
                         </span>
-                        <h2 className="min-w-0 break-words text-xl font-bold leading-snug text-slate-900">
+                        <h2 className="min-w-0 break-words text-xl font-bold leading-snug text-stone-900">
                           {sec.heading}
                         </h2>
                       </div>
 
-                      <p className="mt-4 break-words whitespace-pre-line text-sm sm:text-[15px] leading-relaxed text-slate-600">
+                      <p className="mt-4 break-words whitespace-pre-line text-sm sm:text-[15px] leading-relaxed text-stone-600">
                         {sec.body}
                       </p>
 
                       {sec.imageUrl && (
-                        <div className="mt-6 overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
+                        <div className="mt-6 overflow-hidden rounded-xl border border-stone-100 bg-stone-50">
                           <img
                             src={sec.imageUrl}
                             alt={sec.heading}
@@ -128,14 +128,14 @@ export default function CmsPageView({ page, fallbackTitle }) {
               <h2 className="text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
                 Have questions for our team?
               </h2>
-              <p className="mt-2.5 text-sm sm:text-base text-slate-300">
+              <p className="mt-2.5 text-sm sm:text-base text-stone-300">
                 Reach out to NutriKitchen &middot; Ricoz Innovation (FIRSTRICOZ PRIVATE LIMITED) for onboarding
                 guidance, compliance setup or partnership enquiries.
               </p>
               <div className="mt-7 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-sm  transition hover:bg-emerald-400"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-stone-950 shadow-sm  transition hover:bg-emerald-400"
                 >
                   Contact Us
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

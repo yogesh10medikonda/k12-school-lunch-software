@@ -95,7 +95,7 @@ export function DataTable<T extends Record<string, any>>({
 
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="rounded-xl border border-stone-200 bg-white p-6 shadow-xs">
         <TableSkeleton rows={pageSize} columns={columns.length} />
       </div>
     );
@@ -114,16 +114,16 @@ export function DataTable<T extends Record<string, any>>({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200/90 bg-white shadow-xs overflow-hidden">
+    <div className="rounded-xl border border-stone-200 bg-white shadow-xs overflow-hidden">
       {renderMobileCard && (
-        <div className="block md:hidden divide-y divide-slate-100">
+        <div className="block md:hidden divide-y divide-stone-100">
           {paginatedData.map((row) => (
             <div
               key={keyExtractor(row)}
               onClick={() => onRowClick && onRowClick(row)}
               className={cn(
                 'p-4 transition-colors',
-                onRowClick && 'cursor-pointer hover:bg-slate-50'
+                onRowClick && 'cursor-pointer hover:bg-stone-50'
               )}
             >
               {renderMobileCard(row)}
@@ -134,7 +134,7 @@ export function DataTable<T extends Record<string, any>>({
 
       <div className={cn('overflow-x-auto', renderMobileCard && 'hidden md:block')}>
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50/75 text-xs font-semibold uppercase tracking-wider text-slate-600 select-none">
+          <thead className="border-b border-stone-200 bg-stone-50/75 text-xs font-semibold uppercase tracking-wider text-stone-600 select-none">
             <tr>
               {columns.map((col) => (
                 <th
@@ -142,7 +142,7 @@ export function DataTable<T extends Record<string, any>>({
                   scope="col"
                   className={cn(
                     'px-4 py-3.5',
-                    col.sortable && 'cursor-pointer hover:bg-slate-100 transition-colors',
+                    col.sortable && 'cursor-pointer hover:bg-stone-100 transition-colors',
                     col.headerClassName
                   )}
                   onClick={() => col.sortable && handleSort(col.key)}
@@ -150,7 +150,7 @@ export function DataTable<T extends Record<string, any>>({
                   <div className="flex items-center gap-1.5">
                     <span>{col.header}</span>
                     {col.sortable && (
-                      <span className="text-slate-400">
+                      <span className="text-stone-400">
                         {sortKey === col.key ? (
                           sortDir === 'asc' ? (
                             <ArrowUp className="w-3.5 h-3.5 text-emerald-800" />
@@ -167,13 +167,13 @@ export function DataTable<T extends Record<string, any>>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-slate-800">
+          <tbody className="divide-y divide-stone-100 text-stone-800">
             {paginatedData.map((row) => (
               <tr
                 key={keyExtractor(row)}
                 onClick={() => onRowClick && onRowClick(row)}
                 className={cn(
-                  'transition-colors hover:bg-slate-50/80',
+                  'transition-colors hover:bg-stone-50',
                   onRowClick && 'cursor-pointer'
                 )}
               >
@@ -192,17 +192,17 @@ export function DataTable<T extends Record<string, any>>({
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 bg-slate-50/50 text-xs text-slate-600">
+        <div className="flex items-center justify-between border-t border-stone-100 px-4 py-3 bg-stone-50/50 text-xs text-stone-600">
           <div>
             Showing{' '}
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-stone-900">
               {(currentPage - 1) * pageSize + 1}
             </span>{' '}
             to{' '}
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-stone-900">
               {Math.min(currentPage * pageSize, sortedData.length)}
             </span>{' '}
-            of <span className="font-semibold text-slate-900">{sortedData.length}</span> entries
+            of <span className="font-semibold text-stone-900">{sortedData.length}</span> entries
           </div>
 
           <div className="flex items-center gap-1">

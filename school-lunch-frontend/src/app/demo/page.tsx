@@ -395,7 +395,7 @@ function expiryBadge(days: number): { label: string; className: string } {
   }
   return {
     label: `${days}d shelf life`,
-    className: 'bg-slate-100 text-slate-600 ring-1 ring-slate-200',
+    className: 'bg-stone-100 text-stone-600 ring-1 ring-stone-200',
   };
 }
 
@@ -644,7 +644,7 @@ export default function InteractiveDemoPage() {
                   'inline-flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition sm:text-sm',
                   isActive
                     ? 'border-emerald-700 bg-emerald-700 text-white shadow-sm'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/60'
+                    : 'border-stone-200 bg-white text-stone-700 hover:border-emerald-300 hover:bg-emerald-50/60'
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -697,18 +697,18 @@ export default function InteractiveDemoPage() {
                 onClick={() => setActiveTab('students')}
                 className="text-left transition "
               >
-                <Card className="h-full rounded-lg border-slate-200 bg-white shadow-sm hover:border-emerald-300">
+                <Card className="h-full rounded-lg border-stone-200 bg-white shadow-sm hover:border-emerald-300">
                   <CardContent className="p-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
                         Registered Students
                       </span>
                       <Users className="h-4 w-4 text-emerald-700" aria-hidden="true" />
                     </div>
-                    <p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900">
+                    <p className="mt-2 text-2xl font-bold tabular-nums text-stone-900">
                       {students.length}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-stone-500">
                       {allergyCount} with allergy safeguards →
                     </p>
                   </CardContent>
@@ -723,18 +723,18 @@ export default function InteractiveDemoPage() {
                 }}
                 className="text-left transition "
               >
-                <Card className="h-full rounded-lg border-slate-200 bg-white shadow-sm hover:border-emerald-300">
+                <Card className="h-full rounded-lg border-stone-200 bg-white shadow-sm hover:border-emerald-300">
                   <CardContent className="p-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
                         Inventory Items
                       </span>
                       <Package className="h-4 w-4 text-sky-700" aria-hidden="true" />
                     </div>
-                    <p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900">
+                    <p className="mt-2 text-2xl font-bold tabular-nums text-stone-900">
                       {inventory.length}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-stone-500">
                       {lowStockItems.length} low stock · {expiring7Items.length} expiring in 7d →
                     </p>
                   </CardContent>
@@ -746,18 +746,18 @@ export default function InteractiveDemoPage() {
                 onClick={() => setActiveTab('menus')}
                 className="text-left transition "
               >
-                <Card className="h-full rounded-lg border-slate-200 bg-white shadow-sm hover:border-emerald-300">
+                <Card className="h-full rounded-lg border-stone-200 bg-white shadow-sm hover:border-emerald-300">
                   <CardContent className="p-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
                         Weekly Servings
                       </span>
                       <Calendar className="h-4 w-4 text-violet-700" aria-hidden="true" />
                     </div>
-                    <p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900">
+                    <p className="mt-2 text-2xl font-bold tabular-nums text-stone-900">
                       {totalServings.toLocaleString('en-IN')}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-stone-500">
                       {menus.length} school days scheduled →
                     </p>
                   </CardContent>
@@ -769,18 +769,18 @@ export default function InteractiveDemoPage() {
                 onClick={() => setActiveTab('orders')}
                 className="text-left transition "
               >
-                <Card className="h-full rounded-lg border-slate-200 bg-white shadow-sm hover:border-emerald-300">
+                <Card className="h-full rounded-lg border-stone-200 bg-white shadow-sm hover:border-emerald-300">
                   <CardContent className="p-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
                         Procurement Spend
                       </span>
                       <ShoppingCart className="h-4 w-4 text-amber-700" aria-hidden="true" />
                     </div>
-                    <p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900">
+                    <p className="mt-2 text-2xl font-bold tabular-nums text-stone-900">
                       ₹{procurementSpend.toLocaleString('en-IN')}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-stone-500">
                       {openOrdersCount} open PO{openOrdersCount === 1 ? '' : 's'} →
                     </p>
                   </CardContent>
@@ -790,33 +790,33 @@ export default function InteractiveDemoPage() {
 
             {/* Readiness & Efficiency Bars */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <Card className="rounded-lg border-slate-200 bg-white shadow-sm">
+              <Card className="rounded-lg border-stone-200 bg-white shadow-sm">
                 <CardContent className="space-y-3 p-5">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-bold text-slate-900">
+                    <h2 className="text-sm font-bold text-stone-900">
                       Inventory Stock Readiness
                     </h2>
                     <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200">
                       {healthyStockPct}% Healthy
                     </span>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-stone-200">
                     <div
                       className="h-full rounded-full bg-emerald-600 transition-all"
                       style={{ width: `${healthyStockPct}%` }}
                     />
                   </div>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-stone-600">
                     {lowStockItems.length} of {inventory.length} ingredients are at or below
                     minimum stock levels and need reordering soon.
                   </p>
                 </CardContent>
               </Card>
 
-              <Card className="rounded-lg border-slate-200 bg-white shadow-sm">
+              <Card className="rounded-lg border-stone-200 bg-white shadow-sm">
                 <CardContent className="space-y-3 p-5">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-bold text-slate-900">
+                    <h2 className="text-sm font-bold text-stone-900">
                       Kitchen Waste Efficiency
                     </h2>
                     <span
@@ -830,7 +830,7 @@ export default function InteractiveDemoPage() {
                       {wasteRate}% Waste Rate
                     </span>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-stone-200">
                     <div
                       className={cn(
                         'h-full rounded-full transition-all',
@@ -839,7 +839,7 @@ export default function InteractiveDemoPage() {
                       style={{ width: `${Math.min(100, wasteRate * 10)}%` }}
                     />
                   </div>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-stone-600">
                     Target is under 5% waste ({totalWasted} of {totalPrepared} servings wasted,
                     est. ₹{totalWasteCost.toLocaleString('en-IN')}).
                   </p>
@@ -855,7 +855,7 @@ export default function InteractiveDemoPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="relative w-full max-w-sm">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
                   aria-hidden="true"
                 />
                 <input
@@ -863,7 +863,7 @@ export default function InteractiveDemoPage() {
                   value={studentSearch}
                   onChange={(e) => setStudentSearch(e.target.value)}
                   placeholder="Search name, grade, or allergy..."
-                  className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                  className="h-9 w-full rounded-xl border border-stone-200 bg-white pl-9 pr-3 text-xs outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                 />
               </div>
 
@@ -874,7 +874,7 @@ export default function InteractiveDemoPage() {
                   'inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition',
                   allergyOnly
                     ? 'border-rose-300 bg-rose-50 text-rose-800'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
                 )}
               >
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -890,14 +890,14 @@ export default function InteractiveDemoPage() {
                   key={student.id}
                   className={cn(
                     'rounded-lg bg-white shadow-sm',
-                    student.allergy ? 'border-rose-200' : 'border-slate-200'
+                    student.allergy ? 'border-rose-200' : 'border-stone-200'
                   )}
                 >
                   <CardContent className="space-y-2 p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-bold text-slate-900">{student.name}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-sm font-bold text-stone-900">{student.name}</p>
+                        <p className="text-xs text-stone-500">
                           {student.id} · {student.grade} · {student.mealPlan}
                         </p>
                       </div>
@@ -912,7 +912,7 @@ export default function InteractiveDemoPage() {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-600">{student.safeguardNote}</p>
+                    <p className="text-xs text-stone-600">{student.safeguardNote}</p>
                   </CardContent>
                 </Card>
               ))}
@@ -938,8 +938,8 @@ export default function InteractiveDemoPage() {
                   className={cn(
                     'rounded-lg px-3 py-1.5 text-xs font-semibold transition',
                     inventoryFilter === key
-                      ? 'bg-slate-900 text-white'
-                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      ? 'bg-stone-900 text-white'
+                      : 'border border-stone-200 bg-white text-stone-600 hover:bg-stone-50'
                   )}
                 >
                   {label}
@@ -960,14 +960,14 @@ export default function InteractiveDemoPage() {
                         ? 'border-amber-300'
                         : isLow
                         ? 'border-rose-200'
-                        : 'border-slate-200'
+                        : 'border-stone-200'
                     )}
                   >
                     <CardContent className="space-y-3 p-4">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <p className="text-sm font-bold text-slate-900">{item.name}</p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-sm font-bold text-stone-900">{item.name}</p>
+                          <p className="text-xs text-stone-500">
                             {item.category} · ₹{item.unitCost.toLocaleString('en-IN')}/{item.unit}
                           </p>
                         </div>
@@ -984,9 +984,9 @@ export default function InteractiveDemoPage() {
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold tabular-nums text-slate-800">
+                        <span className="font-semibold tabular-nums text-stone-800">
                           On hand: {item.quantity} {item.unit}{' '}
-                          <span className="font-normal text-slate-500">
+                          <span className="font-normal text-stone-500">
                             (min {item.minStock} {item.unit})
                           </span>
                         </span>
@@ -1013,8 +1013,8 @@ export default function InteractiveDemoPage() {
                               className={cn(
                                 'rounded-lg px-2.5 py-1 text-[11px] font-semibold transition',
                                 item.reordered
-                                  ? 'bg-slate-900 text-white'
-                                  : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                                  ? 'bg-stone-900 text-white'
+                                  : 'border border-stone-300 bg-white text-stone-700 hover:bg-stone-50'
                               )}
                             >
                               {item.reordered ? 'Reordered ✓' : 'Mark Reordered'}
@@ -1034,40 +1034,40 @@ export default function InteractiveDemoPage() {
         {activeTab === 'menus' && (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {menus.map((menu) => (
-              <Card key={menu.id} className="rounded-lg border-slate-200 bg-white shadow-sm">
+              <Card key={menu.id} className="rounded-lg border-stone-200 bg-white shadow-sm">
                 <CardContent className="space-y-3 p-5">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-base font-bold text-slate-900">{menu.day}</h2>
+                    <h2 className="text-base font-bold text-stone-900">{menu.day}</h2>
                     <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-violet-800 ring-1 ring-violet-200">
                       {menu.breakfastServings + menu.lunchServings} servings
                     </span>
                   </div>
 
                   <div className="space-y-2 text-xs">
-                    <div className="rounded-xl bg-slate-50 p-3">
-                      <div className="flex items-center justify-between font-semibold text-slate-700">
+                    <div className="rounded-xl bg-stone-50 p-3">
+                      <div className="flex items-center justify-between font-semibold text-stone-700">
                         <span className="inline-flex items-center gap-1.5">
                           <Utensils className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
                           Breakfast
                         </span>
-                        <span className="tabular-nums text-slate-500">
+                        <span className="tabular-nums text-stone-500">
                           {menu.breakfastServings}
                         </span>
                       </div>
-                      <p className="mt-1 font-medium text-slate-900">{menu.breakfast}</p>
+                      <p className="mt-1 font-medium text-stone-900">{menu.breakfast}</p>
                     </div>
 
-                    <div className="rounded-xl bg-slate-50 p-3">
-                      <div className="flex items-center justify-between font-semibold text-slate-700">
+                    <div className="rounded-xl bg-stone-50 p-3">
+                      <div className="flex items-center justify-between font-semibold text-stone-700">
                         <span className="inline-flex items-center gap-1.5">
                           <Utensils className="h-3.5 w-3.5 text-sky-700" aria-hidden="true" />
                           Lunch
                         </span>
-                        <span className="tabular-nums text-slate-500">
+                        <span className="tabular-nums text-stone-500">
                           {menu.lunchServings}
                         </span>
                       </div>
-                      <p className="mt-1 font-medium text-slate-900">{menu.lunch}</p>
+                      <p className="mt-1 font-medium text-stone-900">{menu.lunch}</p>
                     </div>
                   </div>
 
@@ -1083,7 +1083,7 @@ export default function InteractiveDemoPage() {
                     ))}
                   </div>
 
-                  <p className="flex items-start gap-1.5 text-[11px] text-slate-600">
+                  <p className="flex items-start gap-1.5 text-[11px] text-stone-600">
                     <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
                     <span>{menu.allergenNote}</span>
                   </p>
@@ -1097,12 +1097,12 @@ export default function InteractiveDemoPage() {
         {activeTab === 'orders' && (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {orders.map((order) => (
-              <Card key={order.id} className="rounded-lg border-slate-200 bg-white shadow-sm">
+              <Card key={order.id} className="rounded-lg border-stone-200 bg-white shadow-sm">
                 <CardContent className="space-y-3 p-5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="text-sm font-bold text-slate-900">{order.id}</p>
-                      <p className="text-xs font-medium text-slate-600">{order.vendor}</p>
+                      <p className="text-sm font-bold text-stone-900">{order.id}</p>
+                      <p className="text-xs font-medium text-stone-600">{order.vendor}</p>
                     </div>
                     <span
                       className={cn(
@@ -1118,16 +1118,16 @@ export default function InteractiveDemoPage() {
                     </span>
                   </div>
 
-                  <p className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                  <p className="rounded-xl bg-stone-50 px-3 py-2 text-xs text-stone-700">
                     {order.itemsSummary}
                   </p>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <div className="text-xs">
-                      <span className="font-extrabold tabular-nums text-slate-900">
+                      <span className="font-bold tabular-nums text-stone-900">
                         ₹{order.amount.toLocaleString('en-IN')}
                       </span>
-                      <span className="ml-2 text-slate-500">ETA: {order.eta}</span>
+                      <span className="ml-2 text-stone-500">ETA: {order.eta}</span>
                     </div>
 
                     {order.status !== 'Received' ? (
@@ -1154,26 +1154,26 @@ export default function InteractiveDemoPage() {
         {/* FOOD WASTE TAB */}
         {activeTab === 'waste' && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <Card className="rounded-lg border-slate-200 bg-white shadow-sm lg:col-span-1">
+            <Card className="rounded-lg border-stone-200 bg-white shadow-sm lg:col-span-1">
               <CardContent className="space-y-3 p-5">
                 <div className="flex items-center gap-2">
                   <Leaf className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                  <h2 className="text-sm font-bold text-slate-900">Log Sample Waste</h2>
+                  <h2 className="text-sm font-bold text-stone-900">Log Sample Waste</h2>
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-stone-500">
                   Test how logging a leftover meal updates your school&apos;s waste rate live.
                 </p>
 
                 <form onSubmit={handleAddWasteEntry} className="space-y-3">
                   <div className="space-y-1">
-                    <label htmlFor="demo-waste-day" className="block text-xs font-semibold text-slate-700">
+                    <label htmlFor="demo-waste-day" className="block text-xs font-semibold text-stone-700">
                       Day
                     </label>
                     <select
                       id="demo-waste-day"
                       value={wasteForm.day}
                       onChange={(e) => setWasteForm((p) => ({ ...p, day: e.target.value }))}
-                      className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs outline-none focus:border-emerald-500"
+                      className="h-9 w-full rounded-xl border border-stone-300 bg-white px-3 text-xs outline-none focus:border-emerald-500"
                     >
                       <option>Monday</option>
                       <option>Tuesday</option>
@@ -1184,7 +1184,7 @@ export default function InteractiveDemoPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <label htmlFor="demo-waste-meal" className="block text-xs font-semibold text-slate-700">
+                    <label htmlFor="demo-waste-meal" className="block text-xs font-semibold text-stone-700">
                       Meal Name
                     </label>
                     <input
@@ -1193,13 +1193,13 @@ export default function InteractiveDemoPage() {
                       value={wasteForm.meal}
                       onChange={(e) => setWasteForm((p) => ({ ...p, meal: e.target.value }))}
                       placeholder="e.g. Vegetable Pulao (Lunch)"
-                      className="h-9 w-full rounded-xl border border-slate-300 px-3 text-xs outline-none focus:border-emerald-500"
+                      className="h-9 w-full rounded-xl border border-stone-300 px-3 text-xs outline-none focus:border-emerald-500"
                     />
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
                     <div className="space-y-1">
-                      <label htmlFor="demo-waste-prep" className="block text-xs font-semibold text-slate-700">
+                      <label htmlFor="demo-waste-prep" className="block text-xs font-semibold text-stone-700">
                         Prepared
                       </label>
                       <input
@@ -1210,11 +1210,11 @@ export default function InteractiveDemoPage() {
                         onChange={(e) =>
                           setWasteForm((p) => ({ ...p, prepared: e.target.value }))
                         }
-                        className="h-9 w-full rounded-xl border border-slate-300 px-3 text-xs outline-none focus:border-emerald-500"
+                        className="h-9 w-full rounded-xl border border-stone-300 px-3 text-xs outline-none focus:border-emerald-500"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor="demo-waste-qty" className="block text-xs font-semibold text-slate-700">
+                      <label htmlFor="demo-waste-qty" className="block text-xs font-semibold text-stone-700">
                         Wasted
                       </label>
                       <input
@@ -1225,13 +1225,13 @@ export default function InteractiveDemoPage() {
                         onChange={(e) =>
                           setWasteForm((p) => ({ ...p, wasted: e.target.value }))
                         }
-                        className="h-9 w-full rounded-xl border border-slate-300 px-3 text-xs outline-none focus:border-emerald-500"
+                        className="h-9 w-full rounded-xl border border-stone-300 px-3 text-xs outline-none focus:border-emerald-500"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label htmlFor="demo-waste-reason" className="block text-xs font-semibold text-slate-700">
+                    <label htmlFor="demo-waste-reason" className="block text-xs font-semibold text-stone-700">
                       Reason
                     </label>
                     <select
@@ -1243,7 +1243,7 @@ export default function InteractiveDemoPage() {
                           reason: e.target.value as WasteEntry['reason'],
                         }))
                       }
-                      className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs outline-none focus:border-emerald-500"
+                      className="h-9 w-full rounded-xl border border-stone-300 bg-white px-3 text-xs outline-none focus:border-emerald-500"
                     >
                       <option value="Over-production">Over-production</option>
                       <option value="Leftover tray">Leftover tray</option>
@@ -1269,7 +1269,7 @@ export default function InteractiveDemoPage() {
             </Card>
 
             <div className="space-y-3 lg:col-span-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 bg-white px-4 py-3 text-xs">
                 <span>
                   Current Waste Rate:{' '}
                   <strong className={wasteRate <= 5 ? 'text-emerald-700' : 'text-rose-700'}>
@@ -1277,7 +1277,7 @@ export default function InteractiveDemoPage() {
                   </strong>{' '}
                   ({totalWasted} of {totalPrepared} servings)
                 </span>
-                <span className="font-semibold text-slate-700">
+                <span className="font-semibold text-stone-700">
                   Est. Loss: ₹{totalWasteCost.toLocaleString('en-IN')}
                 </span>
               </div>
@@ -1287,13 +1287,13 @@ export default function InteractiveDemoPage() {
                   ((entry.wasted / Math.max(entry.prepared, 1)) * 100).toFixed(1)
                 );
                 return (
-                  <Card key={entry.id} className="rounded-lg border-slate-200 bg-white shadow-sm">
+                  <Card key={entry.id} className="rounded-lg border-stone-200 bg-white shadow-sm">
                     <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
                       <div>
-                        <p className="text-sm font-bold text-slate-900">
-                          {entry.meal} · <span className="font-medium text-slate-500">{entry.day}</span>
+                        <p className="text-sm font-bold text-stone-900">
+                          {entry.meal} · <span className="font-medium text-stone-500">{entry.day}</span>
                         </p>
-                        <p className="text-xs text-slate-600">
+                        <p className="text-xs text-stone-600">
                           {entry.wasted} wasted out of {entry.prepared} prepared · {entry.reason}
                         </p>
                       </div>
@@ -1308,7 +1308,7 @@ export default function InteractiveDemoPage() {
                         >
                           {entryPct}%
                         </span>
-                        <p className="mt-1 text-xs font-semibold tabular-nums text-slate-700">
+                        <p className="mt-1 text-xs font-semibold tabular-nums text-stone-700">
                           ₹{entry.estCost.toLocaleString('en-IN')}
                         </p>
                       </div>

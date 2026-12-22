@@ -163,7 +163,7 @@ export function Sidebar({
   const showLabels = !isCollapsed || isMobileOpen;
 
   const navContent = (
-    <div className="relative flex h-full min-h-0 flex-col bg-emerald-950 text-slate-200">
+    <div className="relative flex h-full min-h-0 flex-col bg-emerald-950 text-stone-200">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-15"
@@ -198,7 +198,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => setIsMobileOpen(false)}
-          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white lg:hidden"
+          className="rounded-lg p-1.5 text-stone-400 transition hover:bg-white/10 hover:text-white lg:hidden"
           aria-label="Close navigation menu"
         >
           <X className="h-5 w-5" aria-hidden="true" />
@@ -256,7 +256,7 @@ export function Sidebar({
               <div
                 key={item.href}
                 className={cn(
-                  'flex select-none items-center gap-3 rounded-xl px-3 py-2 text-xs text-slate-500 opacity-45 cursor-not-allowed',
+                  'flex select-none items-center gap-3 rounded-xl px-3 py-2 text-xs text-stone-500 opacity-45 cursor-not-allowed',
                   !showLabels && 'justify-center px-2'
                 )}
                 title={`Restricted: Requires ${item.requiredPermission}`}
@@ -283,7 +283,7 @@ export function Sidebar({
                 'group flex select-none items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium transition-all duration-150',
                 isActive
                   ? 'bg-emerald-900 font-semibold text-white shadow-md  ring-1 ring-emerald-300/30'
-                  : 'text-slate-300 hover:bg-white/[0.08] hover:text-white',
+                  : 'text-stone-300 hover:bg-white/[0.08] hover:text-white',
                 !showLabels && 'justify-center px-2'
               )}
               title={item.title}
@@ -293,7 +293,7 @@ export function Sidebar({
                   'h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105',
                   isActive
                     ? 'text-white'
-                    : 'text-slate-400 group-hover:text-emerald-300'
+                    : 'text-stone-400 group-hover:text-emerald-300'
                 )}
                 aria-hidden="true"
               />
@@ -320,7 +320,7 @@ export function Sidebar({
       </nav>
 
       {/* Sidebar Footer */}
-      <div className="relative z-10 shrink-0 border-t border-white/10 bg-slate-950/45 p-3 ">
+      <div className="relative z-10 shrink-0 border-t border-white/10 bg-stone-950/45 p-3 ">
         {showLabels ? (
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -331,7 +331,7 @@ export function Sidebar({
                 <span className="truncate text-[11px] font-semibold text-white">
                   {activeRole}
                 </span>
-                <span className="truncate text-[10px] text-slate-400">
+                <span className="truncate text-[10px] text-stone-400">
                   {workspaceLabel}
                 </span>
               </div>
@@ -340,7 +340,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={() => setIsCollapsed(!isCollapsed)}
-              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white lg:flex"
+              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-stone-400 transition hover:bg-white/10 hover:text-white lg:flex"
               aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -350,7 +350,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => setIsCollapsed(false)}
-            className="hidden w-full items-center justify-center rounded-lg py-2 text-slate-400 transition hover:bg-white/10 hover:text-white lg:flex"
+            className="hidden w-full items-center justify-center rounded-lg py-2 text-stone-400 transition hover:bg-white/10 hover:text-white lg:flex"
             aria-label="Expand sidebar"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -373,7 +373,7 @@ export function Sidebar({
 
       {isMobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-950/65  transition-opacity lg:hidden"
+          className="fixed inset-0 z-40 bg-stone-950/65  transition-opacity lg:hidden"
           onClick={() => setIsMobileOpen(false)}
           aria-hidden="true"
         />

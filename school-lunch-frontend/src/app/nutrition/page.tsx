@@ -133,8 +133,8 @@ function extractFieldErrors(details: unknown): Record<string, string> {
 function ComplianceBadge({ compliance }: { compliance?: NutrientCompliance }) {
   if (!compliance || compliance.status === 'no_limit') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-slate-600">
-        <MinusCircle className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-stone-100 px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-stone-600">
+        <MinusCircle className="h-3.5 w-3.5 shrink-0 text-stone-400" aria-hidden="true" />
         <span>NO LIMIT</span>
       </span>
     );
@@ -655,10 +655,10 @@ export default function NutritionPage() {
               <Utensils className="h-3 w-3 shrink-0" aria-hidden="true" />
               Nutrition &amp; Compliance
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Nutrition Management
             </h1>
-            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
               Manage food item macros, configure jurisdiction guidelines, and evaluate school meals against targets.
             </p>
           </div>
@@ -669,7 +669,7 @@ export default function NutritionPage() {
                 type="button"
                 onClick={openCreateFoodItem}
                 leftIcon={<Plus className="h-4 w-4" />}
-                className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400"
+                className="bg-emerald-500 font-semibold text-stone-950 shadow-sm  hover:bg-emerald-400"
               >
                 Add Food Item
               </Button>
@@ -679,7 +679,7 @@ export default function NutritionPage() {
                 type="button"
                 onClick={openCreateGuideline}
                 leftIcon={<Plus className="h-4 w-4" />}
-                className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400"
+                className="bg-emerald-500 font-semibold text-stone-950 shadow-sm  hover:bg-emerald-400"
               >
                 Add Guideline
               </Button>
@@ -689,7 +689,7 @@ export default function NutritionPage() {
       </div>
 
       {/* Navigation Pill Tabs */}
-      <div className="rounded-lg border border-slate-200/90 bg-white p-2 shadow-sm ">
+      <div className="rounded-lg border border-stone-200 bg-white p-2 shadow-sm ">
         <div role="tablist" aria-label="Nutrition Sections" className="flex flex-wrap gap-2">
           {TABS.map(({ id, label, icon: Icon }) => {
             const isSelected = activeTab === id;
@@ -703,7 +703,7 @@ export default function NutritionPage() {
                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm ${
                   isSelected
                     ? 'bg-emerald-900 text-white shadow-md '
-                    : 'bg-slate-100/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                    : 'bg-stone-100/80 text-stone-700 hover:bg-emerald-50 hover:text-emerald-800'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -734,9 +734,9 @@ export default function NutritionPage() {
             />
           </div>
 
-          <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+          <Card className="overflow-hidden rounded-xl border-stone-200 bg-white shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 px-5 py-4">
+              <div className="flex items-center gap-2 text-sm font-bold text-stone-900">
                 <Apple className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
                 <span>Food Items Database</span>
               </div>
@@ -764,57 +764,57 @@ export default function NutritionPage() {
               ) : (
                 <>
                   <div className="overflow-x-auto">
-                    <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
-                      <thead className="bg-slate-50/90">
+                    <table className="w-full border-collapse divide-y divide-stone-100 text-left text-sm">
+                      <thead className="bg-stone-50">
                         <tr>
-                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Food Item
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Serving
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Calories
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Protein
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Carbs
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Fats
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Fibre
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Actions
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 text-slate-800">
+                      <tbody className="divide-y divide-stone-100 text-stone-800">
                         {foodItems.map((item) => (
                           <tr key={item._id} className="transition-colors hover:bg-emerald-50/40">
-                            <td className="px-4 py-3 font-semibold text-slate-900">
+                            <td className="px-4 py-3 font-semibold text-stone-900">
                               <div className="break-words">{item.name}</div>
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                            <td className="whitespace-nowrap px-4 py-3 text-stone-600">
                               {item.servingSize} {item.servingUnit}
                             </td>
                             <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-medium text-emerald-800">
                               {item.calories} kcal
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-700">
+                            <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-stone-700">
                               {item.protein} g
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-700">
+                            <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-stone-700">
                               {item.carbohydrates} g
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-700">
+                            <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-stone-700">
                               {item.fats} g
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-700">
+                            <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-stone-700">
                               {item.fibre} g
                             </td>
                             <td className="whitespace-nowrap px-4 py-3 text-right">
@@ -850,17 +850,17 @@ export default function NutritionPage() {
                   </div>
 
                   {foodMeta && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 text-xs text-slate-600">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 bg-stone-50 px-5 py-3.5 text-xs text-stone-600">
                       <div>
                         Showing{' '}
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-stone-900">
                           {foodMeta.total === 0 ? 0 : Math.min((foodPage - 1) * foodLimit + 1, foodMeta.total)}
                         </span>{' '}
                         to{' '}
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-stone-900">
                           {Math.min(foodPage * foodLimit, foodMeta.total)}
                         </span>{' '}
-                        of <span className="font-semibold text-slate-900">{foodMeta.total}</span> food items
+                        of <span className="font-semibold text-stone-900">{foodMeta.total}</span> food items
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <Button
@@ -873,7 +873,7 @@ export default function NutritionPage() {
                         >
                           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                         </Button>
-                        <span className="whitespace-nowrap px-2 font-medium text-slate-700">
+                        <span className="whitespace-nowrap px-2 font-medium text-stone-700">
                           Page {foodPage} of {foodMeta.totalPages || 1}
                         </span>
                         <Button
@@ -916,9 +916,9 @@ export default function NutritionPage() {
             />
           </div>
 
-          <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+          <Card className="overflow-hidden rounded-xl border-stone-200 bg-white shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 px-5 py-4">
+              <div className="flex items-center gap-2 text-sm font-bold text-stone-900">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
                 <span>Nutrition Guidelines</span>
               </div>
@@ -946,39 +946,39 @@ export default function NutritionPage() {
               ) : (
                 <>
                   <div className="overflow-x-auto">
-                    <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
-                      <thead className="bg-slate-50/90">
+                    <table className="w-full border-collapse divide-y divide-stone-100 text-left text-sm">
+                      <thead className="bg-stone-50">
                         <tr>
-                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Guideline Name
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Jurisdiction
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Grade Group
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Meal Type
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Nutrient Target Limits
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Actions
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 text-slate-800">
+                      <tbody className="divide-y divide-stone-100 text-stone-800">
                         {guidelines.map((g) => (
                           <tr key={g._id} className="transition-colors hover:bg-emerald-50/40">
-                            <td className="px-4 py-3 font-semibold text-slate-900">
+                            <td className="px-4 py-3 font-semibold text-stone-900">
                               <div className="break-words">{g.name}</div>
                             </td>
-                            <td className="px-4 py-3 text-slate-600">
+                            <td className="px-4 py-3 text-stone-600">
                               <div className="break-words">{g.jurisdiction}</div>
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                            <td className="whitespace-nowrap px-4 py-3 text-stone-600">
                               {g.gradeGroup}
                             </td>
                             <td className="whitespace-nowrap px-4 py-3">
@@ -986,30 +986,30 @@ export default function NutritionPage() {
                                 {g.mealType}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-xs text-slate-600">
+                            <td className="px-4 py-3 text-xs text-stone-600">
                               <div className="flex max-w-md flex-wrap gap-1.5">
                                 {g.limits?.calories && (g.limits.calories.min != null || g.limits.calories.max != null) && (
-                                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono whitespace-nowrap">
+                                  <span className="rounded-md bg-stone-100 px-2 py-0.5 font-mono whitespace-nowrap">
                                     Cal: {g.limits.calories.min ?? '0'}–{g.limits.calories.max ?? '∞'}
                                   </span>
                                 )}
                                 {g.limits?.protein && (g.limits.protein.min != null || g.limits.protein.max != null) && (
-                                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono whitespace-nowrap">
+                                  <span className="rounded-md bg-stone-100 px-2 py-0.5 font-mono whitespace-nowrap">
                                     Prot: {g.limits.protein.min ?? '0'}–{g.limits.protein.max ?? '∞'}g
                                   </span>
                                 )}
                                 {g.limits?.carbohydrates && (g.limits.carbohydrates.min != null || g.limits.carbohydrates.max != null) && (
-                                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono whitespace-nowrap">
+                                  <span className="rounded-md bg-stone-100 px-2 py-0.5 font-mono whitespace-nowrap">
                                     Carb: {g.limits.carbohydrates.min ?? '0'}–{g.limits.carbohydrates.max ?? '∞'}g
                                   </span>
                                 )}
                                 {g.limits?.fats && (g.limits.fats.min != null || g.limits.fats.max != null) && (
-                                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono whitespace-nowrap">
+                                  <span className="rounded-md bg-stone-100 px-2 py-0.5 font-mono whitespace-nowrap">
                                     Fat: {g.limits.fats.min ?? '0'}–{g.limits.fats.max ?? '∞'}g
                                   </span>
                                 )}
                                 {g.limits?.fibre && (g.limits.fibre.min != null || g.limits.fibre.max != null) && (
-                                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono whitespace-nowrap">
+                                  <span className="rounded-md bg-stone-100 px-2 py-0.5 font-mono whitespace-nowrap">
                                     Fibre: {g.limits.fibre.min ?? '0'}–{g.limits.fibre.max ?? '∞'}g
                                   </span>
                                 )}
@@ -1048,17 +1048,17 @@ export default function NutritionPage() {
                   </div>
 
                   {guidelinesMeta && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 text-xs text-slate-600">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 bg-stone-50 px-5 py-3.5 text-xs text-stone-600">
                       <div>
                         Showing{' '}
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-stone-900">
                           {guidelinesMeta.total === 0 ? 0 : Math.min((guidelinePage - 1) * guidelineLimit + 1, guidelinesMeta.total)}
                         </span>{' '}
                         to{' '}
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-stone-900">
                           {Math.min(guidelinePage * guidelineLimit, guidelinesMeta.total)}
                         </span>{' '}
-                        of <span className="font-semibold text-slate-900">{guidelinesMeta.total}</span> guidelines
+                        of <span className="font-semibold text-stone-900">{guidelinesMeta.total}</span> guidelines
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <Button
@@ -1071,7 +1071,7 @@ export default function NutritionPage() {
                         >
                           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                         </Button>
-                        <span className="whitespace-nowrap px-2 font-medium text-slate-700">
+                        <span className="whitespace-nowrap px-2 font-medium text-stone-700">
                           Page {guidelinePage} of {guidelinesMeta.totalPages || 1}
                         </span>
                         <Button
@@ -1099,7 +1099,7 @@ export default function NutritionPage() {
       ────────────────────────────────────────────────────────────────────────── */}
       {activeTab === 'evaluate' && (
         <div className="min-w-0 space-y-6">
-          <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
+          <Card className="rounded-xl border-stone-200 bg-white shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <Calculator className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -1112,7 +1112,7 @@ export default function NutritionPage() {
             <CardContent className="space-y-5">
               {/* Guideline Selector */}
               <div className="max-w-md space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-stone-700">
                   Target Nutrition Guideline <span className="ml-0.5 text-rose-500">*</span>
                 </label>
                 <Select
@@ -1135,7 +1135,7 @@ export default function NutritionPage() {
 
               {/* Food Items & Servings List */}
               <div className="space-y-3">
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-stone-700">
                   Meal Food Items &amp; Servings <span className="ml-0.5 text-rose-500">*</span>
                 </label>
 
@@ -1145,7 +1145,7 @@ export default function NutritionPage() {
                     return (
                       <div
                         key={index}
-                        className="flex min-w-0 flex-col items-stretch gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 sm:flex-row sm:flex-wrap sm:items-center"
+                        className="flex min-w-0 flex-col items-stretch gap-3 rounded-lg border border-stone-200 bg-stone-50 p-3.5 sm:flex-row sm:flex-wrap sm:items-center"
                       >
                         <div className="min-w-0 flex-1">
                           <Select
@@ -1170,7 +1170,7 @@ export default function NutritionPage() {
                             onChange={(e) => updateMealItemRow(index, 'servings', parseFloat(e.target.value) || 0)}
                             placeholder="Servings"
                           />
-                          <span className="whitespace-nowrap text-xs text-slate-500">
+                          <span className="whitespace-nowrap text-xs text-stone-500">
                             {selectedItemInfo ? `servings (${selectedItemInfo.servingUnit})` : 'servings'}
                           </span>
                         </div>
@@ -1182,7 +1182,7 @@ export default function NutritionPage() {
                             size="icon-sm"
                             onClick={() => removeMealItemRow(index)}
                             aria-label="Remove item"
-                            className="shrink-0 self-end text-slate-400 hover:text-rose-600 sm:self-auto"
+                            className="shrink-0 self-end text-stone-400 hover:text-rose-600 sm:self-auto"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </Button>
@@ -1236,7 +1236,7 @@ export default function NutritionPage() {
               </div>
 
               {/* Compliance Breakdown Table */}
-              <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
+              <Card className="overflow-hidden rounded-xl border-stone-200 bg-white shadow-sm">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
                     <Activity className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -1248,106 +1248,106 @@ export default function NutritionPage() {
                 </CardHeader>
                 <CardContent className="p-0">
                   <div className="overflow-x-auto">
-                    <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
-                      <thead className="bg-slate-50/90">
+                    <table className="w-full border-collapse divide-y divide-stone-100 text-left text-sm">
+                      <thead className="bg-stone-50">
                         <tr>
-                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Nutrient
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Total in Meal
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Per Serving (Avg)
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Guideline Target
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Compliance Status
                           </th>
-                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
                             Explanation
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 text-slate-800">
+                      <tbody className="divide-y divide-stone-100 text-stone-800">
                         {/* Calories */}
                         <tr className="transition-colors hover:bg-emerald-50/40">
-                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900">Calories</td>
+                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-stone-900">Calories</td>
                           <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-medium">{evalResult.totals.calories} kcal</td>
-                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.calories} kcal</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-stone-500">{evalResult.perServing.calories} kcal</td>
                           <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
                             {evalResult.compliance.calories?.min ?? '0'} – {evalResult.compliance.calories?.max ?? '∞'} kcal
                           </td>
                           <td className="whitespace-nowrap px-4 py-3">
                             <ComplianceBadge compliance={evalResult.compliance.calories} />
                           </td>
-                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-slate-600">
+                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-stone-600">
                             {evalResult.compliance.calories?.message}
                           </td>
                         </tr>
 
                         {/* Protein */}
                         <tr className="transition-colors hover:bg-emerald-50/40">
-                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900">Protein</td>
+                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-stone-900">Protein</td>
                           <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-medium">{evalResult.totals.protein} g</td>
-                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.protein} g</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-stone-500">{evalResult.perServing.protein} g</td>
                           <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
                             {evalResult.compliance.protein?.min ?? '0'} – {evalResult.compliance.protein?.max ?? '∞'} g
                           </td>
                           <td className="whitespace-nowrap px-4 py-3">
                             <ComplianceBadge compliance={evalResult.compliance.protein} />
                           </td>
-                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-slate-600">
+                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-stone-600">
                             {evalResult.compliance.protein?.message}
                           </td>
                         </tr>
 
                         {/* Carbohydrates */}
                         <tr className="transition-colors hover:bg-emerald-50/40">
-                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900">Carbohydrates</td>
+                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-stone-900">Carbohydrates</td>
                           <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-medium">{evalResult.totals.carbohydrates} g</td>
-                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.carbohydrates} g</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-stone-500">{evalResult.perServing.carbohydrates} g</td>
                           <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
                             {evalResult.compliance.carbohydrates?.min ?? '0'} – {evalResult.compliance.carbohydrates?.max ?? '∞'} g
                           </td>
                           <td className="whitespace-nowrap px-4 py-3">
                             <ComplianceBadge compliance={evalResult.compliance.carbohydrates} />
                           </td>
-                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-slate-600">
+                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-stone-600">
                             {evalResult.compliance.carbohydrates?.message}
                           </td>
                         </tr>
 
                         {/* Fats */}
                         <tr className="transition-colors hover:bg-emerald-50/40">
-                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900">Fats</td>
+                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-stone-900">Fats</td>
                           <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-medium">{evalResult.totals.fats} g</td>
-                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.fats} g</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-stone-500">{evalResult.perServing.fats} g</td>
                           <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
                             {evalResult.compliance.fats?.min ?? '0'} – {evalResult.compliance.fats?.max ?? '∞'} g
                           </td>
                           <td className="whitespace-nowrap px-4 py-3">
                             <ComplianceBadge compliance={evalResult.compliance.fats} />
                           </td>
-                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-slate-600">
+                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-stone-600">
                             {evalResult.compliance.fats?.message}
                           </td>
                         </tr>
 
                         {/* Fibre */}
                         <tr className="transition-colors hover:bg-emerald-50/40">
-                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900">Fibre</td>
+                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-stone-900">Fibre</td>
                           <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-medium">{evalResult.totals.fibre} g</td>
-                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-slate-500">{evalResult.perServing.fibre} g</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-stone-500">{evalResult.perServing.fibre} g</td>
                           <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
                             {evalResult.compliance.fibre?.min ?? '0'} – {evalResult.compliance.fibre?.max ?? '∞'} g
                           </td>
                           <td className="whitespace-nowrap px-4 py-3">
                             <ComplianceBadge compliance={evalResult.compliance.fibre} />
                           </td>
-                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-slate-600">
+                          <td className="min-w-[160px] break-words px-4 py-3 text-xs text-stone-600">
                             {evalResult.compliance.fibre?.message}
                           </td>
                         </tr>
@@ -1432,7 +1432,7 @@ export default function NutritionPage() {
       >
         <form onSubmit={handleFoodSubmit(onFoodSubmit)} className="space-y-4">
           <div className="min-w-0 space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-stone-700">
               Food Item Name <span className="ml-0.5 text-rose-500">*</span>
             </label>
             <Input
@@ -1444,7 +1444,7 @@ export default function NutritionPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="min-w-0 space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Serving Size <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
@@ -1457,7 +1457,7 @@ export default function NutritionPage() {
             </div>
 
             <div className="min-w-0 space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Serving Unit <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
@@ -1470,7 +1470,7 @@ export default function NutritionPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="min-w-0 space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Calories (kcal) <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
@@ -1483,7 +1483,7 @@ export default function NutritionPage() {
             </div>
 
             <div className="min-w-0 space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Protein (g) <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
@@ -1496,7 +1496,7 @@ export default function NutritionPage() {
             </div>
 
             <div className="min-w-0 space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Carbohydrates (g) <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
@@ -1511,7 +1511,7 @@ export default function NutritionPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="min-w-0 space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Fats (g) <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
@@ -1524,7 +1524,7 @@ export default function NutritionPage() {
             </div>
 
             <div className="min-w-0 space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Fibre (g) <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
@@ -1537,7 +1537,7 @@ export default function NutritionPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-stone-100 pt-3">
             <Button type="button" variant="outline" onClick={closeFoodModal}>
               Cancel
             </Button>
@@ -1569,7 +1569,7 @@ export default function NutritionPage() {
       >
         <form onSubmit={handleGuidelineSubmit(onGuidelineSubmit)} className="space-y-4">
           <div className="min-w-0 space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-stone-700">
               Guideline Name <span className="ml-0.5 text-rose-500">*</span>
             </label>
             <Input
@@ -1581,7 +1581,7 @@ export default function NutritionPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="min-w-0 space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Jurisdiction <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
@@ -1592,7 +1592,7 @@ export default function NutritionPage() {
             </div>
 
             <div className="min-w-0 space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Grade Group <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Input
@@ -1603,7 +1603,7 @@ export default function NutritionPage() {
             </div>
 
             <div className="min-w-0 space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-stone-700">
                 Meal Type <span className="ml-0.5 text-rose-500">*</span>
               </label>
               <Select {...guidelineRegister('mealType')} error={guidelineErrors.mealType?.message}>
@@ -1616,18 +1616,18 @@ export default function NutritionPage() {
             </div>
           </div>
 
-          <div className="border-t border-slate-100 pt-3">
-            <h4 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-900">
+          <div className="border-t border-stone-100 pt-3">
+            <h4 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-stone-900">
               Configurable Nutrient Limits (Min / Max)
             </h4>
-            <p className="mb-3 break-words text-xs text-slate-500">
+            <p className="mb-3 break-words text-xs text-stone-500">
               Leave blank if no minimum or maximum limit applies. Limits are fully configurable and never hardcoded.
             </p>
 
             <div className="space-y-3 rounded-lg border border-emerald-200/70 bg-emerald-50/40 p-4">
               {/* Calories */}
               <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-3">
-                <span className="text-xs font-semibold text-slate-700">Calories (kcal)</span>
+                <span className="text-xs font-semibold text-stone-700">Calories (kcal)</span>
                 <Input
                   type="number"
                   step="any"
@@ -1644,7 +1644,7 @@ export default function NutritionPage() {
 
               {/* Protein */}
               <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-3">
-                <span className="text-xs font-semibold text-slate-700">Protein (g)</span>
+                <span className="text-xs font-semibold text-stone-700">Protein (g)</span>
                 <Input
                   type="number"
                   step="any"
@@ -1661,7 +1661,7 @@ export default function NutritionPage() {
 
               {/* Carbohydrates */}
               <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-3">
-                <span className="text-xs font-semibold text-slate-700">Carbohydrates (g)</span>
+                <span className="text-xs font-semibold text-stone-700">Carbohydrates (g)</span>
                 <Input
                   type="number"
                   step="any"
@@ -1678,7 +1678,7 @@ export default function NutritionPage() {
 
               {/* Fats */}
               <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-3">
-                <span className="text-xs font-semibold text-slate-700">Fats (g)</span>
+                <span className="text-xs font-semibold text-stone-700">Fats (g)</span>
                 <Input
                   type="number"
                   step="any"
@@ -1695,7 +1695,7 @@ export default function NutritionPage() {
 
               {/* Fibre */}
               <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-3">
-                <span className="text-xs font-semibold text-slate-700">Fibre (g)</span>
+                <span className="text-xs font-semibold text-stone-700">Fibre (g)</span>
                 <Input
                   type="number"
                   step="any"
@@ -1712,7 +1712,7 @@ export default function NutritionPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-stone-100 pt-3">
             <Button type="button" variant="outline" onClick={closeGuidelineModal}>
               Cancel
             </Button>

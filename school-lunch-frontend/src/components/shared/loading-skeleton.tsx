@@ -8,7 +8,7 @@ export function Skeleton({
   return (
     <div
       className={cn(
-        'animate-pulse rounded-md bg-slate-200/80 dark:bg-slate-800',
+        'animate-pulse rounded-md bg-stone-200/80 dark:bg-stone-800',
         className
       )}
       {...props}
@@ -25,13 +25,13 @@ export function TableSkeleton({
 }) {
   return (
     <div className="w-full space-y-3">
-      <div className="flex gap-4 border-b border-slate-200 pb-3">
+      <div className="flex gap-4 border-b border-stone-200 pb-3">
         {Array.from({ length: columns }).map((_, i) => (
           <Skeleton key={i} className="h-4 flex-1" />
         ))}
       </div>
       {Array.from({ length: rows }).map((_, r) => (
-        <div key={r} className="flex gap-4 py-3 border-b border-slate-100">
+        <div key={r} className="flex gap-4 py-3 border-b border-stone-100">
           {Array.from({ length: columns }).map((_, c) => (
             <Skeleton
               key={c}
@@ -50,7 +50,7 @@ export function CardGridSkeleton({ count = 4 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="rounded-xl border border-slate-200 bg-white p-5 space-y-3"
+          className="rounded-xl border border-stone-200 bg-white p-5 space-y-3"
         >
           <div className="flex justify-between items-center">
             <Skeleton className="h-3 w-24" />

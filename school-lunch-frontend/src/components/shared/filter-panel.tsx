@@ -44,7 +44,7 @@ export function FilterPanel({
     Object.values(selectedFilters).some((v) => v !== '' && v !== 'all');
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs mb-4">
+    <div className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-xs mb-4">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         {onSearchChange && (
           <div className="w-full md:w-80">
@@ -53,7 +53,7 @@ export function FilterPanel({
               placeholder={searchPlaceholder}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              leftIcon={<Search className="w-4 h-4 text-slate-400" />}
+              leftIcon={<Search className="w-4 h-4 text-stone-400" />}
             />
           </div>
         )}
@@ -64,7 +64,7 @@ export function FilterPanel({
               <select
                 value={selectedFilters[filter.key] || 'all'}
                 onChange={(e) => onFilterChange && onFilterChange(filter.key, e.target.value)}
-                className="h-9 w-full appearance-none rounded-lg border border-slate-300 bg-white px-3 py-1 pr-8 text-xs font-medium text-slate-700 shadow-2xs hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700 cursor-pointer"
+                className="h-9 w-full appearance-none rounded-lg border border-stone-300 bg-white px-3 py-1 pr-8 text-xs font-medium text-stone-700 shadow-2xs hover:border-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-700 cursor-pointer"
               >
                 <option value="all">All {filter.label}</option>
                 {filter.options.map((opt) => (
@@ -85,7 +85,7 @@ export function FilterPanel({
               size="sm"
               onClick={onResetFilters}
               leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
-              className="text-xs text-slate-600 hover:text-slate-900"
+              className="text-xs text-stone-600 hover:text-stone-900"
             >
               Reset
             </Button>

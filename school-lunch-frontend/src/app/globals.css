@@ -167,3 +167,28 @@
 }
 /* Crisp aligned digits for tables, stock counts, and waste totals */
 table, th, td, [data-tabular] { font-variant-numeric: tabular-nums; }
+
+/* nk-realism-polish */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+table,
+th,
+td,
+[data-tabular] {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background-color: #d1fae5;
+  color: #064e3b;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d6d3d1 transparent;
+}

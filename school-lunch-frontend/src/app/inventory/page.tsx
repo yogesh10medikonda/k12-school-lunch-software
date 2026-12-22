@@ -562,10 +562,10 @@ export default function InventoryPage() {
               <PackageOpen className="h-3 w-3 shrink-0" aria-hidden="true" />
               Stock Ledger &amp; Expiry Control
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Inventory &amp; Ingredient Stock Control
             </h1>
-            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
               Real-time stock ledger, non-negative stock movements, and expiry alerts.
             </p>
           </div>
@@ -587,7 +587,7 @@ export default function InventoryPage() {
                 type="button"
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={openCreate}
-                className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 motion-reduce:transition-none"
+                className="bg-emerald-500 font-semibold text-stone-950 shadow-sm  hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 motion-reduce:transition-none"
               >
                 Add Ingredient
               </Button>
@@ -601,7 +601,7 @@ export default function InventoryPage() {
         <Card className="overflow-hidden rounded-xl border-amber-200/90 bg-amber-50 shadow-sm">
           <CardHeader className="border-b border-amber-100/80 pb-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle className="flex items-center gap-2 text-base font-bold text-slate-900 sm:text-lg">
+              <CardTitle className="flex items-center gap-2 text-base font-bold text-stone-900 sm:text-lg">
                 <span className="inline-flex rounded-lg bg-amber-100 p-2 text-amber-700 ring-1 ring-amber-200/80">
                   <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </span>
@@ -721,9 +721,9 @@ export default function InventoryPage() {
       </div>
 
       {/* Ingredients Table */}
-      <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+      <Card className="overflow-hidden rounded-xl border-stone-200 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 px-5 py-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-stone-900">
             <PackageOpen className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
             <span>Ingredient Ledger</span>
           </div>
@@ -753,9 +753,9 @@ export default function InventoryPage() {
           ) : (
             <>
               <div className="nk-table-scroll">
-                <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
-                  <thead className="bg-slate-50/90">
-                    <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <table className="w-full border-collapse divide-y divide-stone-100 text-left text-sm">
+                  <thead className="bg-stone-50">
+                    <tr className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                       <th className="whitespace-nowrap px-4 py-3 text-left">Name</th>
                       <th className="whitespace-nowrap px-4 py-3 text-left">Category</th>
                       <th className="whitespace-nowrap px-4 py-3 text-left">Qty / Unit</th>
@@ -765,28 +765,28 @@ export default function InventoryPage() {
                       <th className="whitespace-nowrap px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-800">
+                  <tbody className="divide-y divide-stone-100 text-stone-800">
                     {ingredients.map((ingredient) => (
                       <tr
                         key={ingredient._id}
                         className="transition-colors hover:bg-emerald-50/40 motion-reduce:transition-none"
                       >
-                        <td className="px-4 py-3 font-semibold text-slate-900">
+                        <td className="px-4 py-3 font-semibold text-stone-900">
                           <div className="break-words">{ingredient.name}</div>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-slate-700">
+                        <td className="whitespace-nowrap px-4 py-3 text-stone-700">
                           {ingredient.category || '—'}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold tabular-nums text-slate-900">
+                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold tabular-nums text-stone-900">
                           {formatQty(ingredient.quantity)} {ingredient.unit}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs tabular-nums text-slate-600">
+                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs tabular-nums text-stone-600">
                           {formatQty(ingredient.minStockLevel)} {ingredient.unit}
                         </td>
                         <td className="px-4 py-3">
                           {ingredient.expiryDate ? (
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="whitespace-nowrap text-xs text-slate-700">
+                              <span className="whitespace-nowrap text-xs text-stone-700">
                                 {formatDate(ingredient.expiryDate)}
                               </span>
                               {ingredient.expiryStatus && (
@@ -794,7 +794,7 @@ export default function InventoryPage() {
                               )}
                             </div>
                           ) : (
-                            <span className="text-slate-400">—</span>
+                            <span className="text-stone-400">—</span>
                           )}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3">
@@ -867,20 +867,20 @@ export default function InventoryPage() {
               </div>
 
               {meta && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 text-xs tabular-nums text-slate-600">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 bg-stone-50 px-5 py-3.5 text-xs tabular-nums text-stone-600">
                   <div>
                     Showing{' '}
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-stone-900">
                       {meta.total === 0
                         ? 0
                         : Math.min((page - 1) * limit + 1, meta.total).toLocaleString('en-IN')}
                     </span>{' '}
                     to{' '}
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-stone-900">
                       {Math.min(page * limit, meta.total).toLocaleString('en-IN')}
                     </span>{' '}
                     of{' '}
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-stone-900">
                       {meta.total.toLocaleString('en-IN')}
                     </span>{' '}
                     ingredients
@@ -896,7 +896,7 @@ export default function InventoryPage() {
                     >
                       <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>
-                    <span className="whitespace-nowrap px-2 font-medium text-slate-700">
+                    <span className="whitespace-nowrap px-2 font-medium text-stone-700">
                       Page {page} of {meta.totalPages || 1}
                     </span>
                     <Button
@@ -931,7 +931,7 @@ export default function InventoryPage() {
       >
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           {mode === 'edit' && ingredientQuery.isFetching && (
-            <p className="flex items-center gap-1.5 text-xs text-slate-500">
+            <p className="flex items-center gap-1.5 text-xs text-stone-500">
               <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
               Refreshing latest ingredient details...
             </p>
@@ -941,7 +941,7 @@ export default function InventoryPage() {
             <div className="space-y-1.5 sm:col-span-2">
               <label
                 htmlFor="ing-name"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Ingredient name <span className="ml-0.5 text-rose-500">*</span>
               </label>
@@ -959,7 +959,7 @@ export default function InventoryPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="ing-category"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Category
               </label>
@@ -983,7 +983,7 @@ export default function InventoryPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="ing-unit"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Unit <span className="ml-0.5 text-rose-500">*</span>
               </label>
@@ -1002,7 +1002,7 @@ export default function InventoryPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="ing-quantity"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Current Quantity <span className="ml-0.5 text-rose-500">*</span>
               </label>
@@ -1024,7 +1024,7 @@ export default function InventoryPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="ing-min-stock"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Minimum Stock Level <span className="ml-0.5 text-rose-500">*</span>
               </label>
@@ -1048,7 +1048,7 @@ export default function InventoryPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="ing-expiry"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Expiry Date
               </label>
@@ -1068,7 +1068,7 @@ export default function InventoryPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="ing-vendor"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Vendor ID
               </label>
@@ -1086,7 +1086,7 @@ export default function InventoryPage() {
             <div className="space-y-1.5 sm:col-span-2">
               <label
                 htmlFor="ing-status"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-stone-700"
               >
                 Status
               </label>
@@ -1100,7 +1100,7 @@ export default function InventoryPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-stone-100 pt-4">
             <Button type="button" variant="outline" onClick={closeModal}>
               Cancel
             </Button>
@@ -1134,7 +1134,7 @@ export default function InventoryPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="stock-ingredient-pick"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-stone-700"
                 >
                   Ingredient
                 </label>
@@ -1156,7 +1156,7 @@ export default function InventoryPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="stock-mode-pick"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-stone-700"
                 >
                   Movement Type
                 </label>
@@ -1173,11 +1173,11 @@ export default function InventoryPage() {
           )}
 
           {stockDialogIngredient && (
-            <div className="rounded-lg border border-slate-200/80 bg-slate-50/90 p-3.5 text-xs">
-              <p className="break-words font-bold text-slate-900">
+            <div className="rounded-lg border border-stone-200 bg-stone-50 p-3.5 text-xs">
+              <p className="break-words font-bold text-stone-900">
                 {stockDialogIngredient.name}
               </p>
-              <p className="mt-0.5 font-mono tabular-nums text-slate-600">
+              <p className="mt-0.5 font-mono tabular-nums text-stone-600">
                 Current: {formatQty(stockDialogIngredient.quantity)}{' '}
                 {stockDialogIngredient.unit} | Min:{' '}
                 {formatQty(stockDialogIngredient.minStockLevel)}{' '}
@@ -1189,7 +1189,7 @@ export default function InventoryPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="stock-quantity"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-semibold text-stone-700"
             >
               Quantity <span className="ml-0.5 text-rose-500">*</span>
             </label>
@@ -1213,7 +1213,7 @@ export default function InventoryPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="stock-reason"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-semibold text-stone-700"
             >
               Reason
             </label>
@@ -1228,7 +1228,7 @@ export default function InventoryPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="stock-reference"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-semibold text-stone-700"
             >
               Reference (optional)
             </label>
@@ -1240,7 +1240,7 @@ export default function InventoryPage() {
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-stone-100 pt-4">
             <Button type="button" variant="outline" onClick={closeStockDialog}>
               Cancel
             </Button>
@@ -1303,78 +1303,78 @@ export default function InventoryPage() {
         {detailIngredient && (
           <div className="min-w-0 space-y-6">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <div className="min-w-0 rounded-lg border border-stone-200 bg-stone-50 p-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
                   Name
                 </p>
-                <p className="mt-1 break-words text-sm font-bold text-slate-900">
+                <p className="mt-1 break-words text-sm font-bold text-stone-900">
                   {detailIngredient.name}
                 </p>
               </div>
-              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <div className="min-w-0 rounded-lg border border-stone-200 bg-stone-50 p-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
                   Category
                 </p>
-                <p className="mt-1 break-words text-sm font-semibold text-slate-900">
+                <p className="mt-1 break-words text-sm font-semibold text-stone-900">
                   {detailIngredient.category || '—'}
                 </p>
               </div>
-              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <div className="min-w-0 rounded-lg border border-stone-200 bg-stone-50 p-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
                   Current Stock
                 </p>
-                <p className="mt-1 font-mono text-sm font-bold tabular-nums text-slate-900">
+                <p className="mt-1 font-mono text-sm font-bold tabular-nums text-stone-900">
                   {formatQty(detailIngredient.quantity)} {detailIngredient.unit}
                 </p>
               </div>
-              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <div className="min-w-0 rounded-lg border border-stone-200 bg-stone-50 p-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
                   Min Stock Level
                 </p>
-                <p className="mt-1 font-mono text-sm font-bold tabular-nums text-slate-900">
+                <p className="mt-1 font-mono text-sm font-bold tabular-nums text-stone-900">
                   {formatQty(detailIngredient.minStockLevel)} {detailIngredient.unit}
                 </p>
               </div>
-              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5 sm:col-span-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <div className="min-w-0 rounded-lg border border-stone-200 bg-stone-50 p-3.5 sm:col-span-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
                   Expiry Date
                 </p>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-sm font-semibold text-stone-900">
                   <span>{detailIngredient.expiryDate ? formatDate(detailIngredient.expiryDate) : '—'}</span>
                   {detailIngredient.expiryStatus && (
                     <StatusBadge status={detailIngredient.expiryStatus} />
                   )}
                 </div>
               </div>
-              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <div className="min-w-0 rounded-lg border border-stone-200 bg-stone-50 p-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
                   Stock Status
                 </p>
                 <div className="mt-1.5">
                   <StatusBadge status={detailIngredient.stockStatus || 'Out of Stock'} />
                 </div>
               </div>
-              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <div className="min-w-0 rounded-lg border border-stone-200 bg-stone-50 p-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
                   Status
                 </p>
                 <div className="mt-1.5">
                   <StatusBadge status={detailIngredient.status} />
                 </div>
               </div>
-              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5 sm:col-span-2 lg:col-span-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <div className="min-w-0 rounded-lg border border-stone-200 bg-stone-50 p-3.5 sm:col-span-2 lg:col-span-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
                   Vendor ID
                 </p>
-                <p className="mt-1 break-all font-mono text-xs text-slate-800">
+                <p className="mt-1 break-all font-mono text-xs text-stone-800">
                   {detailIngredient.vendor || '—'}
                 </p>
               </div>
             </div>
 
-            <div className="border-t border-slate-200/80 pt-4">
+            <div className="border-t border-stone-200 pt-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h4 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <h4 className="flex items-center gap-2 text-sm font-bold text-stone-900">
                   <Clock className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
                   Stock Movement History
                 </h4>
@@ -1398,15 +1398,15 @@ export default function InventoryPage() {
                   Could not load stock movement history. Please close and try again.
                 </div>
               ) : movementsRows.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500">
+                <div className="rounded-lg border border-dashed border-stone-200 py-8 text-center text-sm text-stone-500">
                   No stock movements recorded yet.
                 </div>
               ) : (
                 <>
-                  <div className="nk-table-scroll rounded-lg border border-slate-200/80">
-                    <table className="w-full border-collapse divide-y divide-slate-100 text-left text-xs sm:text-sm">
-                      <thead className="bg-slate-50/90">
-                        <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <div className="nk-table-scroll rounded-lg border border-stone-200">
+                    <table className="w-full border-collapse divide-y divide-stone-100 text-left text-xs sm:text-sm">
+                      <thead className="bg-stone-50">
+                        <tr className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                           <th className="whitespace-nowrap px-4 py-2.5 text-left">Date</th>
                           <th className="whitespace-nowrap px-4 py-2.5 text-left">Type</th>
                           <th className="whitespace-nowrap px-4 py-2.5 text-right">Qty</th>
@@ -1416,39 +1416,39 @@ export default function InventoryPage() {
                           <th className="whitespace-nowrap px-4 py-2.5 text-left">Reference</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 bg-white text-slate-800">
+                      <tbody className="divide-y divide-stone-100 bg-white text-stone-800">
                         {movementsRows.map((movement: StockMovement) => (
                           <tr
                             key={movement._id}
                             className="transition-colors hover:bg-emerald-50/40 motion-reduce:transition-none"
                           >
-                            <td className="whitespace-nowrap px-4 py-2.5 text-slate-600">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-stone-600">
                               {formatDate(movement.createdAt)}
                             </td>
                             <td className="whitespace-nowrap px-4 py-2.5">
                               <span
                                 className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                                   MOVEMENT_TYPE_COLORS[movement.type] ||
-                                  'border border-slate-200 bg-slate-100 text-slate-700'
+                                  'border border-stone-200 bg-stone-100 text-stone-700'
                                 }`}
                               >
                                 {MOVEMENT_TYPE_LABELS[movement.type] || movement.type}
                               </span>
                             </td>
-                            <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono font-semibold tabular-nums text-slate-900">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono font-semibold tabular-nums text-stone-900">
                               {movement.type === 'OUT' ? '-' : '+'}
                               {formatQty(movement.quantity)} {detailIngredient.unit}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums text-stone-500">
                               {formatQty(movement.quantityBefore)} {detailIngredient.unit}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono font-bold tabular-nums text-slate-900">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono font-bold tabular-nums text-stone-900">
                               {formatQty(movement.quantityAfter)} {detailIngredient.unit}
                             </td>
-                            <td className="px-4 py-2.5 text-slate-600">
+                            <td className="px-4 py-2.5 text-stone-600">
                               <div className="break-words">{movement.reason || '—'}</div>
                             </td>
-                            <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-slate-600">
+                            <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-stone-600">
                               {movement.reference || '—'}
                             </td>
                           </tr>
@@ -1458,10 +1458,10 @@ export default function InventoryPage() {
                   </div>
 
                   {movementsMeta && (
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50/70 px-4 py-3 text-xs tabular-nums text-slate-600">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-100 bg-stone-50 px-4 py-3 text-xs tabular-nums text-stone-600">
                       <div>
                         Showing{' '}
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-stone-900">
                           {movementsMeta.total === 0
                             ? 0
                             : Math.min(
@@ -1470,14 +1470,14 @@ export default function InventoryPage() {
                               ).toLocaleString('en-IN')}
                         </span>{' '}
                         to{' '}
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-stone-900">
                           {Math.min(
                             movementsPage * movementsLimit,
                             movementsMeta.total
                           ).toLocaleString('en-IN')}
                         </span>{' '}
                         of{' '}
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-stone-900">
                           {movementsMeta.total.toLocaleString('en-IN')}
                         </span>{' '}
                         movements
@@ -1493,7 +1493,7 @@ export default function InventoryPage() {
                         >
                           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                         </Button>
-                        <span className="whitespace-nowrap px-2 font-medium text-slate-700">
+                        <span className="whitespace-nowrap px-2 font-medium text-stone-700">
                           Page {movementsPage} of {movementsMeta.totalPages || 1}
                         </span>
                         <Button

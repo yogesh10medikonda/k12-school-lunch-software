@@ -341,10 +341,10 @@ export default function FoodWastePage() {
               <Trash2 className="h-3 w-3 shrink-0" aria-hidden="true" />
               Waste Reduction &amp; Yield
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Food Waste &amp; Leftover Tracking
             </h1>
-            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
               Track every food wasted per day, meal, quantity, reason, and cost impact.
             </p>
           </div>
@@ -372,7 +372,7 @@ export default function FoodWastePage() {
                 type="button"
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={openLogModal}
-                className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400"
+                className="bg-emerald-500 font-semibold text-stone-950 shadow-sm  hover:bg-emerald-400"
               >
                 Log Meal Waste
               </Button>
@@ -382,16 +382,16 @@ export default function FoodWastePage() {
       </div>
 
       {/* Date Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200/90 bg-white px-4 py-3 shadow-sm ">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-white px-4 py-3 shadow-sm ">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-1.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20">
+          <div className="flex items-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20">
             <Calendar className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
             <input
               type="date"
               aria-label="Filter waste records by date"
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
-              className="bg-transparent text-xs font-medium text-slate-800 outline-none sm:text-sm"
+              className="bg-transparent text-xs font-medium text-stone-800 outline-none sm:text-sm"
             />
           </div>
 
@@ -399,7 +399,7 @@ export default function FoodWastePage() {
             <button
               type="button"
               onClick={() => setDateFilter('')}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className="rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
             >
               Clear filter
             </button>
@@ -417,14 +417,14 @@ export default function FoodWastePage() {
         {kpis.map(({ label, value, icon: Icon, accent }) => (
           <Card
             key={label}
-            className="min-w-0 rounded-xl border-slate-200/90 bg-white shadow-sm  transition-all duration-200  hover:border-emerald-400 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            className="min-w-0 rounded-xl border-stone-200 bg-white shadow-sm  transition-all duration-200  hover:border-emerald-400 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
             <CardContent className="flex min-w-0 items-center justify-between gap-3 p-5">
               <div className="min-w-0 space-y-1">
-                <div className="break-words text-[11px] font-bold tracking-wider text-slate-500">
+                <div className="break-words text-[11px] font-bold tracking-wider text-stone-500">
                   {label}
                 </div>
-                <div className="break-words text-[clamp(1.25rem,2.2vw,1.6rem)] font-extrabold tracking-tight tabular-nums text-slate-900">
+                <div className="break-words text-[clamp(1.25rem,2.2vw,1.6rem)] font-bold tracking-tight tabular-nums text-stone-900">
                   {value}
                 </div>
               </div>
@@ -462,11 +462,11 @@ export default function FoodWastePage() {
 
       {/* Daily Summary Strip */}
       {dailyTotals.length > 0 && (
-        <Card className="min-w-0 rounded-xl border-slate-200/90 bg-white shadow-sm">
+        <Card className="min-w-0 rounded-xl border-stone-200 bg-white shadow-sm">
           <CardContent className="space-y-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-slate-900">Daily Waste Summary</h2>
-              <span className="text-xs text-slate-500">Click a date to filter logs</span>
+              <h2 className="text-sm font-bold text-stone-900">Daily Waste Summary</h2>
+              <span className="text-xs text-stone-500">Click a date to filter logs</span>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {dailyTotals.slice(0, 8).map((d) => {
@@ -485,19 +485,19 @@ export default function FoodWastePage() {
                     className={`min-w-0 space-y-1.5 rounded-lg border p-3.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-default ${
                       isActive
                         ? 'border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-600/20'
-                        : 'border-slate-200/90 bg-slate-50/70 hover:border-emerald-300 hover:bg-emerald-50/30'
+                        : 'border-stone-200 bg-stone-50 hover:border-emerald-300 hover:bg-emerald-50/30'
                     }`}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-bold text-slate-900">
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-bold text-stone-900">
                       <span className="font-mono tabular-nums">{d.date}</span>
                       <span className="whitespace-nowrap rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-rose-700 ring-1 ring-rose-200/70">
                         {d.wastedQty} wasted
                       </span>
                     </div>
-                    <div className="line-clamp-2 break-words text-[11px] text-slate-600">
+                    <div className="line-clamp-2 break-words text-[11px] text-stone-600">
                       Foods: {d.foods.join(', ')}
                     </div>
-                    <div className="break-words text-[11px] font-medium tabular-nums text-slate-500">
+                    <div className="break-words text-[11px] font-medium tabular-nums text-stone-500">
                       {d.entries} log{d.entries === 1 ? '' : 's'} • ₹
                       {d.cost.toLocaleString('en-IN')} loss
                     </div>
@@ -510,9 +510,9 @@ export default function FoodWastePage() {
       )}
 
       {/* Detailed Waste Table */}
-      <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
-          <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-slate-900">
+      <Card className="overflow-hidden rounded-xl border-stone-200 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 px-5 py-4">
+          <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-stone-900">
             <Trash2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
             <span className="break-words">Food Waste Logs</span>
           </div>
@@ -525,15 +525,15 @@ export default function FoodWastePage() {
 
         <CardContent className="p-0">
           {loading ? (
-            <div className="flex items-center justify-center p-12 text-sm text-slate-500">
+            <div className="flex items-center justify-center p-12 text-sm text-stone-500">
               <Loader2 className="mr-2 h-5 w-5 animate-spin text-emerald-700" aria-hidden="true" />
               Loading food waste logs...
             </div>
           ) : records.length === 0 ? (
-            <div className="p-12 text-center text-sm text-slate-500">
+            <div className="p-12 text-center text-sm text-stone-500">
               {dateFilter ? (
                 <>
-                  No food waste entries found for <strong className="text-slate-800">{dateFilter}</strong>.{' '}
+                  No food waste entries found for <strong className="text-stone-800">{dateFilter}</strong>.{' '}
                   <button
                     type="button"
                     onClick={() => setDateFilter('')}
@@ -549,7 +549,7 @@ export default function FoodWastePage() {
                   {canRecord && (
                     <>
                       {' '}
-                      Click <strong className="text-slate-800">Log Meal Waste</strong> to record what food was
+                      Click <strong className="text-stone-800">Log Meal Waste</strong> to record what food was
                       wasted.
                     </>
                   )}
@@ -558,9 +558,9 @@ export default function FoodWastePage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
-                <thead className="bg-slate-50/90">
-                  <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <table className="w-full border-collapse divide-y divide-stone-100 text-left text-sm">
+                <thead className="bg-stone-50">
+                  <tr className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                     <th className="whitespace-nowrap px-4 py-3">Date</th>
                     <th className="whitespace-nowrap px-4 py-3">Meal</th>
                     <th className="whitespace-nowrap px-4 py-3">Food Item</th>
@@ -575,7 +575,7 @@ export default function FoodWastePage() {
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-800">
+                <tbody className="divide-y divide-stone-100 text-stone-800">
                   {records.map((r) => {
                     const pct =
                       r.preparedQty > 0
@@ -583,7 +583,7 @@ export default function FoodWastePage() {
                         : 0;
                     return (
                       <tr key={r._id} className="transition-colors hover:bg-emerald-50/40">
-                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold tabular-nums text-slate-900">
+                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold tabular-nums text-stone-900">
                           {formatDateKey(r.date)}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3">
@@ -591,18 +591,18 @@ export default function FoodWastePage() {
                             {r.mealType}
                           </span>
                         </td>
-                        <td className="px-4 py-3 font-semibold text-slate-900">
+                        <td className="px-4 py-3 font-semibold text-stone-900">
                           <div className="break-words">{r.foodName}</div>
                           {r.notes && (
-                            <div className="break-words text-xs font-normal text-slate-400">
+                            <div className="break-words text-xs font-normal text-stone-400">
                               {r.notes}
                             </div>
                           )}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-600">
+                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-stone-600">
                           {r.preparedQty} {r.unit}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-600">
+                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-stone-600">
                           {r.servedQty} {r.unit}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs font-bold tabular-nums text-rose-700">
@@ -615,10 +615,10 @@ export default function FoodWastePage() {
                             {pct}%
                           </span>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-xs font-medium text-slate-700">
+                        <td className="whitespace-nowrap px-4 py-3 text-xs font-medium text-stone-700">
                           {r.reason}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs font-medium tabular-nums text-slate-800">
+                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs font-medium tabular-nums text-stone-800">
                           ₹{(r.estimatedCost || 0).toLocaleString('en-IN')}
                         </td>
                         {canRecord && (
@@ -626,7 +626,7 @@ export default function FoodWastePage() {
                             <button
                               type="button"
                               onClick={() => setDeleteTarget(r)}
-                              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                              className="rounded-lg p-1.5 text-stone-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                               title="Delete entry"
                               aria-label={`Delete waste entry for ${r.foodName}`}
                             >
@@ -638,11 +638,11 @@ export default function FoodWastePage() {
                     );
                   })}
                 </tbody>
-                <tfoot className="border-t-2 border-slate-200 bg-slate-50/90 text-xs font-bold text-slate-900">
+                <tfoot className="border-t-2 border-stone-200 bg-stone-50 text-xs font-bold text-stone-900">
                   <tr>
                     <td
                       colSpan={3}
-                      className="whitespace-nowrap px-4 py-3 uppercase tracking-wide text-slate-600"
+                      className="whitespace-nowrap px-4 py-3 uppercase tracking-wide text-stone-600"
                     >
                       Total ({records.length} log{records.length === 1 ? '' : 's'})
                     </td>
@@ -678,7 +678,7 @@ export default function FoodWastePage() {
       {/* Log Waste Modal */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 "
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 "
           role="dialog"
           aria-modal="true"
           aria-labelledby="log-waste-modal-title"
@@ -686,11 +686,11 @@ export default function FoodWastePage() {
             if (e.target === e.currentTarget) closeLogModal();
           }}
         >
-          <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
+          <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border border-stone-200 bg-white shadow-sm">
+            <div className="flex items-center justify-between gap-2 border-b border-stone-100 px-6 py-4">
               <h2
                 id="log-waste-modal-title"
-                className="min-w-0 break-words text-base font-bold text-slate-900"
+                className="min-w-0 break-words text-base font-bold text-stone-900"
               >
                 Log Food Waste
               </h2>
@@ -699,7 +699,7 @@ export default function FoodWastePage() {
                 onClick={closeLogModal}
                 disabled={submitting}
                 aria-label="Close modal"
-                className="shrink-0 rounded-xl p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-50"
+                className="shrink-0 rounded-xl p-1 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-50"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -718,7 +718,7 @@ export default function FoodWastePage() {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="min-w-0 space-y-1">
-                  <label htmlFor="waste-date" className="block text-xs font-semibold text-slate-700">
+                  <label htmlFor="waste-date" className="block text-xs font-semibold text-stone-700">
                     Date
                   </label>
                   <input
@@ -727,13 +727,13 @@ export default function FoodWastePage() {
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
                 <div className="min-w-0 space-y-1">
                   <label
                     htmlFor="waste-meal-type"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-stone-700"
                   >
                     Meal Type
                   </label>
@@ -741,7 +741,7 @@ export default function FoodWastePage() {
                     id="waste-meal-type"
                     value={mealType}
                     onChange={(e) => setMealType(e.target.value as MealType)}
-                    className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full min-w-0 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   >
                     <option value="Breakfast">Breakfast</option>
                     <option value="Lunch">Lunch</option>
@@ -754,7 +754,7 @@ export default function FoodWastePage() {
                 <div className="min-w-0 space-y-1 sm:col-span-2">
                   <label
                     htmlFor="waste-food-name"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-stone-700"
                   >
                     Food Item Wasted
                   </label>
@@ -765,18 +765,18 @@ export default function FoodWastePage() {
                     placeholder="e.g., Steamed Rice, Dal Tadka"
                     value={foodName}
                     onChange={(e) => setFoodName(e.target.value)}
-                    className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
                 <div className="min-w-0 space-y-1">
-                  <label htmlFor="waste-unit" className="block text-xs font-semibold text-slate-700">
+                  <label htmlFor="waste-unit" className="block text-xs font-semibold text-stone-700">
                     Unit
                   </label>
                   <select
                     id="waste-unit"
                     value={unit}
                     onChange={(e) => setUnit(e.target.value as WasteUnit)}
-                    className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full min-w-0 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   >
                     <option value="servings">servings</option>
                     <option value="g">g (grams)</option>
@@ -791,7 +791,7 @@ export default function FoodWastePage() {
                   <div className="min-w-0 space-y-1">
                     <label
                       htmlFor="waste-prepared"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-stone-700"
                     >
                       Prepared
                     </label>
@@ -803,13 +803,13 @@ export default function FoodWastePage() {
                       required
                       value={preparedQty}
                       onChange={(e) => setPreparedQty(Number(e.target.value))}
-                      className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                      className="w-full min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
                   <div className="min-w-0 space-y-1">
                     <label
                       htmlFor="waste-served"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-stone-700"
                     >
                       Served
                     </label>
@@ -821,13 +821,13 @@ export default function FoodWastePage() {
                       required
                       value={servedQty}
                       onChange={(e) => setServedQty(Number(e.target.value))}
-                      className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                      className="w-full min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
                   <div className="min-w-0 space-y-1">
                     <label
                       htmlFor="waste-wasted"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-stone-700"
                     >
                       Wasted
                     </label>
@@ -839,15 +839,15 @@ export default function FoodWastePage() {
                       required
                       value={wastedQty}
                       onChange={(e) => setWastedQty(Number(e.target.value))}
-                      className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                      className="w-full min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
                 </div>
 
                 {preparedQty > 0 && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-stone-50 px-3 py-2 text-[11px] text-stone-600">
                     <span className="tabular-nums">
-                      Waste Rate: <strong className="text-slate-900">{liveModalWastePct}%</strong>
+                      Waste Rate: <strong className="text-stone-900">{liveModalWastePct}%</strong>
                       {exceedsPrepared && (
                         <span className="ml-2 font-semibold text-amber-700">
                           (Served + Wasted exceeds Prepared)
@@ -871,7 +871,7 @@ export default function FoodWastePage() {
                 <div className="min-w-0 space-y-1">
                   <label
                     htmlFor="waste-reason"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-stone-700"
                   >
                     Reason
                   </label>
@@ -879,7 +879,7 @@ export default function FoodWastePage() {
                     id="waste-reason"
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full min-w-0 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   >
                     {REASONS.map((r) => (
                       <option key={r} value={r}>
@@ -891,7 +891,7 @@ export default function FoodWastePage() {
                 <div className="min-w-0 space-y-1">
                   <label
                     htmlFor="waste-cost"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-stone-700"
                   >
                     Estimated Cost (₹)
                   </label>
@@ -902,13 +902,13 @@ export default function FoodWastePage() {
                     step="any"
                     value={estimatedCost}
                     onChange={(e) => setEstimatedCost(Number(e.target.value))}
-                    className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
               </div>
 
               <div className="min-w-0 space-y-1">
-                <label htmlFor="waste-notes" className="block text-xs font-semibold text-slate-700">
+                <label htmlFor="waste-notes" className="block text-xs font-semibold text-stone-700">
                   Notes
                 </label>
                 <input
@@ -917,11 +917,11 @@ export default function FoodWastePage() {
                   placeholder="Optional details..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  className="w-full min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                 />
               </div>
 
-              <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-3">
+              <div className="flex flex-wrap justify-end gap-2 border-t border-stone-100 pt-3">
                 <Button
                   type="button"
                   variant="outline"

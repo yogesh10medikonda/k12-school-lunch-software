@@ -132,8 +132,8 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   if (!isReady || !isAuthenticated) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[#f4f8f6] text-slate-600">
-        <div className="flex items-center gap-2 rounded-lg border border-slate-200/80 bg-white px-5 py-3 text-sm font-medium shadow-sm">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[#f4f8f6] text-stone-600">
+        <div className="flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-5 py-3 text-sm font-medium shadow-sm">
           <Loader2
             className="h-4 w-4 animate-spin text-emerald-700 motion-reduce:animate-none"
             aria-hidden="true"
@@ -149,7 +149,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     !matchedNav?.requiredPermission || hasPermission(matchedNav.requiredPermission);
 
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#f4f8f6] font-sans text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+    <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#f4f8f6] font-sans text-stone-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
       {/* Mobile-safe fixed ambient gradient backdrop */}
       <div
         aria-hidden="true"
@@ -192,7 +192,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           )}
         >
           {shouldBlockSchoolView && (
-            <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center gap-3 bg-slate-950 text-slate-100">
+            <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center gap-3 bg-stone-950 text-stone-100">
               <Loader2 className="h-6 w-6 animate-spin text-violet-400" aria-hidden="true" />
               <p className="text-sm font-semibold">Opening Super Admin Console...</p>
             </div>
@@ -234,10 +234,10 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-amber-50 text-amber-600 ring-1 ring-amber-200/80">
                   <ShieldAlert className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <h2 className="break-words text-lg font-bold text-slate-900">
+                <h2 className="break-words text-lg font-bold text-stone-900">
                   Restricted to Authorized Staff
                 </h2>
-                <p className="break-words text-xs leading-relaxed text-slate-600 sm:text-sm">
+                <p className="break-words text-xs leading-relaxed text-stone-600 sm:text-sm">
                   Your current role (<strong>{activeRole}</strong>) does not have
                   permission to view <strong>{matchedNav?.title}</strong>. Only
                   an <strong>Administrator</strong> has full access across all
@@ -253,7 +253,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                   </Link>
                   <Link
                     href="/login"
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transition-none"
+                    className="rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-xs font-semibold text-stone-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transition-none"
                   >
                     Switch Staff Login
                   </Link>

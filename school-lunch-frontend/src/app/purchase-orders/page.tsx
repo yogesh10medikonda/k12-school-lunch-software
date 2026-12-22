@@ -91,7 +91,7 @@ function getBadgeStyle(status: POStatus): string {
     case 'Cancelled':
       return 'border-rose-200 bg-rose-50 text-rose-700';
     case 'Draft':
-      return 'border-slate-200 bg-slate-100 text-slate-700';
+      return 'border-stone-200 bg-stone-100 text-stone-700';
     default:
       return 'border-amber-200 bg-amber-50 text-amber-800';
   }
@@ -410,10 +410,10 @@ export default function PurchaseOrdersPage() {
               <Receipt className="h-3 w-3 shrink-0" aria-hidden="true" />
               Procurement &amp; Receiving
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
+            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Purchase Orders &amp; Receiving
             </h1>
-            <p className="max-w-2xl break-words text-xs text-slate-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
               Order low-stock ingredients from vendors and automatically
               replenish inventory upon receipt.
             </p>
@@ -456,7 +456,7 @@ export default function PurchaseOrdersPage() {
                 type="button"
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={() => openModal(false)}
-                className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400"
+                className="bg-emerald-500 font-semibold text-stone-950 shadow-sm  hover:bg-emerald-400"
               >
                 Create Purchase Order
               </Button>
@@ -466,7 +466,7 @@ export default function PurchaseOrdersPage() {
       </div>
 
       {/* Status Filter Pill Bar */}
-      <div className="rounded-lg border border-slate-200/90 bg-white p-3 shadow-sm ">
+      <div className="rounded-lg border border-stone-200 bg-white p-3 shadow-sm ">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
@@ -485,7 +485,7 @@ export default function PurchaseOrdersPage() {
                   className={`rounded-xl px-4 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 sm:text-sm ${
                     isSelected
                       ? 'bg-emerald-900 text-white shadow-md '
-                      : 'bg-slate-100/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                      : 'bg-stone-100/80 text-stone-700 hover:bg-emerald-50 hover:text-emerald-800'
                   }`}
                 >
                   {st || 'All Orders'}
@@ -579,9 +579,9 @@ export default function PurchaseOrdersPage() {
       )}
 
       {/* Orders List */}
-      <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
-          <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-slate-900">
+      <Card className="overflow-hidden rounded-xl border-stone-200 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 px-5 py-4">
+          <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-stone-900">
             <Receipt
               className="h-4 w-4 shrink-0 text-emerald-700"
               aria-hidden="true"
@@ -598,7 +598,7 @@ export default function PurchaseOrdersPage() {
 
         <CardContent className="p-0">
           {loading ? (
-            <div className="flex items-center justify-center p-12 text-sm text-slate-500">
+            <div className="flex items-center justify-center p-12 text-sm text-stone-500">
               <Loader2
                 className="mr-2 h-5 w-5 animate-spin text-emerald-700"
                 aria-hidden="true"
@@ -606,16 +606,16 @@ export default function PurchaseOrdersPage() {
               Loading purchase orders...
             </div>
           ) : loadError && orders.length === 0 ? (
-            <div className="p-12 text-center text-sm text-slate-500">
+            <div className="p-12 text-center text-sm text-stone-500">
               Could not load purchase orders right now. Use{' '}
-              <strong className="text-slate-800">Retry</strong> above to
+              <strong className="text-stone-800">Retry</strong> above to
               reconnect.
             </div>
           ) : orders.length === 0 ? (
-            <div className="p-12 text-center text-sm text-slate-500">
+            <div className="p-12 text-center text-sm text-stone-500">
               {statusFilter ? (
                 <>
-                  No <strong className="text-slate-800">{statusFilter}</strong>{' '}
+                  No <strong className="text-stone-800">{statusFilter}</strong>{' '}
                   purchase orders found.{' '}
                   <button
                     type="button"
@@ -632,7 +632,7 @@ export default function PurchaseOrdersPage() {
                     <>
                       {' '}
                       Click{' '}
-                      <strong className="text-slate-800">
+                      <strong className="text-stone-800">
                         Create Purchase Order
                       </strong>{' '}
                       to order ingredients.
@@ -643,9 +643,9 @@ export default function PurchaseOrdersPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse divide-y divide-slate-100 text-left text-sm">
-                <thead className="bg-slate-50/90">
-                  <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <table className="w-full border-collapse divide-y divide-stone-100 text-left text-sm">
+                <thead className="bg-stone-50">
+                  <tr className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                     <th className="whitespace-nowrap px-4 py-3">PO #</th>
                     <th className="whitespace-nowrap px-4 py-3">Vendor</th>
                     <th className="whitespace-nowrap px-4 py-3">Order Date</th>
@@ -664,7 +664,7 @@ export default function PurchaseOrdersPage() {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-100 text-slate-800">
+                <tbody className="divide-y divide-stone-100 text-stone-800">
                   {orders.map((po) => {
                     const poItems = Array.isArray(po.items) ? po.items : [];
                     const isRowBusy = busyState?.id === po._id;
@@ -674,36 +674,36 @@ export default function PurchaseOrdersPage() {
                         className="transition-colors hover:bg-emerald-50/40"
                       >
                         <td className="px-4 py-3 align-top">
-                          <div className="whitespace-nowrap font-mono text-xs font-bold text-slate-900">
+                          <div className="whitespace-nowrap font-mono text-xs font-bold text-stone-900">
                             {po.poNumber}
                           </div>
                           {po.notes && (
-                            <div className="mt-0.5 max-w-[200px] break-words text-[11px] text-slate-500">
+                            <div className="mt-0.5 max-w-[200px] break-words text-[11px] text-stone-500">
                               {po.notes}
                             </div>
                           )}
                         </td>
 
-                        <td className="px-4 py-3 align-top font-medium text-slate-900">
+                        <td className="px-4 py-3 align-top font-medium text-stone-900">
                           <div className="break-words">
                             {po.vendor?.name || 'Vendor'}
                           </div>
                         </td>
 
-                        <td className="whitespace-nowrap px-4 py-3 align-top font-mono text-xs tabular-nums text-slate-600">
+                        <td className="whitespace-nowrap px-4 py-3 align-top font-mono text-xs tabular-nums text-stone-600">
                           <div>{formatDateKey(po.orderDate)}</div>
                           {po.status === 'Received' && po.receivedDate ? (
                             <div className="mt-0.5 font-sans text-[11px] font-medium text-emerald-700">
                               Rec’d {formatDateKey(po.receivedDate)}
                             </div>
                           ) : po.expectedDelivery ? (
-                            <div className="mt-0.5 font-sans text-[11px] text-slate-500">
+                            <div className="mt-0.5 font-sans text-[11px] text-stone-500">
                               Due {formatDateKey(po.expectedDelivery)}
                             </div>
                           ) : null}
                         </td>
 
-                        <td className="space-y-0.5 px-4 py-3 align-top text-xs text-slate-700">
+                        <td className="space-y-0.5 px-4 py-3 align-top text-xs text-stone-700">
                           {poItems.map((it, idx) => {
                             const ingName =
                               typeof it.ingredient === 'object' && it.ingredient
@@ -717,7 +717,7 @@ export default function PurchaseOrdersPage() {
                             return (
                               <div key={ingKey} className="break-words">
                                 • {ingName}:{' '}
-                                <span className="font-mono font-medium tabular-nums text-slate-900">
+                                <span className="font-mono font-medium tabular-nums text-stone-900">
                                   {(Number(it.quantityOrdered) || 0).toLocaleString(
                                     'en-IN'
                                   )}{' '}
@@ -728,7 +728,7 @@ export default function PurchaseOrdersPage() {
                           })}
                         </td>
 
-                        <td className="whitespace-nowrap px-4 py-3 align-top text-right font-mono text-xs font-bold tabular-nums text-slate-900">
+                        <td className="whitespace-nowrap px-4 py-3 align-top text-right font-mono text-xs font-bold tabular-nums text-stone-900">
                           ₹{(Number(po.totalAmount) || 0).toLocaleString('en-IN')}
                         </td>
 
@@ -829,7 +829,7 @@ export default function PurchaseOrdersPage() {
                                   type="button"
                                   disabled={busyState !== null}
                                   onClick={() => setDeleteTarget(po)}
-                                  className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
+                                  className="rounded-lg p-1.5 text-stone-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
                                   title="Delete PO"
                                   aria-label={`Delete purchase order ${po.poNumber}`}
                                 >
@@ -847,11 +847,11 @@ export default function PurchaseOrdersPage() {
                   })}
                 </tbody>
 
-                <tfoot className="border-t-2 border-slate-200 bg-slate-50/90 text-xs font-bold text-slate-900">
+                <tfoot className="border-t-2 border-stone-200 bg-stone-50 text-xs font-bold text-stone-900">
                   <tr>
                     <td
                       colSpan={4}
-                      className="whitespace-nowrap px-4 py-3 uppercase tracking-wide text-slate-600"
+                      className="whitespace-nowrap px-4 py-3 uppercase tracking-wide text-stone-600"
                     >
                       Total ({orders.length} order
                       {orders.length === 1 ? '' : 's'})
@@ -871,7 +871,7 @@ export default function PurchaseOrdersPage() {
       {/* Create PO Modal */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 "
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 "
           role="dialog"
           aria-modal="true"
           aria-labelledby="create-po-modal-title"
@@ -879,11 +879,11 @@ export default function PurchaseOrdersPage() {
             if (e.target === e.currentTarget) closeModal();
           }}
         >
-          <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
+          <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-stone-200 bg-white shadow-sm">
+            <div className="flex items-center justify-between gap-2 border-b border-stone-100 px-6 py-4">
               <h2
                 id="create-po-modal-title"
-                className="min-w-0 break-words text-base font-bold text-slate-900"
+                className="min-w-0 break-words text-base font-bold text-stone-900"
               >
                 Create Purchase Order
               </h2>
@@ -893,7 +893,7 @@ export default function PurchaseOrdersPage() {
                 onClick={closeModal}
                 disabled={submitting}
                 aria-label="Close modal"
-                className="shrink-0 rounded-xl p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-50"
+                className="shrink-0 rounded-xl p-1 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-50"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -917,7 +917,7 @@ export default function PurchaseOrdersPage() {
                 <div className="min-w-0 space-y-1">
                   <label
                     htmlFor="po-vendor"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-stone-700"
                   >
                     Vendor <span className="text-rose-500">*</span>
                   </label>
@@ -927,7 +927,7 @@ export default function PurchaseOrdersPage() {
                     required
                     value={vendorId}
                     onChange={(e) => setVendorId(e.target.value)}
-                    className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full min-w-0 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   >
                     <option value="">Select vendor...</option>
                     {vendors.map((v) => (
@@ -947,7 +947,7 @@ export default function PurchaseOrdersPage() {
                 <div className="min-w-0 space-y-1">
                   <label
                     htmlFor="po-expected-delivery"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-stone-700"
                   >
                     Expected Delivery
                   </label>
@@ -957,7 +957,7 @@ export default function PurchaseOrdersPage() {
                     type="date"
                     value={expectedDelivery}
                     onChange={(e) => setExpectedDelivery(e.target.value)}
-                    className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
               </div>
@@ -965,7 +965,7 @@ export default function PurchaseOrdersPage() {
               {/* Line Items */}
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-700">
+                  <span className="text-xs font-semibold text-stone-700">
                     Order Items <span className="text-rose-500">*</span>
                   </span>
 
@@ -997,9 +997,9 @@ export default function PurchaseOrdersPage() {
                     before creating a purchase order.
                   </div>
                 ) : lineItems.length === 0 ? (
-                  <div className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500">
+                  <div className="rounded-lg border border-dashed border-stone-300 p-4 text-center text-xs text-stone-500">
                     No items added yet. Click{' '}
-                    <strong className="text-slate-700">+ Add Ingredient</strong>{' '}
+                    <strong className="text-stone-700">+ Add Ingredient</strong>{' '}
                     above.
                   </div>
                 ) : (
@@ -1011,7 +1011,7 @@ export default function PurchaseOrdersPage() {
                       return (
                         <div
                           key={row.rowId}
-                                                    className="space-y-1.5 rounded-lg border border-slate-200/80 bg-slate-50/70 p-2.5"
+                                                    className="space-y-1.5 rounded-lg border border-stone-200 bg-stone-50 p-2.5"
                         >
                           <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
                             <select
@@ -1034,7 +1034,7 @@ export default function PurchaseOrdersPage() {
                                   )
                                 );
                               }}
-                              className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:col-span-5"
+                              className="w-full min-w-0 rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:col-span-5"
                             >
                               {ingredients.map((ing) => (
                                 <option key={ing._id} value={ing._id}>
@@ -1067,15 +1067,15 @@ export default function PurchaseOrdersPage() {
                                     )
                                   )
                                 }
-                                className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                className="w-full min-w-0 rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                               />
-                              <span className="shrink-0 text-[11px] font-medium text-slate-500">
+                              <span className="shrink-0 text-[11px] font-medium text-stone-500">
                                 {row.unit}
                               </span>
                             </div>
 
                             <div className="flex min-w-0 items-center gap-1 sm:col-span-3">
-                              <span className="shrink-0 text-xs font-medium text-slate-400">
+                              <span className="shrink-0 text-xs font-medium text-stone-400">
                                 ₹
                               </span>
                               <input
@@ -1097,9 +1097,9 @@ export default function PurchaseOrdersPage() {
                                     )
                                   )
                                 }
-                                className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                className="w-full min-w-0 rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                               />
-                              <span className="shrink-0 text-[11px] text-slate-400">
+                              <span className="shrink-0 text-[11px] text-stone-400">
                                 /{row.unit}
                               </span>
                             </div>
@@ -1115,7 +1115,7 @@ export default function PurchaseOrdersPage() {
                                   )
                                 }
                                 aria-label={`Remove line item ${idx + 1}`}
-                                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                                className="rounded-lg p-1.5 text-stone-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                               >
                                 <Trash2
                                   className="h-4 w-4"
@@ -1125,9 +1125,9 @@ export default function PurchaseOrdersPage() {
                             </div>
                           </div>
 
-                          <div className="text-right text-[11px] font-medium tabular-nums text-slate-500">
+                          <div className="text-right text-[11px] font-medium tabular-nums text-stone-500">
                             Subtotal:{' '}
-                            <span className="font-mono font-semibold text-slate-700">
+                            <span className="font-mono font-semibold text-stone-700">
                               ₹{rowSubtotal.toLocaleString('en-IN')}
                             </span>
                           </div>
@@ -1142,7 +1142,7 @@ export default function PurchaseOrdersPage() {
               <div className="min-w-0 space-y-1">
                 <label
                   htmlFor="po-notes"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-stone-700"
                 >
                   Notes
                 </label>
@@ -1152,12 +1152,12 @@ export default function PurchaseOrdersPage() {
                   placeholder="Optional delivery or billing notes..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  className="w-full min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                <div className="text-sm font-bold text-slate-900">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-4">
+                <div className="text-sm font-bold text-stone-900">
                   Order Total:{' '}
                   <span className="font-mono tabular-nums text-emerald-800">
                     ₹{modalTotal.toLocaleString('en-IN')}
