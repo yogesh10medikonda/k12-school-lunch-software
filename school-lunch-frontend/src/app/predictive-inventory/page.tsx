@@ -19,7 +19,7 @@ import {
   PackageCheck,
   ShoppingCart,
   Loader2,
-  Sparkles,
+  TrendingUp,
   RefreshCw,
   AlertCircle,
   CheckCircle2,
@@ -365,7 +365,7 @@ export default function PredictiveInventoryPage() {
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 ">
-              <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <TrendingUp className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>Phase 4 • Demand Forecast &amp; Procurement</span>
             </span>
             <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">

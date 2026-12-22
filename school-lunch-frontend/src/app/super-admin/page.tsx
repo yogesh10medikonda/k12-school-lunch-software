@@ -29,7 +29,7 @@ import {
   Inbox,
   Download,
   UserPlus,
-  Sparkles,
+  Shield,
   Copy,
   Check,
 } from 'lucide-react';
@@ -1988,7 +1988,7 @@ export default function SuperAdminConsolePage() {
                   onClick={handlePrefillMentorDemo}
                   className="h-8 gap-1.5 border-violet-300 bg-violet-50 px-2.5 text-[11px] font-semibold text-violet-800 hover:bg-violet-100"
                 >
-                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  <Shield className="h-3 w-3" aria-hidden="true" />
                   Prefill Mentor Demo
                 </Button>
                 <button

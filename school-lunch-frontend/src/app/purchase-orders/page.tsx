@@ -10,7 +10,7 @@ import {
   CheckCircle2,
   Truck,
   Trash2,
-  Sparkles,
+  ClipboardCheck,
   RefreshCw,
   Send,
 } from 'lucide-react';
@@ -440,7 +440,7 @@ export default function PurchaseOrdersPage() {
                 onClick={() => openModal(true)}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/30 bg-amber-400/15 px-4 py-2 text-xs font-semibold text-amber-100  transition hover:bg-amber-400/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 sm:text-sm"
               >
-                <Sparkles
+                <ClipboardCheck
                   className="h-4 w-4 shrink-0 text-amber-300"
                   aria-hidden="true"
                 />

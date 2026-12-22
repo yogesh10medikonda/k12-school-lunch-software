@@ -11,7 +11,7 @@ import {
   AlertTriangle,
   Loader2,
   KeyRound,
-  Sparkles,
+  SlidersHorizontal,
   Eye,
   EyeOff,
   UserPlus,
@@ -1094,7 +1094,7 @@ export default function SettingsPage() {
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
           <div className="flex min-w-0 flex-1 items-start gap-3.5">
             <div className="shrink-0 rounded-2xl bg-emerald-100 p-2.5 text-emerald-800 ring-1 ring-emerald-200/80">
-              <Sparkles className="h-5 w-5" aria-hidden="true" />
+              <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 space-y-1">
               <h2 className="break-words text-sm font-bold text-slate-900 sm:text-base">

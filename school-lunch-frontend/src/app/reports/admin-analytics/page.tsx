@@ -6,7 +6,7 @@ import {
   BarChart3,
   Users,
   Mail,
-  Sparkles,
+  Gauge,
   UtensilsCrossed,
   MessageSquare,
   RefreshCw,
@@ -523,7 +523,7 @@ export default function AdminAnalyticsPage() {
                     Sample Datasets
                   </span>
                   <div className="rounded-xl bg-indigo-50 p-2 text-indigo-700">
-                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    <Gauge className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </div>
                 <p className="font-mono text-2xl font-extrabold tabular-nums text-slate-900">

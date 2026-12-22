@@ -15,7 +15,7 @@ import {
   ArrowRight,
   Loader2,
   Flame,
-  Sparkles,
+  Activity,
   ShieldCheck,
   Leaf,
   Apple,
@@ -708,7 +708,7 @@ export default function DashboardPage() {
                 href="/menus"
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 motion-reduce:transition-none"
               >
-                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Activity className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Plan Menu With These</span>
               </Link>
             )}

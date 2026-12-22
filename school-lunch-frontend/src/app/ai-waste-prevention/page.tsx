@@ -8,7 +8,7 @@ import React, {
   useState,
 } from 'react';
 import {
-  Sparkles,
+  TrendingDown,
   Clock,
   CheckCircle2,
   IndianRupee,
@@ -365,7 +365,7 @@ export default function AIWastePreventionPage() {
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 ">
-              <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <TrendingDown className="h-3 w-3 shrink-0" aria-hidden="true" />
               NutriKitchen AI • Smart Food Waste Prevention
             </span>
             <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-extrabold tracking-tight">
@@ -405,7 +405,7 @@ export default function AIWastePreventionPage() {
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <TrendingDown className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Generate AI Plan</span>
                 </>
               )}

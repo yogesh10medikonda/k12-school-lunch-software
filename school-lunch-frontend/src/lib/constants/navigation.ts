@@ -8,7 +8,7 @@ import {
   Building2,
   Receipt,
   Trash2,
-  Sparkles,
+  Cpu,
   Bot,
   TrendingUp,
   BarChart3,
@@ -87,7 +87,7 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
   {
     title: 'AI Waste Prevention',
     href: '/ai-waste-prevention',
-    icon: Sparkles,
+    icon: Cpu,
     requiredPermission: 'view_food_waste',
     badge: 'AI',
     badgeVariant: 'default',

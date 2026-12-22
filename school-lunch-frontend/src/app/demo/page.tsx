@@ -18,7 +18,7 @@ import {
   Search,
   ShieldCheck,
   ShoppingCart,
-  Sparkles,
+  LayoutGrid,
   Trash2,
   Users,
   Utensils,
@@ -545,7 +545,7 @@ export default function InteractiveDemoPage() {
   };
 
   const tabs: { key: DemoTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { key: 'overview', label: 'Overview', icon: Sparkles },
+    { key: 'overview', label: 'Overview', icon: LayoutGrid },
     { key: 'students', label: 'Students & Allergies', icon: Users },
     { key: 'inventory', label: 'Inventory & Expiry', icon: Package },
     { key: 'menus', label: 'Menu Calendar', icon: Calendar },
@@ -656,7 +656,7 @@ export default function InteractiveDemoPage() {
 
         {/* Plain-English Tab Guide */}
         <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs leading-relaxed text-emerald-950 sm:text-sm">
-          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+          <LayoutGrid className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
           <span>{TAB_EXPLAINERS[activeTab]}</span>
         </div>
 

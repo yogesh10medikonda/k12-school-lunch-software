@@ -208,7 +208,7 @@ function toUserProfile(raw: BackendUser): UserProfile {
     schoolId: raw.schoolId ?? null,
     schoolName:
       raw.schoolName ||
-      (raw.role === 'Super Admin' ? 'NutriKitchen OS (All Schools)' : 'NutriKitchen School'),
+      (raw.role === 'Super Admin' ? 'NutriKitchen (All Schools)' : 'NutriKitchen School'),
     isActive: raw.isActive,
     emailVerified:
       typeof raw.emailVerified === 'boolean' ? raw.emailVerified : undefined,
