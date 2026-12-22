@@ -16,7 +16,7 @@ export default async function TestimonialsPage() {
         title={
           <>
             Testimonials &amp;{' '}
-            <span className="bg-gradient-to-r from-emerald-700 via-teal-600 to-emerald-600 bg-clip-text text-transparent">
+            <span className="text-emerald-900">
               Reviews
             </span>
           </>
@@ -24,7 +24,7 @@ export default async function TestimonialsPage() {
         subtitle="Feedback from administrators, nutritionists and food-service teams using NutriKitchen."
       />
 
-      <section className="w-full bg-gradient-to-b from-white to-slate-50/70 py-16 sm:py-20">
+      <section className="w-full bg-stone-50 py-16 sm:py-20">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           {items.length === 0 ? (
             <div className="mx-auto max-w-lg rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
@@ -48,7 +48,7 @@ export default async function TestimonialsPage() {
                 return (
                   <article
                     key={t._id}
-                    className="relative flex min-w-0 flex-col rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-900/5"
+                    className="relative flex min-w-0 flex-col rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
                   >
                     <Quote
                       className="pointer-events-none absolute right-6 top-6 h-8 w-8 text-emerald-100"
@@ -77,7 +77,7 @@ export default async function TestimonialsPage() {
                     </blockquote>
 
                     <div className="mt-auto flex items-center gap-3 pt-6">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-sm font-bold text-white shadow-sm">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-900 text-sm font-bold text-white shadow-sm">
                         {initial}
                       </div>
                       <div className="min-w-0">
@@ -99,7 +99,7 @@ export default async function TestimonialsPage() {
           <div className="mt-16 text-center">
             <Link
               href="/onboarding"
-              className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-700/20 transition hover:-translate-y-0.5 hover:from-emerald-800 hover:to-teal-800"
+              className="group inline-flex items-center gap-2 rounded-xl bg-emerald-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm  transition  hover:bg-emerald-950"
             >
               Set up your school
               <ArrowRight

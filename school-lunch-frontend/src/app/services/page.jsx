@@ -16,7 +16,7 @@ export default async function ServicesPage() {
         title={
           <>
             Services &amp;{' '}
-            <span className="bg-gradient-to-r from-emerald-700 via-teal-600 to-emerald-600 bg-clip-text text-transparent">
+            <span className="text-emerald-900">
               Products
             </span>
           </>
@@ -25,7 +25,7 @@ export default async function ServicesPage() {
       >
         <Link
           href="/onboarding"
-          className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-700/20 transition hover:-translate-y-0.5 hover:from-emerald-800 hover:to-teal-800"
+          className="group inline-flex items-center gap-2 rounded-xl bg-emerald-900 px-5 py-3 text-sm font-semibold text-white shadow-sm  transition  hover:bg-emerald-950"
         >
           Set up your school
           <ArrowRight
@@ -35,7 +35,7 @@ export default async function ServicesPage() {
         </Link>
         <Link
           href="/contact"
-          className="rounded-xl border border-slate-200 bg-white/90 px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur-sm transition hover:border-emerald-300 hover:text-emerald-800"
+          className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm  transition hover:border-emerald-300 hover:text-emerald-800"
         >
           Request a Demo
         </Link>
@@ -62,7 +62,7 @@ export default async function ServicesPage() {
               {services.map((item) => (
                 <article
                   key={item._id}
-                  className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-900/5"
+                  className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
                 >
                   {item.imageUrl ? (
                     <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100">
@@ -73,7 +73,7 @@ export default async function ServicesPage() {
                       />
                     </div>
                   ) : (
-                    <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600" />
+                    <div className="h-1.5 w-full bg-emerald-900" />
                   )}
 
                   <div className="flex min-w-0 flex-1 flex-col p-6">
@@ -121,11 +121,7 @@ export default async function ServicesPage() {
           )}
 
           {/* Bottom Contrast CTA */}
-          <div className="relative mt-16 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 px-6 py-12 text-center text-white shadow-xl sm:px-10">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-20 right-0 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl"
-            />
+          <div className="relative mt-16 overflow-hidden rounded-3xl bg-emerald-950 px-6 py-12 text-center text-white shadow-sm sm:px-10">
             <div className="relative mx-auto max-w-2xl">
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
                 Need a tailored rollout for multiple campuses?
@@ -137,7 +133,7 @@ export default async function ServicesPage() {
               <div className="mt-7 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/onboarding"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-sm  transition hover:bg-emerald-400"
                 >
                   Start Onboarding
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -37,15 +37,15 @@ import { Button } from '@/components/ui/button';
 
 const ROLE_ACCENTS: Record<UserRole, string> = {
   'Super Admin':
-    'text-violet-700 bg-gradient-to-br from-violet-50 to-purple-100/80 ring-1 ring-violet-200/70',
+    'text-stone-700 bg-stone-100 ring-1 ring-stone-200',
   Administrator:
-    'text-emerald-700 bg-gradient-to-br from-emerald-50 to-teal-100/80 ring-1 ring-emerald-200/70',
+    'text-emerald-700 bg-stone-100 ring-1 ring-emerald-200/70',
   Nutritionist:
-    'text-teal-700 bg-gradient-to-br from-teal-50 to-cyan-100/80 ring-1 ring-teal-200/70',
+    'text-emerald-900 bg-emerald-50 ring-1 ring-emerald-200',
   'Inventory Manager':
-    'text-sky-700 bg-gradient-to-br from-sky-50 to-indigo-100/70 ring-1 ring-sky-200/70',
+    'text-sky-800 bg-sky-50 ring-1 ring-sky-200',
   'Kitchen Staff':
-    'text-amber-700 bg-gradient-to-br from-amber-50 to-orange-100/70 ring-1 ring-amber-200/70',
+    'text-amber-800 bg-amber-50 ring-1 ring-amber-200',
 };
 
 
@@ -1058,18 +1058,14 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
-        />
+      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20 nk-dot-overlay"
         />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 ">
               <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
               Access Control &amp; Configuration
             </span>
@@ -1081,7 +1077,7 @@ export default function SettingsPage() {
             </p>
           </div>
 
-          <div className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs text-emerald-100 backdrop-blur-sm">
+          <div className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs text-emerald-100 ">
             <KeyRound className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
             <span className="break-words">
               Signed in as:{' '}
@@ -1094,10 +1090,10 @@ export default function SettingsPage() {
       </div>
 
       {/* SAMPLE SCHOOL DATASET CARD */}
-      <Card className="rounded-3xl border-emerald-200/90 bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 shadow-sm">
+      <Card className="rounded-3xl border-emerald-200/90 bg-stone-50 shadow-sm">
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
           <div className="flex min-w-0 flex-1 items-start gap-3.5">
-            <div className="shrink-0 rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-100 p-2.5 text-emerald-800 ring-1 ring-emerald-200/80">
+            <div className="shrink-0 rounded-2xl bg-emerald-100 p-2.5 text-emerald-800 ring-1 ring-emerald-200/80">
               <Sparkles className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 space-y-1">
@@ -1187,7 +1183,7 @@ export default function SettingsPage() {
             )}
 
             {seedResults.length > 0 && (
-              <ul className="max-h-60 space-y-1.5 overflow-y-auto rounded-2xl border border-slate-200/70 bg-white/80 p-3 text-xs">
+              <ul className="max-h-60 space-y-1.5 overflow-y-auto rounded-2xl border border-slate-200/70 bg-white p-3 text-xs">
                 {seedResults.map((result, idx) => (
                   <li
                     key={`${idx}-${result.resource}`}
@@ -1240,7 +1236,7 @@ export default function SettingsPage() {
       )}
 
       {currentUser?.emailVerified === false && (
-        <Card className="rounded-3xl border-amber-300/90 bg-gradient-to-br from-amber-50/90 via-white to-orange-50/50 shadow-sm">
+        <Card className="rounded-3xl border-amber-300/90 bg-amber-50 shadow-sm">
           <CardContent className="space-y-4 p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
@@ -1323,7 +1319,7 @@ export default function SettingsPage() {
       )}
 
       {/* CHANGE OWN PASSWORD */}
-      <Card className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+      <Card className="rounded-3xl border-slate-200/90 bg-white shadow-sm">
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <Lock className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -1437,7 +1433,7 @@ export default function SettingsPage() {
 
       {/* PLATFORM OWNER CONSOLE LINK (SUPER ADMIN ONLY) */}
       {isSuperAdmin && (
-        <Card className="rounded-3xl border-violet-200/90 bg-gradient-to-br from-violet-50/90 via-white to-slate-50 shadow-sm">
+        <Card className="rounded-3xl border-violet-200/90 bg-stone-50 shadow-sm">
           <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
             <div className="flex min-w-0 flex-1 items-start gap-3.5">
               <div className="shrink-0 rounded-2xl bg-violet-100 p-2.5 text-violet-800 ring-1 ring-violet-200">
@@ -1486,7 +1482,7 @@ export default function SettingsPage() {
       </div>
 
       {/* CREATE NEW STAFF USER */}
-      <Card className="rounded-3xl border-emerald-200/80 bg-white/95 shadow-sm">
+      <Card className="rounded-3xl border-emerald-200/80 bg-white shadow-sm">
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <UserPlus className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -1643,7 +1639,7 @@ export default function SettingsPage() {
             return (
               <Card
                 key={u.id}
-                className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm transition-all duration-200 hover:border-emerald-400 hover:shadow-md"
+                className="rounded-3xl border-slate-200/90 bg-white shadow-sm transition-all duration-200 hover:border-emerald-400 hover:shadow-md"
               >
                 <CardContent className="space-y-4 p-5 sm:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1843,7 +1839,7 @@ export default function SettingsPage() {
       {/* SAMPLE DATA CONFIRMATION DIALOG */}
       {confirmSeedOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 "
           onClick={() => {
             if (!seeding) setConfirmSeedOpen(false);
           }}
@@ -1852,7 +1848,7 @@ export default function SettingsPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="seed-confirm-title"
-            className="w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+            className="w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="space-y-1.5">

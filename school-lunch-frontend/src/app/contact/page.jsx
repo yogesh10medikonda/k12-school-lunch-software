@@ -108,7 +108,7 @@ export default function ContactPage() {
         }
       />
 
-      <section className="w-full bg-gradient-to-b from-white to-slate-50/70 py-16 sm:py-20">
+      <section className="w-full bg-stone-50 py-16 sm:py-20">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
           {/* Contact Details Column */}
           <div className="space-y-4 lg:col-span-5">
@@ -118,7 +118,7 @@ export default function ContactPage() {
                   key={label}
                   className="flex min-w-0 items-start gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-emerald-300"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50 to-teal-100 text-emerald-700 ring-1 ring-emerald-200/80">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-emerald-700 ring-1 ring-emerald-200/80">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
@@ -173,7 +173,7 @@ export default function ContactPage() {
             </div>
 
             {/* Company Information Card */}
-            <div className="rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-lg">
+            <div className="rounded-2xl bg-emerald-950 p-6 text-white shadow-sm">
               <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">
                 NutriKitchen &middot; Ricoz Innovation
               </p>
@@ -213,7 +213,7 @@ export default function ContactPage() {
           {/* Enquiry Form Column */}
           <form
             onSubmit={handleSubmit}
-            className="min-w-0 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8 lg:col-span-7"
+            className="min-w-0 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm shadow-slate-900/5 sm:p-8 lg:col-span-7"
           >
             <h2 className="text-xl font-bold text-slate-900">
               Send us a message
@@ -291,7 +291,7 @@ export default function ContactPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-700/20 transition hover:from-emerald-800 hover:to-teal-800 disabled:cursor-not-allowed disabled:opacity-65"
+              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-900 py-3.5 text-sm font-semibold text-white shadow-sm  transition hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-65"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

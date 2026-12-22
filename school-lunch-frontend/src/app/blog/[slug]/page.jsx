@@ -41,8 +41,8 @@ export default async function BlogDetailPage({ params }) {
   if (!post) {
     return (
       <PublicShell>
-        <section className="relative w-full overflow-x-clip bg-gradient-to-b from-emerald-50/80 via-[#f4f8f6] to-white px-4 py-20 sm:px-6 sm:py-28">
-          <div className="mx-auto max-w-lg rounded-3xl border border-slate-200/90 bg-white/95 p-8 text-center shadow-xl shadow-slate-900/5 backdrop-blur-sm sm:p-10">
+        <section className="relative w-full overflow-x-clip bg-stone-50 px-4 py-20 sm:px-6 sm:py-28">
+          <div className="mx-auto max-w-lg rounded-3xl border border-slate-200/90 bg-white p-8 text-center shadow-sm shadow-slate-900/5  sm:p-10">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80">
               <FileQuestion className="h-7 w-7" aria-hidden="true" />
             </div>
@@ -56,7 +56,7 @@ export default async function BlogDetailPage({ params }) {
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-700/15 transition hover:from-emerald-800 hover:to-teal-800"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-semibold text-white shadow-md  transition hover:bg-emerald-950"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Back to Blog
@@ -80,12 +80,11 @@ export default async function BlogDetailPage({ params }) {
   return (
     <PublicShell>
       {/* Ambient Editorial Header */}
-      <section className="relative w-full overflow-x-clip border-b border-slate-200/70 bg-gradient-to-b from-emerald-50/90 via-[#f4f8f6] to-white pb-12 pt-10 sm:pb-16 sm:pt-14">
+      <section className="relative w-full overflow-x-clip border-b border-slate-200/70 bg-stone-50 pb-12 pt-10 sm:pb-16 sm:pt-14">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
         >
-          <div className="absolute -top-28 left-1/2 h-[360px] w-[min(92vw,760px)] -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-300/35 via-teal-200/30 to-emerald-200/25 blur-3xl" />
           <div
             className="absolute inset-0"
             style={{
@@ -106,7 +105,7 @@ export default async function BlogDetailPage({ params }) {
         <div className="relative z-10 mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/85 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-sm transition hover:border-emerald-300 hover:text-emerald-800"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm  transition hover:border-emerald-300 hover:text-emerald-800"
           >
             <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Back to Blog</span>
@@ -120,7 +119,7 @@ export default async function BlogDetailPage({ params }) {
               </span>
             )}
             {readTime && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white/90 px-3 py-1 text-[11px] font-medium text-slate-600">
+              <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-medium text-slate-600">
                 <Clock className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
                 {readTime}
               </span>
@@ -139,7 +138,7 @@ export default async function BlogDetailPage({ params }) {
 
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-200/70 pt-5 text-xs font-medium text-slate-600 sm:text-sm">
             <span className="inline-flex items-center gap-2">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-sm">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-900 text-white shadow-sm">
                 <User className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <span className="break-words text-slate-800">
@@ -160,10 +159,10 @@ export default async function BlogDetailPage({ params }) {
       </section>
 
       {/* Article Body */}
-      <section className="w-full bg-gradient-to-b from-white to-slate-50/70 py-10 sm:py-14">
+      <section className="w-full bg-stone-50 py-10 sm:py-14">
         <article className="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
           {post.coverImageUrl && (
-            <div className="mb-10 overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-2 shadow-xl shadow-slate-900/10">
+            <div className="mb-10 overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-2 shadow-sm shadow-slate-900/10">
               <img
                 src={post.coverImageUrl}
                 alt={post.title}
@@ -179,11 +178,7 @@ export default async function BlogDetailPage({ params }) {
           </div>
 
           {/* Closing Dark Contrast Strip */}
-          <div className="relative mt-14 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 px-6 py-11 text-center text-white shadow-xl sm:px-10">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-20 right-0 h-60 w-60 rounded-full bg-emerald-500/15 blur-3xl"
-            />
+          <div className="relative mt-14 overflow-hidden rounded-3xl bg-emerald-950 px-6 py-11 text-center text-white shadow-sm sm:px-10">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 opacity-20"
@@ -204,7 +199,7 @@ export default async function BlogDetailPage({ params }) {
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/onboarding"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-sm  transition hover:bg-emerald-400"
                 >
                   Start Onboarding
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

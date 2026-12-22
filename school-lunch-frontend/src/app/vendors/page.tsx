@@ -333,11 +333,7 @@ export default function VendorsPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
-        />
+      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -348,7 +344,7 @@ export default function VendorsPage() {
         />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 ">
               <Building2 className="h-3 w-3 shrink-0" aria-hidden="true" />
               Procurement &amp; Suppliers
             </span>
@@ -366,7 +362,7 @@ export default function VendorsPage() {
               onClick={() => refetch()}
               disabled={listLoading || listFetching}
               aria-label="Refresh vendor directory"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white  transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 shrink-0 ${listFetching && !listLoading ? 'animate-spin' : ''}`}
@@ -380,7 +376,7 @@ export default function VendorsPage() {
                 type="button"
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={openCreate}
-                className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+                className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400"
               >
                 Add Supplier
               </Button>
@@ -435,7 +431,7 @@ export default function VendorsPage() {
       )}
 
       {/* Vendors Directory Table */}
-      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
           <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-slate-900">
             <Building2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />

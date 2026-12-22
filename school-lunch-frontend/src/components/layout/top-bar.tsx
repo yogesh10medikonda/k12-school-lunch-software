@@ -82,7 +82,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-20 flex min-h-16 w-full flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-white/85 px-4 py-2 shadow-[0_1px_12px_rgba(15,23,42,0.04)] backdrop-blur-xl sm:px-6">
+    <header className="sticky top-0 z-20 flex min-h-16 w-full flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-white px-4 py-2 shadow-[0_1px_12px_rgba(15,23,42,0.04)]  sm:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-3 max-w-xl">
         <button
           type="button"
@@ -154,7 +154,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           </button>
 
           {isNotificationsOpen && (
-            <div className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 shadow-2xl shadow-slate-900/15 backdrop-blur-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96">
+            <div className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm shadow-slate-900/15  sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96">
               <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2">
                 <span className="text-xs font-bold text-slate-900">
                   Operational Alerts
@@ -208,7 +208,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
             }}
             className="flex items-center gap-2 rounded-xl border border-transparent py-1 pl-1 pr-1.5 transition hover:border-slate-200 hover:bg-white sm:pr-2"
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-700 to-teal-700 text-xs font-bold text-white shadow-sm">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-900 text-xs font-bold text-white shadow-sm">
               {initials}
             </div>
 
@@ -228,7 +228,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           </button>
 
           {isProfileMenuOpen && (
-            <div className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-slate-200/90 bg-white/95 py-2 text-xs shadow-2xl shadow-slate-900/15 backdrop-blur-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-60">
+            <div className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-slate-200/90 bg-white py-2 text-xs shadow-sm shadow-slate-900/15  sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-60">
               <div className="border-b border-slate-100 px-3.5 py-2.5">
                 <p className="break-words font-bold text-slate-900">
                   {displayName}

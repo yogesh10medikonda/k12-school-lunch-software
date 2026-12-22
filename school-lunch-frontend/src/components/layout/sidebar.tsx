@@ -163,7 +163,7 @@ export function Sidebar({
   const showLabels = !isCollapsed || isMobileOpen;
 
   const navContent = (
-    <div className="relative flex h-full min-h-0 flex-col bg-gradient-to-b from-slate-950 via-slate-900 to-emerald-950 text-slate-200">
+    <div className="relative flex h-full min-h-0 flex-col bg-emerald-950 text-slate-200">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-15"
@@ -180,13 +180,13 @@ export function Sidebar({
           href="/dashboard"
           className="flex min-w-0 items-center gap-3 transition-opacity hover:opacity-90"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/20">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-950 shadow-sm ">
             <Utensils className="h-5 w-5" aria-hidden="true" />
           </div>
           {showLabels && (
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-bold leading-tight tracking-tight text-white">
-                NutriKitchen OS
+                NutriKitchen
               </span>
               <span className="truncate text-[10px] font-medium text-emerald-300">
                 K-12 School Lunch Suite
@@ -282,7 +282,7 @@ export function Sidebar({
               className={cn(
                 'group flex select-none items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium transition-all duration-150',
                 isActive
-                  ? 'bg-gradient-to-r from-emerald-600 to-teal-600 font-semibold text-white shadow-md shadow-emerald-950/40 ring-1 ring-emerald-300/30'
+                  ? 'bg-emerald-900 font-semibold text-white shadow-md  ring-1 ring-emerald-300/30'
                   : 'text-slate-300 hover:bg-white/[0.08] hover:text-white',
                 !showLabels && 'justify-center px-2'
               )}
@@ -320,7 +320,7 @@ export function Sidebar({
       </nav>
 
       {/* Sidebar Footer */}
-      <div className="relative z-10 shrink-0 border-t border-white/10 bg-slate-950/45 p-3 backdrop-blur-sm">
+      <div className="relative z-10 shrink-0 border-t border-white/10 bg-slate-950/45 p-3 ">
         {showLabels ? (
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -364,7 +364,7 @@ export function Sidebar({
     <>
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-white/10 shadow-xl transition-all duration-200 lg:flex',
+          'fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-white/10 shadow-sm transition-all duration-200 lg:flex',
           isCollapsed ? 'w-16' : 'w-64'
         )}
       >
@@ -373,7 +373,7 @@ export function Sidebar({
 
       {isMobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-sm transition-opacity lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-950/65  transition-opacity lg:hidden"
           onClick={() => setIsMobileOpen(false)}
           aria-hidden="true"
         />
@@ -381,7 +381,7 @@ export function Sidebar({
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-[min(85vw,18rem)] shadow-2xl transition-transform duration-200 lg:hidden',
+          'fixed inset-y-0 left-0 z-50 w-[min(85vw,18rem)] shadow-sm transition-transform duration-200 lg:hidden',
           isMobileOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >

@@ -394,11 +394,7 @@ export default function PurchaseOrdersPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
-        />
+      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -410,7 +406,7 @@ export default function PurchaseOrdersPage() {
         />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 ">
               <Receipt className="h-3 w-3 shrink-0" aria-hidden="true" />
               Procurement &amp; Receiving
             </span>
@@ -429,7 +425,7 @@ export default function PurchaseOrdersPage() {
               onClick={() => loadAll(true)}
               disabled={loading || refreshing}
               aria-label="Refresh purchase orders"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white  transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 shrink-0 ${refreshing ? 'animate-spin' : ''}`}
@@ -442,7 +438,7 @@ export default function PurchaseOrdersPage() {
               <button
                 type="button"
                 onClick={() => openModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/30 bg-amber-400/15 px-4 py-2 text-xs font-semibold text-amber-100 backdrop-blur-sm transition hover:bg-amber-400/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 sm:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/30 bg-amber-400/15 px-4 py-2 text-xs font-semibold text-amber-100  transition hover:bg-amber-400/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 sm:text-sm"
               >
                 <Sparkles
                   className="h-4 w-4 shrink-0 text-amber-300"
@@ -460,7 +456,7 @@ export default function PurchaseOrdersPage() {
                 type="button"
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={() => openModal(false)}
-                className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+                className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400"
               >
                 Create Purchase Order
               </Button>
@@ -470,7 +466,7 @@ export default function PurchaseOrdersPage() {
       </div>
 
       {/* Status Filter Pill Bar */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-3 shadow-sm backdrop-blur-md">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-3 shadow-sm ">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
@@ -488,7 +484,7 @@ export default function PurchaseOrdersPage() {
                   onClick={() => setStatusFilter(st)}
                   className={`rounded-xl px-4 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 sm:text-sm ${
                     isSelected
-                      ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md shadow-emerald-700/20'
+                      ? 'bg-emerald-900 text-white shadow-md '
                       : 'bg-slate-100/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
                   }`}
                 >
@@ -583,7 +579,7 @@ export default function PurchaseOrdersPage() {
       )}
 
       {/* Orders List */}
-      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
           <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-slate-900">
             <Receipt
@@ -875,7 +871,7 @@ export default function PurchaseOrdersPage() {
       {/* Create PO Modal */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 "
           role="dialog"
           aria-modal="true"
           aria-labelledby="create-po-modal-title"
@@ -883,7 +879,7 @@ export default function PurchaseOrdersPage() {
             if (e.target === e.currentTarget) closeModal();
           }}
         >
-          <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl">
+          <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-sm">
             <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
               <h2
                 id="create-po-modal-title"

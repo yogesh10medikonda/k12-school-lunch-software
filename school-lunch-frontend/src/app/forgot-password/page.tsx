@@ -180,14 +180,11 @@ function ForgotPasswordContent() {
   };
 
   return (
-    <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-x-clip bg-gradient-to-b from-emerald-50/90 via-[#f4f8f6] to-slate-50 p-4 sm:p-6 lg:p-10">
+    <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-x-clip bg-stone-50 p-4 sm:p-6 lg:p-10">
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       >
-        <div className="absolute -top-32 left-1/2 h-[420px] w-[min(92vw,780px)] -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-300/35 via-teal-200/30 to-emerald-200/25 blur-3xl" />
-        <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-teal-300/20 blur-3xl" />
-        <div className="absolute top-24 -left-24 h-64 w-64 rounded-full bg-emerald-300/20 blur-3xl" />
         <div className="absolute -bottom-16 -right-16 rotate-[-18deg] text-emerald-900/[0.045]">
           <Leaf className="h-96 w-96" strokeWidth={1.1} />
         </div>
@@ -200,7 +197,7 @@ function ForgotPasswordContent() {
       <div className="relative z-10 mb-5 flex w-full max-w-4xl flex-wrap items-center justify-between gap-2">
         <Link
           href="/login"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/85 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-sm transition hover:border-emerald-300 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm  transition hover:border-emerald-300 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
         >
           <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Back to Sign In</span>
@@ -215,25 +212,21 @@ function ForgotPasswordContent() {
       </div>
 
       {/* Main Card */}
-      <div className="relative z-10 grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white/95 shadow-2xl shadow-slate-900/10 backdrop-blur-xl lg:grid-cols-5">
+      <div className="relative z-10 grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm shadow-slate-900/10  lg:grid-cols-5">
         {/* Left Dark Emerald Panel */}
-        <div className="relative flex min-w-0 flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white sm:p-8 lg:col-span-2">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-emerald-500/20 blur-3xl"
-          />
+        <div className="relative flex min-w-0 flex-col justify-between overflow-hidden bg-emerald-950 p-6 text-white sm:p-8 lg:col-span-2">
 
           <div className="relative z-10 space-y-5">
             <Link
               href="/"
               className="inline-flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/20">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-950 shadow-sm ">
                 <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <div className="break-words text-base font-bold tracking-tight">
-                  NutriKitchen OS
+                  NutriKitchen
                 </div>
                 <div className="break-words text-[11px] font-medium text-emerald-300">
                   K-12 School Lunch Suite
@@ -333,7 +326,7 @@ function ForgotPasswordContent() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-3.5 text-center text-sm font-semibold text-white shadow-lg shadow-emerald-700/20 transition duration-200 hover:-translate-y-0.5 hover:from-emerald-800 hover:to-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-75 disabled:hover:translate-y-0"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-900 px-4 py-3.5 text-center text-sm font-semibold text-white shadow-sm  transition duration-200  hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-75 disabled:hover:translate-y-0"
               >
                 {isSubmitting ? (
                   <>
@@ -375,7 +368,7 @@ function ForgotPasswordContent() {
                 </h2>
                 <p className="mt-1 break-words text-xs text-slate-500 sm:text-sm">
                   Check your inbox (and spam folder) for a 6-digit code from
-                  NutriKitchen OS.
+                  NutriKitchen.
                 </p>
               </div>
 
@@ -549,7 +542,7 @@ function ForgotPasswordContent() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-3.5 text-center text-sm font-semibold text-white shadow-lg shadow-emerald-700/20 transition duration-200 hover:-translate-y-0.5 hover:from-emerald-800 hover:to-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-75 disabled:hover:translate-y-0"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-900 px-4 py-3.5 text-center text-sm font-semibold text-white shadow-sm  transition duration-200  hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-75 disabled:hover:translate-y-0"
               >
                 {isSubmitting ? (
                   <>
@@ -601,7 +594,7 @@ function ForgotPasswordContent() {
               </div>
               <Link
                 href="/login"
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-700/20 transition hover:from-emerald-800 hover:to-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-900 px-4 py-3.5 text-sm font-semibold text-white shadow-sm  transition hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
               >
                 <span>Go to Sign In</span>
                 <ArrowRight
@@ -622,7 +615,7 @@ export default function ForgotPasswordPage() {
     <React.Suspense
       fallback={
         <div className="flex min-h-[100dvh] items-center justify-center bg-[#f4f8f6] text-slate-600">
-          <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/90 px-5 py-3 text-sm font-medium shadow-sm">
+          <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white px-5 py-3 text-sm font-medium shadow-sm">
             <Loader2 className="h-4 w-4 animate-spin text-emerald-700" aria-hidden="true" />
             <span>Loading recovery page...</span>
           </div>

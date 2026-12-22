@@ -16,7 +16,7 @@ export default async function BlogPage() {
         title={
           <>
             Blog &amp;{' '}
-            <span className="bg-gradient-to-r from-emerald-700 via-teal-600 to-emerald-600 bg-clip-text text-transparent">
+            <span className="text-emerald-900">
               Insights
             </span>
           </>
@@ -45,9 +45,9 @@ export default async function BlogPage() {
                 <Link
                   key={post._id}
                   href={`/blog/${post.slug}`}
-                  className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-900/5"
+                  className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
                 >
-                  <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500/80 via-teal-500/80 to-emerald-400/60 transition group-hover:from-emerald-600 group-hover:to-teal-600" />
+                  <div className="h-1.5 w-full bg-emerald-900 transition group-hover:bg-emerald-900" />
                   <div className="flex min-w-0 flex-1 flex-col p-6 sm:p-7">
                     {post.category && (
                       <span className="inline-flex w-fit rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 ring-1 ring-emerald-200/80">

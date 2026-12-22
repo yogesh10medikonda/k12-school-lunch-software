@@ -78,7 +78,7 @@ export function FeedbackWidget() {
           setError('');
           setOpen(true);
         }}
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-emerald-900/25 transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transition-none"
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white shadow-sm  transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transition-none"
       >
         <MessageSquarePlus className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="hidden sm:inline">Feedback</span>
@@ -86,7 +86,7 @@ export function FeedbackWidget() {
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 "
           onClick={() => {
             if (!submitting) setOpen(false);
           }}
@@ -95,7 +95,7 @@ export function FeedbackWidget() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="nk-feedback-title"
-            className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
+            className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">

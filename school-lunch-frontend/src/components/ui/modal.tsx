@@ -59,14 +59,14 @@ export function Modal({
       aria-modal="true"
     >
       <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-900/60  transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
         aria-hidden="true"
       />
 
       <div
         className={cn(
-          'relative w-full rounded-2xl bg-white shadow-2xl border border-slate-200 flex flex-col max-h-[90vh] z-10 animate-in zoom-in-95 duration-200',
+          'relative w-full rounded-2xl bg-white shadow-sm border border-slate-200 flex flex-col max-h-[90vh] z-10 animate-in zoom-in-95 duration-200',
           maxWidthMap[maxWidth]
         )}
       >

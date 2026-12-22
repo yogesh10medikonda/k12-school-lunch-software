@@ -143,9 +143,6 @@ function AmbientBackdrop() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      <div className="absolute -top-28 left-1/2 h-[380px] w-[min(92vw,760px)] -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-300/35 via-teal-200/30 to-emerald-200/25 blur-3xl" />
-      <div className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-teal-300/20 blur-3xl" />
-      <div className="absolute top-20 -left-24 h-64 w-64 rounded-full bg-emerald-300/20 blur-3xl" />
       <div
         className="absolute inset-0"
         style={{
@@ -264,11 +261,11 @@ export default function OnboardingPage() {
     const submittedEmail = getValues('email');
     return (
       <PublicShell>
-        <section className="relative w-full overflow-x-clip bg-gradient-to-b from-emerald-50/90 via-[#f4f8f6] to-white px-4 py-16 sm:px-6 sm:py-24">
+        <section className="relative w-full overflow-x-clip bg-stone-50 px-4 py-16 sm:px-6 sm:py-24">
           <AmbientBackdrop />
 
-          <div className="relative z-10 mx-auto max-w-xl space-y-5 rounded-3xl border border-emerald-200/80 bg-white/95 p-6 text-center shadow-2xl shadow-slate-900/10 backdrop-blur-xl sm:p-10">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-600/20">
+          <div className="relative z-10 mx-auto max-w-xl space-y-5 rounded-3xl border border-emerald-200/80 bg-white p-6 text-center shadow-sm shadow-slate-900/10  sm:p-10">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-900 text-white shadow-sm ">
               <MailCheck className="h-7 w-7" aria-hidden="true" />
             </div>
 
@@ -292,7 +289,7 @@ export default function OnboardingPage() {
               </p>
             </div>
 
-            <div className="space-y-2.5 rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/80 to-teal-50/40 p-5 text-left text-xs text-emerald-950">
+            <div className="space-y-2.5 rounded-2xl border border-emerald-200/80 bg-stone-100 p-5 text-left text-xs text-emerald-950">
               <p className="text-sm font-bold">What happens next</p>
               <ol className="list-decimal space-y-1.5 pl-4 leading-relaxed text-emerald-900/90">
                 <li>Our team reviews and activates your school workspace.</li>
@@ -324,7 +321,7 @@ export default function OnboardingPage() {
             <div className="flex flex-wrap justify-center gap-3 pt-1">
               <Link
                 href="/"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-700/20 transition hover:-translate-y-0.5 hover:from-emerald-800 hover:to-teal-800"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-900 px-6 py-3 text-sm font-semibold text-white shadow-sm  transition  hover:bg-emerald-950"
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Back to Home
@@ -344,12 +341,12 @@ export default function OnboardingPage() {
 
   return (
     <PublicShell>
-      <section className="relative w-full overflow-x-clip bg-gradient-to-b from-emerald-50/90 via-[#f4f8f6] to-slate-50 px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
+      <section className="relative w-full overflow-x-clip bg-stone-50 px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
         <AmbientBackdrop />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white/95 shadow-2xl shadow-slate-900/10 backdrop-blur-xl lg:grid-cols-12">
+        <div className="relative z-10 mx-auto grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm shadow-slate-900/10  lg:grid-cols-12">
           {/* Left Dark Emerald Roadmap Panel */}
-          <div className="relative flex min-w-0 flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white sm:p-8 lg:col-span-5">
+          <div className="relative flex min-w-0 flex-col justify-between overflow-hidden bg-emerald-950 p-6 text-white sm:p-8 lg:col-span-5">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 opacity-20"
@@ -396,7 +393,7 @@ export default function OnboardingPage() {
                           isDone
                             ? 'bg-emerald-400 text-slate-950'
                             : isCurrent
-                            ? 'bg-gradient-to-br from-emerald-400 to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/20'
+                            ? 'bg-emerald-100 text-emerald-950 '
                             : 'bg-white/10 text-emerald-200'
                         }`}
                       >
@@ -459,7 +456,7 @@ export default function OnboardingPage() {
                   key={s}
                   className={`h-2 flex-1 rounded-full transition-all duration-300 ${
                     i <= step
-                      ? 'bg-gradient-to-r from-emerald-600 to-teal-600'
+                      ? 'bg-emerald-900'
                       : 'bg-slate-200'
                   }`}
                 />

@@ -787,7 +787,7 @@ export default function SuperAdminConsolePage() {
   if (!isSuperAdmin) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-slate-950 p-4 text-slate-100">
-        <div className="max-w-md space-y-4 rounded-3xl border border-white/15 bg-slate-900 p-8 text-center shadow-2xl">
+        <div className="max-w-md space-y-4 rounded-3xl border border-white/15 bg-slate-900 p-8 text-center shadow-sm">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/20 text-rose-300 ring-1 ring-rose-400/30">
             <ShieldCheck className="h-6 w-6" aria-hidden="true" />
           </div>
@@ -825,15 +825,15 @@ export default function SuperAdminConsolePage() {
   return (
     <div className="min-h-[100dvh] bg-[#f4f5f9] text-slate-900">
       {/* Standalone Platform Owner Header */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-gradient-to-r from-slate-950 via-slate-900 to-violet-950 text-white shadow-md">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-stone-950 text-white shadow-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-400 to-fuchsia-500 text-slate-950 shadow-lg">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-950 shadow-sm">
               <Globe className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <div className="truncate text-sm font-bold tracking-tight sm:text-base">
-                NutriKitchen OS · Super Admin Console
+                NutriKitchen · Super Admin Console
               </div>
               <div className="truncate text-[11px] text-violet-300">
                 {currentUser?.email} · Central Platform Owner
@@ -1097,7 +1097,7 @@ export default function SuperAdminConsolePage() {
                     <button
                       type="button"
                       onClick={() => setSchoolStatusFilter('NoStaff')}
-                      className="flex w-full items-center justify-between rounded-lg bg-white/80 px-2.5 py-1.5 text-left font-medium transition hover:bg-white"
+                      className="flex w-full items-center justify-between rounded-lg bg-white px-2.5 py-1.5 text-left font-medium transition hover:bg-white"
                     >
                       <span>Schools with 0 active staff</span>
                       <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold">
@@ -1109,7 +1109,7 @@ export default function SuperAdminConsolePage() {
                     <button
                       type="button"
                       onClick={() => setRequestFilter('Stale')}
-                      className="flex w-full items-center justify-between rounded-lg bg-white/80 px-2.5 py-1.5 text-left font-medium transition hover:bg-white"
+                      className="flex w-full items-center justify-between rounded-lg bg-white px-2.5 py-1.5 text-left font-medium transition hover:bg-white"
                     >
                       <span>Requests waiting 3+ days</span>
                       <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold">
@@ -1119,7 +1119,7 @@ export default function SuperAdminConsolePage() {
                   )}
                   {(healthInsights.duplicateSchoolNames.length > 0 ||
                     healthInsights.duplicateSchoolEmails.length > 0) && (
-                    <div className="rounded-lg bg-white/80 px-2.5 py-1.5 text-[11px] font-medium text-rose-800">
+                    <div className="rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-medium text-rose-800">
                       Duplicate detected:{' '}
                       {healthInsights.duplicateSchoolNames.length > 0
                         ? `${healthInsights.duplicateSchoolNames.length} name(s)`
@@ -1669,7 +1669,7 @@ export default function SuperAdminConsolePage() {
       {/* SCHOOL SUMMARY MODAL (SUMMARY FIRST -> ADD STAFF OR FULL WORKSPACE) */}
       {summarySchool && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 "
           onClick={() => {
             if (!addingStaff) setSummarySchool(null);
           }}
@@ -1678,7 +1678,7 @@ export default function SuperAdminConsolePage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="summary-school-title"
-            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-start justify-between gap-3">
@@ -1960,7 +1960,7 @@ export default function SuperAdminConsolePage() {
       {/* CREATE SCHOOL / DEMO MODAL */}
       {showCreateModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 "
           onClick={() => {
             if (!creatingSchool) setShowCreateModal(false);
           }}
@@ -1969,7 +1969,7 @@ export default function SuperAdminConsolePage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-school-title"
-            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">

@@ -695,7 +695,7 @@ export default function InteractiveDemoPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('students')}
-                className="text-left transition hover:-translate-y-0.5"
+                className="text-left transition "
               >
                 <Card className="h-full rounded-2xl border-slate-200 bg-white shadow-sm hover:border-emerald-300">
                   <CardContent className="p-5">
@@ -721,7 +721,7 @@ export default function InteractiveDemoPage() {
                   setInventoryFilter('all');
                   setActiveTab('inventory');
                 }}
-                className="text-left transition hover:-translate-y-0.5"
+                className="text-left transition "
               >
                 <Card className="h-full rounded-2xl border-slate-200 bg-white shadow-sm hover:border-emerald-300">
                   <CardContent className="p-5">
@@ -744,7 +744,7 @@ export default function InteractiveDemoPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('menus')}
-                className="text-left transition hover:-translate-y-0.5"
+                className="text-left transition "
               >
                 <Card className="h-full rounded-2xl border-slate-200 bg-white shadow-sm hover:border-emerald-300">
                   <CardContent className="p-5">
@@ -767,7 +767,7 @@ export default function InteractiveDemoPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('orders')}
-                className="text-left transition hover:-translate-y-0.5"
+                className="text-left transition "
               >
                 <Card className="h-full rounded-2xl border-slate-200 bg-white shadow-sm hover:border-emerald-300">
                   <CardContent className="p-5">

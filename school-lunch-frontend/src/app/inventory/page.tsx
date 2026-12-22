@@ -551,18 +551,14 @@ export default function InventoryPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
-        />
+      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20 nk-dot-overlay"
         />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 ">
               <PackageOpen className="h-3 w-3 shrink-0" aria-hidden="true" />
               Stock Ledger &amp; Expiry Control
             </span>
@@ -580,7 +576,7 @@ export default function InventoryPage() {
                 type="button"
                 onClick={openQuickMovementDialog}
                 disabled={ingredients.length === 0}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none sm:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white  transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none sm:text-sm"
               >
                 <ArrowDownUp className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Record Movement</span>
@@ -591,7 +587,7 @@ export default function InventoryPage() {
                 type="button"
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={openCreate}
-                className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 motion-reduce:transition-none"
+                className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 motion-reduce:transition-none"
               >
                 Add Ingredient
               </Button>
@@ -602,11 +598,11 @@ export default function InventoryPage() {
 
       {/* Alerts Section */}
       {hasAlerts && (
-        <Card className="overflow-hidden rounded-3xl border-amber-200/90 bg-gradient-to-br from-amber-50/70 via-white to-rose-50/40 shadow-sm">
+        <Card className="overflow-hidden rounded-3xl border-amber-200/90 bg-amber-50 shadow-sm">
           <CardHeader className="border-b border-amber-100/80 pb-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle className="flex items-center gap-2 text-base font-bold text-slate-900 sm:text-lg">
-                <span className="inline-flex rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 p-2 text-amber-700 ring-1 ring-amber-200/80">
+                <span className="inline-flex rounded-2xl bg-amber-100 p-2 text-amber-700 ring-1 ring-amber-200/80">
                   <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </span>
                 Inventory Alerts
@@ -725,7 +721,7 @@ export default function InventoryPage() {
       </div>
 
       {/* Ingredients Table */}
-      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
           <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
             <PackageOpen className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />

@@ -20,7 +20,7 @@ export default function CmsPageView({ page, fallbackTitle }) {
       >
         <Link
           href="/onboarding"
-          className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-700/20 transition duration-200 hover:-translate-y-0.5 hover:from-emerald-800 hover:to-teal-800"
+          className="group inline-flex items-center gap-2 rounded-xl bg-emerald-900 px-6 py-3 text-sm font-semibold text-white shadow-sm  transition duration-200  hover:bg-emerald-950"
         >
           Start Onboarding
           <ArrowRight
@@ -30,7 +30,7 @@ export default function CmsPageView({ page, fallbackTitle }) {
         </Link>
         <Link
           href="/services"
-          className="rounded-xl border border-slate-200 bg-white/90 px-6 py-3 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:text-emerald-800"
+          className="rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-800 shadow-sm  transition duration-200  hover:border-emerald-300 hover:text-emerald-800"
         >
           Explore Services
         </Link>
@@ -40,7 +40,7 @@ export default function CmsPageView({ page, fallbackTitle }) {
       {page?.heroMediaUrl && (
         <section className="w-full bg-white pt-10 sm:pt-14">
           <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
-            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 p-2 shadow-2xl shadow-slate-900/10">
+            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-2 shadow-sm shadow-slate-900/10">
               <img
                 src={page.heroMediaUrl}
                 alt={page.title || fallbackTitle}
@@ -52,7 +52,7 @@ export default function CmsPageView({ page, fallbackTitle }) {
       )}
 
       {/* CMS Content Sections */}
-      <section className="w-full bg-gradient-to-b from-white to-slate-50/70 py-14 sm:py-20">
+      <section className="w-full bg-stone-50 py-14 sm:py-20">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           {sections.length === 0 ? (
             <div className="mx-auto max-w-lg rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
@@ -77,15 +77,15 @@ export default function CmsPageView({ page, fallbackTitle }) {
                 return (
                   <article
                     key={sec._id || idx}
-                    className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-900/5 ${
+                    className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5 ${
                       isTrailingOdd ? 'md:col-span-2' : ''
                     }`}
                   >
-                    <div className="h-1 w-full bg-gradient-to-r from-emerald-500/80 via-teal-500/70 to-emerald-400/50 transition group-hover:from-emerald-600 group-hover:to-teal-600" />
+                    <div className="h-1 w-full bg-emerald-900 transition group-hover:bg-emerald-900" />
 
                     <div className="flex min-w-0 flex-1 flex-col p-6 sm:p-8">
                       <div className="flex items-center gap-3">
-                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50 to-teal-100 text-xs font-extrabold text-emerald-800 ring-1 ring-emerald-200/80 transition group-hover:from-emerald-600 group-hover:to-teal-600 group-hover:text-white group-hover:ring-transparent">
+                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-xs font-extrabold text-emerald-800 ring-1 ring-emerald-200/80 transition group-hover:bg-emerald-900 group-hover:text-white group-hover:ring-transparent">
                           {badgeNum}
                         </span>
                         <h2 className="min-w-0 break-words text-xl font-bold leading-snug text-slate-900">
@@ -114,11 +114,7 @@ export default function CmsPageView({ page, fallbackTitle }) {
           )}
 
           {/* Closing Dark Contrast Strip */}
-          <div className="relative mt-16 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 px-6 py-12 text-center text-white shadow-xl sm:px-10">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-20 right-0 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl"
-            />
+          <div className="relative mt-16 overflow-hidden rounded-3xl bg-emerald-950 px-6 py-12 text-center text-white shadow-sm sm:px-10">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 opacity-20"
@@ -139,7 +135,7 @@ export default function CmsPageView({ page, fallbackTitle }) {
               <div className="mt-7 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-sm  transition hover:bg-emerald-400"
                 >
                   Contact Us
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

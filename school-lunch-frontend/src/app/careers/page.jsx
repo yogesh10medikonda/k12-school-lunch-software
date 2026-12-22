@@ -78,7 +78,7 @@ export default function CareersPage() {
         title={
           <>
             Careers &amp;{' '}
-            <span className="bg-gradient-to-r from-emerald-700 via-teal-600 to-emerald-600 bg-clip-text text-transparent">
+            <span className="text-emerald-900">
               Internships
             </span>
           </>
@@ -86,7 +86,7 @@ export default function CareersPage() {
         subtitle="Help build practical software that powers nutrition compliance, smarter kitchens and less food waste across schools."
       />
 
-      <section className="w-full bg-gradient-to-b from-white to-slate-50/70 py-16 sm:py-20">
+      <section className="w-full bg-stone-50 py-16 sm:py-20">
         <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
           {loading ? (
             <div className="space-y-4">
@@ -127,7 +127,7 @@ export default function CareersPage() {
                     className={`rounded-2xl border bg-white p-6 sm:p-7 shadow-sm transition duration-200 ${
                       isSelected
                         ? 'border-emerald-400 ring-4 ring-emerald-500/10'
-                        : 'border-slate-200/90 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-900/5'
+                        : 'border-slate-200/90 hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5'
                     }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-4">
@@ -160,7 +160,7 @@ export default function CareersPage() {
                       <button
                         type="button"
                         onClick={() => openApplication(job)}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-emerald-800 hover:to-teal-800"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-950"
                       >
                         Apply Now
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -180,7 +180,7 @@ export default function CareersPage() {
             <form
               ref={formRef}
               onSubmit={handleApply}
-              className="mt-10 scroll-mt-24 rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/50 p-6 sm:p-8 shadow-lg shadow-emerald-900/5"
+              className="mt-10 scroll-mt-24 rounded-3xl border border-emerald-200 bg-stone-50 p-6 sm:p-8 shadow-sm "
             >
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-emerald-100 pb-4">
                 <div className="min-w-0">
@@ -282,7 +282,7 @@ export default function CareersPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-700/15 transition hover:from-emerald-800 hover:to-teal-800 disabled:cursor-not-allowed disabled:opacity-65"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-900 px-6 py-3 text-sm font-semibold text-white shadow-md  transition hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-65"
                 >
                   {submitting && (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

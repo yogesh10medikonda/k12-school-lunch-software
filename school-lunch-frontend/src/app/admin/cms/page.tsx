@@ -685,11 +685,7 @@ export default function AdminCmsPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
-        />
+      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20 nk-dot-overlay"
@@ -714,7 +710,7 @@ export default function AdminCmsPage() {
               onClick={() => loadTab(activeTab, selectedSlug)}
               disabled={isLoading || isSaving || isDeleting}
               aria-label={`Refresh ${activeTabMeta?.label ?? activeTab}`}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white  transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 shrink-0 ${
@@ -729,7 +725,7 @@ export default function AdminCmsPage() {
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white  transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none"
             >
               <Globe className="h-4 w-4 text-emerald-300" aria-hidden="true" />
               <span>Open Live Website</span>
@@ -740,7 +736,7 @@ export default function AdminCmsPage() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-2.5 shadow-sm backdrop-blur-md">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-sm ">
         <div
           role="tablist"
           aria-label="CMS Sections"
@@ -760,7 +756,7 @@ export default function AdminCmsPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 motion-reduce:transition-none ${
                   isSelected
-                    ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md shadow-emerald-700/20'
+                    ? 'bg-emerald-900 text-white shadow-md '
                     : 'bg-slate-100/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
                 }`}
               >
@@ -826,7 +822,7 @@ export default function AdminCmsPage() {
         {isLoading && (
           <div
             aria-live="polite"
-            className="flex items-center justify-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white/90 py-12 text-sm font-medium text-slate-600 shadow-sm"
+            className="flex items-center justify-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white py-12 text-sm font-medium text-slate-600 shadow-sm"
           >
             <Loader2
               className="h-4 w-4 animate-spin text-emerald-600 motion-reduce:animate-none"
@@ -877,7 +873,7 @@ export default function AdminCmsPage() {
             {pageDraft && (
               <form
                 onSubmit={handleSavePage}
-                className="space-y-6 rounded-3xl border border-slate-200/90 bg-white/95 p-5 shadow-sm backdrop-blur-md sm:p-7"
+                className="space-y-6 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm  sm:p-7"
               >
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="min-w-0 space-y-1.5">
@@ -1170,7 +1166,7 @@ export default function AdminCmsPage() {
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-700/20 transition hover:from-emerald-800 hover:to-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60 motion-reduce:transition-none"
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-900 px-6 py-2.5 text-sm font-semibold text-white shadow-md  transition hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60 motion-reduce:transition-none"
                   >
                     {isSaving ? (
                       <Loader2
@@ -1213,7 +1209,7 @@ export default function AdminCmsPage() {
             </div>
 
             {filteredItems.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-slate-300 bg-white/80 p-10 text-center">
+              <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
                 <Inbox className="mx-auto h-9 w-9 text-slate-400" aria-hidden="true" />
                 <p className="mt-3 text-sm font-semibold text-slate-700">
                   No submissions found
@@ -1232,7 +1228,7 @@ export default function AdminCmsPage() {
                   return (
                     <div
                       key={item._id}
-                      className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm transition hover:border-emerald-200 motion-reduce:transition-none"
+                      className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-emerald-200 motion-reduce:transition-none"
                     >
                       <div className="min-w-0 flex-1 space-y-1.5 text-sm">
                         <div className="flex flex-wrap items-center gap-2">
@@ -1337,7 +1333,7 @@ export default function AdminCmsPage() {
             <form
               ref={formRef}
               onSubmit={handleSaveItem}
-              className="h-fit space-y-4 rounded-3xl border border-slate-200/90 bg-white/95 p-5 shadow-sm backdrop-blur-md sm:p-6 xl:col-span-5"
+              className="h-fit space-y-4 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm  sm:p-6 xl:col-span-5"
             >
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <h2 className="text-base font-bold text-slate-900">
@@ -1494,7 +1490,7 @@ export default function AdminCmsPage() {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-700/20 transition hover:from-emerald-800 hover:to-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60 motion-reduce:transition-none"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white shadow-md  transition hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60 motion-reduce:transition-none"
                 >
                   {isSaving ? (
                     <Loader2
@@ -1548,7 +1544,7 @@ export default function AdminCmsPage() {
               </div>
 
               {filteredItems.length === 0 ? (
-                <div className="rounded-3xl border border-dashed border-slate-300 bg-white/80 p-10 text-center">
+                <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
                   <Layers className="mx-auto h-9 w-9 text-slate-400" aria-hidden="true" />
                   <p className="mt-3 text-sm font-semibold text-slate-700">
                     No entries yet
@@ -1577,7 +1573,7 @@ export default function AdminCmsPage() {
                     return (
                       <div
                         key={item._id}
-                        className={`flex flex-wrap items-start justify-between gap-4 rounded-2xl border bg-white/95 p-4 shadow-sm transition motion-reduce:transition-none ${
+                        className={`flex flex-wrap items-start justify-between gap-4 rounded-2xl border bg-white p-4 shadow-sm transition motion-reduce:transition-none ${
                           isSelected
                             ? 'border-emerald-500 ring-2 ring-emerald-500/15'
                             : 'border-slate-200/90 hover:border-emerald-200'
@@ -1688,7 +1684,7 @@ export default function AdminCmsPage() {
       {/* Delete Confirmation Dialog */}
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 "
           onClick={() => {
             if (!isDeleting) setDeleteTarget(null);
           }}
@@ -1697,7 +1693,7 @@ export default function AdminCmsPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="cms-delete-dialog-title"
-            className="w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+            className="w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-1.5">

@@ -640,11 +640,7 @@ export default function NutritionPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
-        />
+      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -655,7 +651,7 @@ export default function NutritionPage() {
         />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 ">
               <Utensils className="h-3 w-3 shrink-0" aria-hidden="true" />
               Nutrition &amp; Compliance
             </span>
@@ -673,7 +669,7 @@ export default function NutritionPage() {
                 type="button"
                 onClick={openCreateFoodItem}
                 leftIcon={<Plus className="h-4 w-4" />}
-                className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+                className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400"
               >
                 Add Food Item
               </Button>
@@ -683,7 +679,7 @@ export default function NutritionPage() {
                 type="button"
                 onClick={openCreateGuideline}
                 leftIcon={<Plus className="h-4 w-4" />}
-                className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+                className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400"
               >
                 Add Guideline
               </Button>
@@ -693,7 +689,7 @@ export default function NutritionPage() {
       </div>
 
       {/* Navigation Pill Tabs */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-2 shadow-sm backdrop-blur-md">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-2 shadow-sm ">
         <div role="tablist" aria-label="Nutrition Sections" className="flex flex-wrap gap-2">
           {TABS.map(({ id, label, icon: Icon }) => {
             const isSelected = activeTab === id;
@@ -706,7 +702,7 @@ export default function NutritionPage() {
                 onClick={() => setActiveTab(id)}
                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm ${
                   isSelected
-                    ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md shadow-emerald-700/20'
+                    ? 'bg-emerald-900 text-white shadow-md '
                     : 'bg-slate-100/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
                 }`}
               >
@@ -738,7 +734,7 @@ export default function NutritionPage() {
             />
           </div>
 
-          <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+          <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                 <Apple className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -920,7 +916,7 @@ export default function NutritionPage() {
             />
           </div>
 
-          <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+          <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -1103,7 +1099,7 @@ export default function NutritionPage() {
       ────────────────────────────────────────────────────────────────────────── */}
       {activeTab === 'evaluate' && (
         <div className="min-w-0 space-y-6">
-          <Card className="rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+          <Card className="rounded-3xl border-slate-200/90 bg-white shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <Calculator className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -1225,7 +1221,7 @@ export default function NutritionPage() {
           {evalResult && (
             <div className="min-w-0 space-y-6 animate-in fade-in duration-300">
               {/* Guideline Banner */}
-              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/90 to-teal-50/60 p-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-200 bg-stone-100 p-4 sm:flex-row sm:items-center">
                 <div className="min-w-0">
                   <h3 className="flex items-center gap-2 text-sm font-bold text-emerald-950">
                     <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -1240,7 +1236,7 @@ export default function NutritionPage() {
               </div>
 
               {/* Compliance Breakdown Table */}
-              <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+              <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
                     <Activity className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />

@@ -109,7 +109,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <div
               key={toast.id}
               className={cn(
-                'pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl border shadow-lg backdrop-blur-xs transition-all duration-200 animate-in slide-in-from-bottom-2',
+                'pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl border shadow-sm  transition-all duration-200 animate-in slide-in-from-bottom-2',
                 borderBg
               )}
               role="alert"

@@ -1,50 +1,32 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Leaf, Sprout } from 'lucide-react';
 
 export function MarketingShell({ children }: { children: ReactNode }) {
   return (
-    <div
-      className="min-h-screen relative overflow-x-hidden text-slate-900 flex flex-col"
-      style={{
-        backgroundColor: '#f3f7f5',
-        backgroundImage:
-          'radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.16) 0px, transparent 52%), radial-gradient(at 100% 0%, rgba(13, 148, 136, 0.13) 0px, transparent 48%), radial-gradient(at 50% 100%, rgba(52, 211, 153, 0.08) 0px, transparent 55%), radial-gradient(rgba(6, 78, 59, 0.065) 1px, transparent 1px)',
-        backgroundSize: '100% 100%, 100% 100%, 100% 100%, 22px 22px',
-      }}
-    >
-      {/* Subtle Botanical Ambient Watermarks */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed -bottom-16 -right-16 z-0 text-emerald-900/[0.045] rotate-[-18deg]"
-      >
-        <Leaf className="w-96 h-96" strokeWidth={1.1} />
-      </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-28 left-10 z-0 text-teal-800/[0.04] rotate-12 hidden xl:block"
-      >
-        <Sprout className="w-56 h-56" strokeWidth={1.2} />
-      </div>
-
-      <header className="border-b border-emerald-900/10 bg-white/80 backdrop-blur-md sticky top-0 z-30">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <Link href="/" className="flex items-center gap-2.5 font-bold text-emerald-950">
-            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-xs">
-              <Leaf className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <span>NutriKitchen OS</span>
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-stone-50 text-stone-900">
+      <header className="sticky top-0 z-30 border-b border-stone-200 bg-stone-50">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 font-semibold text-stone-900"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emerald-900 text-sm font-bold text-white">
+              N
+            </span>
+            <span className="font-[family-name:var(--font-fraunces)] text-xl font-semibold tracking-tight">
+              NutriKitchen
+            </span>
           </Link>
-          <nav className="flex items-center gap-3 sm:gap-4 text-sm">
+          <nav className="flex items-center gap-2 sm:gap-3 text-sm">
             <Link
               href="/login"
-              className="font-semibold text-slate-700 hover:text-emerald-800 px-3 py-1.5 rounded-lg hover:bg-emerald-50/80 transition-colors"
+              className="rounded-lg px-3 py-1.5 font-semibold text-stone-700 transition hover:bg-stone-200/60 hover:text-emerald-900"
             >
-              Staff Login
+              Staff login
             </Link>
             <Link
               href="/onboarding"
-              className="rounded-xl bg-gradient-to-r from-emerald-800 to-teal-800 px-4 py-2 font-semibold text-white hover:from-emerald-900 hover:to-teal-900 transition-all shadow-xs"
+              className="rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white transition hover:bg-emerald-950"
             >
               Set up school
             </Link>
@@ -52,12 +34,17 @@ export function MarketingShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className="relative z-10 flex-1">{children}</div>
+      <div className="flex-1">{children}</div>
 
-      <footer className="relative z-10 border-t border-emerald-900/10 bg-white/60 backdrop-blur-xs">
-        <div className="mx-auto max-w-6xl px-4 py-6 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>🌿 NutriKitchen OS — K-12 School Lunch Nutrition & Inventory Management</span>
-          <span>Emerald Botanical Edition</span>
+      <footer className="border-t border-stone-200 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-stone-600 sm:flex-row sm:px-6">
+          <span>NutriKitchen &middot; K-12 school lunch planning, stock, and waste logs</span>
+          <a
+            href="mailto:care@nutrikitchen.cv"
+            className="font-medium text-emerald-900 underline decoration-emerald-900/30 underline-offset-4 hover:decoration-emerald-900"
+          >
+            care@nutrikitchen.cv
+          </a>
         </div>
       </footer>
     </div>

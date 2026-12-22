@@ -16,7 +16,7 @@ export default async function FaqsPage() {
         title={
           <>
             Frequently Asked{' '}
-            <span className="bg-gradient-to-r from-emerald-700 via-teal-600 to-emerald-600 bg-clip-text text-transparent">
+            <span className="text-emerald-900">
               Questions
             </span>
           </>
@@ -24,7 +24,7 @@ export default async function FaqsPage() {
         subtitle="Quick answers on onboarding, nutrition guidelines, inventory control and student data safeguards."
       />
 
-      <section className="w-full bg-gradient-to-b from-white to-slate-50/70 py-16 sm:py-20">
+      <section className="w-full bg-stone-50 py-16 sm:py-20">
         <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8">
           {items.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
@@ -63,7 +63,7 @@ export default async function FaqsPage() {
           )}
 
           {/* Support Card */}
-          <div className="mt-14 rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 via-teal-50/50 to-white p-6 sm:p-8 text-center shadow-sm">
+          <div className="mt-14 rounded-2xl border border-emerald-200/80 bg-stone-50 p-6 sm:p-8 text-center shadow-sm">
             <h2 className="text-lg font-bold text-slate-900">
               Still have a question?
             </h2>

@@ -78,12 +78,12 @@ function getWasteBadgeClass(rate: number): string {
 
 function getWasteAccentClass(rate: number): string {
   if (rate > 10) {
-    return 'text-rose-700 bg-gradient-to-br from-rose-50 to-pink-100/70 ring-1 ring-rose-200/70';
+    return 'text-rose-800 bg-rose-50 ring-1 ring-rose-200';
   }
   if (rate > 5) {
-    return 'text-amber-700 bg-gradient-to-br from-amber-50 to-orange-100/70 ring-1 ring-amber-200/70';
+    return 'text-amber-800 bg-amber-50 ring-1 ring-amber-200';
   }
-  return 'text-emerald-700 bg-gradient-to-br from-emerald-50 to-teal-100/80 ring-1 ring-emerald-200/70';
+  return 'text-emerald-700 bg-stone-100 ring-1 ring-emerald-200/70';
 }
 
 export default function FoodWastePage() {
@@ -299,7 +299,7 @@ export default function FoodWastePage() {
       value: `${totalWasted.toLocaleString('en-IN')} units`,
       icon: Trash2,
       accent:
-        'text-rose-700 bg-gradient-to-br from-rose-50 to-pink-100/70 ring-1 ring-rose-200/70',
+        'text-rose-800 bg-rose-50 ring-1 ring-rose-200',
     },
     {
       label: 'WASTE RATE',
@@ -312,25 +312,21 @@ export default function FoodWastePage() {
       value: `${totalPrepared.toLocaleString('en-IN')} units`,
       icon: Scale,
       accent:
-        'text-teal-700 bg-gradient-to-br from-teal-50 to-emerald-100/80 ring-1 ring-teal-200/70',
+        'text-emerald-900 bg-emerald-50 ring-1 ring-emerald-200',
     },
     {
       label: 'ESTIMATED LOSS',
       value: `₹${totalCost.toLocaleString('en-IN')}`,
       icon: IndianRupee,
       accent:
-        'text-emerald-700 bg-gradient-to-br from-emerald-50 to-green-100/80 ring-1 ring-emerald-200/70',
+        'text-emerald-900 bg-emerald-50 ring-1 ring-emerald-200',
     },
   ];
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl"
-        />
+      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -341,7 +337,7 @@ export default function FoodWastePage() {
         />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 ">
               <Trash2 className="h-3 w-3 shrink-0" aria-hidden="true" />
               Waste Reduction &amp; Yield
             </span>
@@ -362,7 +358,7 @@ export default function FoodWastePage() {
               }}
               disabled={loading || refreshing}
               aria-label="Refresh food waste logs"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white  transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 shrink-0 ${refreshing ? 'animate-spin' : ''}`}
@@ -376,7 +372,7 @@ export default function FoodWastePage() {
                 type="button"
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={openLogModal}
-                className="bg-emerald-500 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+                className="bg-emerald-500 font-semibold text-slate-950 shadow-sm  hover:bg-emerald-400"
               >
                 Log Meal Waste
               </Button>
@@ -386,7 +382,7 @@ export default function FoodWastePage() {
       </div>
 
       {/* Date Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white/90 px-4 py-3 shadow-sm backdrop-blur-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-sm ">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-1.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20">
             <Calendar className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -421,7 +417,7 @@ export default function FoodWastePage() {
         {kpis.map(({ label, value, icon: Icon, accent }) => (
           <Card
             key={label}
-            className="min-w-0 rounded-3xl border-slate-200/90 bg-white/90 shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            className="min-w-0 rounded-3xl border-slate-200/90 bg-white shadow-sm  transition-all duration-200  hover:border-emerald-400 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
             <CardContent className="flex min-w-0 items-center justify-between gap-3 p-5">
               <div className="min-w-0 space-y-1">
@@ -466,7 +462,7 @@ export default function FoodWastePage() {
 
       {/* Daily Summary Strip */}
       {dailyTotals.length > 0 && (
-        <Card className="min-w-0 rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+        <Card className="min-w-0 rounded-3xl border-slate-200/90 bg-white shadow-sm">
           <CardContent className="space-y-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-slate-900">Daily Waste Summary</h2>
@@ -514,7 +510,7 @@ export default function FoodWastePage() {
       )}
 
       {/* Detailed Waste Table */}
-      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white/95 shadow-sm">
+      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
           <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-slate-900">
             <Trash2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -682,7 +678,7 @@ export default function FoodWastePage() {
       {/* Log Waste Modal */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 "
           role="dialog"
           aria-modal="true"
           aria-labelledby="log-waste-modal-title"
@@ -690,7 +686,7 @@ export default function FoodWastePage() {
             if (e.target === e.currentTarget) closeLogModal();
           }}
         >
-          <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl">
+          <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-sm">
             <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
               <h2
                 id="log-waste-modal-title"
