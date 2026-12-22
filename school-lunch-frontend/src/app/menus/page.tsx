@@ -584,21 +584,21 @@ export default function MenusPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
+      <div className="relative overflow-hidden rounded-xl border border-stone-200 bg-white p-6 text-stone-900 sm:p-7">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20 nk-dot-overlay"
         />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 ">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-900 ">
               <UtensilsCrossed className="h-3 w-3 shrink-0" aria-hidden="true" />
               Meal Planning &amp; Nutrition
             </span>
             <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Menu Management &amp; Nutrition Calendar
             </h1>
-            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-600 sm:text-sm">
               View weekly, monthly, and yearly meal plans with daily per-student nutrition totals.
             </p>
           </div>
@@ -609,7 +609,7 @@ export default function MenusPage() {
               onClick={() => loadMenus(true)}
               disabled={loading || refreshing}
               aria-label="Refresh meal plans"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white  transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:opacity-60 motion-reduce:transition-none sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs font-semibold text-stone-800  transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:opacity-60 motion-reduce:transition-none sm:text-sm"
             >
               <RefreshCw
                 className={`h-4 w-4 shrink-0 ${
@@ -625,7 +625,7 @@ export default function MenusPage() {
                 type="button"
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={() => openCreateModal()}
-                className="bg-emerald-500 font-semibold text-stone-950 shadow-sm  hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 motion-reduce:transition-none"
+                className="bg-emerald-900 font-semibold text-white shadow-sm  hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 motion-reduce:transition-none"
               >
                 Create Meal Plan
               </Button>

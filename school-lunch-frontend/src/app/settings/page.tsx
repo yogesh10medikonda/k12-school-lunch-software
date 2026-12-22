@@ -1058,30 +1058,30 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
+      <div className="relative overflow-hidden rounded-xl border border-stone-200 bg-white p-6 text-stone-900 sm:p-7">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20 nk-dot-overlay"
         />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 ">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-900 ">
               <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
               Access Control &amp; Configuration
             </span>
             <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Settings
             </h1>
-            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-600 sm:text-sm">
               Manage school staff accounts, roles, passwords, and application sample data.
             </p>
           </div>
 
-          <div className="inline-flex max-w-full items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-4 py-2.5 text-xs text-emerald-100 ">
-            <KeyRound className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+          <div className="inline-flex max-w-full items-center gap-2 rounded-lg border border-stone-300 bg-stone-50 px-4 py-2.5 text-xs text-emerald-900 ">
+            <KeyRound className="h-4 w-4 shrink-0 text-emerald-800" aria-hidden="true" />
             <span className="break-words">
               Signed in as:{' '}
-              <strong className="font-semibold text-white">
+              <strong className="font-semibold text-stone-800">
                 {currentUser?.name ?? 'School User'}
               </strong>
             </span>

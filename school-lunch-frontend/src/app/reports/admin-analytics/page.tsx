@@ -352,21 +352,21 @@ export default function AdminAnalyticsPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
+      <div className="relative overflow-hidden rounded-xl border border-stone-200 bg-white p-6 text-stone-900 sm:p-7">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20 nk-dot-overlay"
         />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 ">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-900 ">
               <BarChart3 className="h-3 w-3 shrink-0" aria-hidden="true" />
               Growth, Acquisition &amp; Feedback
             </span>
             <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Admin Analytics Reports
             </h1>
-            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-600 sm:text-sm">
               Track daily sign-ups, demo requests, product activation events, and
               customer feedback in IST.
             </p>
@@ -376,7 +376,7 @@ export default function AdminAnalyticsPage() {
             <div
               role="group"
               aria-label="Report date window"
-              className="inline-flex rounded-xl border border-white/15 bg-white/10 p-1 "
+              className="inline-flex rounded-xl border border-stone-300 bg-stone-50 p-1 "
             >
               {WINDOW_OPTIONS.map((days) => {
                 const active = windowDays === days;
@@ -388,8 +388,8 @@ export default function AdminAnalyticsPage() {
                     onClick={() => setWindowDays(days)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none ${
                       active
-                        ? 'bg-emerald-500 text-stone-950 shadow-sm'
-                        : 'text-stone-200 hover:bg-white/10'
+                        ? 'bg-emerald-900 text-white shadow-sm'
+                        : 'text-stone-600 hover:bg-stone-100'
                     }`}
                   >
                     {days}d
@@ -402,7 +402,7 @@ export default function AdminAnalyticsPage() {
               type="button"
               onClick={handleExportCsv}
               disabled={loading || dailyBuckets.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white  transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:opacity-50 motion-reduce:transition-none sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs font-semibold text-stone-800  transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:opacity-50 motion-reduce:transition-none sm:text-sm"
             >
               <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Export CSV</span>
@@ -413,7 +413,7 @@ export default function AdminAnalyticsPage() {
               onClick={() => loadData(true)}
               disabled={loading || refreshing}
               aria-label="Refresh analytics"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white  transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:opacity-50 motion-reduce:transition-none sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs font-semibold text-stone-800  transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:opacity-50 motion-reduce:transition-none sm:text-sm"
             >
               <RefreshCw
                 className={`h-4 w-4 shrink-0 ${

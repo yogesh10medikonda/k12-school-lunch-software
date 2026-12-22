@@ -326,25 +326,17 @@ export default function FoodWastePage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-20"
-          style={{
-            backgroundImage: 'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
-            backgroundSize: '26px 26px',
-          }}
-        />
+      <div className="relative overflow-hidden rounded-xl border border-stone-200 bg-white p-6 text-stone-900 sm:p-7">
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 ">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-900 ">
               <Trash2 className="h-3 w-3 shrink-0" aria-hidden="true" />
               Waste Reduction &amp; Yield
             </span>
             <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Food Waste &amp; Leftover Tracking
             </h1>
-            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-600 sm:text-sm">
               Track every food wasted per day, meal, quantity, reason, and cost impact.
             </p>
           </div>
@@ -358,7 +350,7 @@ export default function FoodWastePage() {
               }}
               disabled={loading || refreshing}
               aria-label="Refresh food waste logs"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white  transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs font-medium text-stone-800  transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 shrink-0 ${refreshing ? 'animate-spin' : ''}`}
@@ -372,7 +364,7 @@ export default function FoodWastePage() {
                 type="button"
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={openLogModal}
-                className="bg-emerald-500 font-semibold text-stone-950 shadow-sm  hover:bg-emerald-400"
+                className="bg-emerald-900 font-semibold text-white shadow-sm  hover:bg-emerald-950"
               >
                 Log Meal Waste
               </Button>

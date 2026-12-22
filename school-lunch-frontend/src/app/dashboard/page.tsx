@@ -550,44 +550,18 @@ export default function DashboardPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-20"
-          style={{
-            backgroundImage: 'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
-            backgroundSize: '26px 26px',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-6 -top-8 rotate-12 text-emerald-300/10"
-        >
-          <Leaf className="h-44 w-44" strokeWidth={1.2} />
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-10 right-44 hidden -rotate-12 text-teal-200/10 sm:block"
-        >
-          <Salad className="h-32 w-32" strokeWidth={1.2} />
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-24 top-3 hidden rotate-6 text-emerald-200/10 lg:block"
-        >
-          <Apple className="h-16 w-16" strokeWidth={1.3} />
-        </div>
+      <div className="relative overflow-hidden rounded-xl border border-stone-200 bg-white p-6 text-stone-900 sm:p-7">
 
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-5">
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200 ">
-                <Sprout className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-900 ">
+                <Sprout className="h-3.5 w-3.5 shrink-0 text-emerald-800" aria-hidden="true" />
                 <span>NutriKitchen • {activeRole}</span>
               </span>
 
               {lastUpdated && (
-                <span className="text-[11px] font-medium text-emerald-200/80 tabular-nums">
+                <span className="text-[11px] font-medium text-stone-500 tabular-nums">
                   Updated {lastUpdated}
                 </span>
               )}
@@ -597,8 +571,8 @@ export default function DashboardPage() {
               Welcome back, {displayName}
             </h1>
 
-            <p className="flex flex-wrap items-center gap-1.5 break-words text-xs text-stone-300 sm:text-sm">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+            <p className="flex flex-wrap items-center gap-1.5 break-words text-xs text-stone-600 sm:text-sm">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-800" aria-hidden="true" />
               <span>
                 {schoolName} — {badgeText}
               </span>
@@ -609,7 +583,7 @@ export default function DashboardPage() {
             {canViewMenus && (
               <Link
                 href="/menus"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-stone-950 shadow-sm  transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-900 px-4 py-2.5 text-xs font-bold text-white shadow-sm  transition hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none"
               >
                 <UtensilsCrossed className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Open Menu Calendar</span>
@@ -621,7 +595,7 @@ export default function DashboardPage() {
               onClick={() => loadDashboard(stats !== null)}
               disabled={loading || refreshing}
               aria-label="Refresh dashboard metrics"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs font-medium text-white  transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-xs font-medium text-stone-800  transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 shrink-0 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`}
@@ -632,7 +606,7 @@ export default function DashboardPage() {
 
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs font-medium text-white  transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-4 py-2.5 text-xs font-medium text-stone-800  transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none"
             >
               Switch Staff Role
             </Link>

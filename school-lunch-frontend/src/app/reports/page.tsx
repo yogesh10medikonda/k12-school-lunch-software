@@ -243,25 +243,17 @@ export default function ReportsPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8 print:border print:border-stone-300 print:bg-white print:bg-none print:text-stone-900 print:shadow-none">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-20 print:hidden"
-          style={{
-            backgroundImage: 'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
-            backgroundSize: '26px 26px',
-          }}
-        />
+      <div className="relative overflow-hidden rounded-xl border border-stone-200 bg-white p-6 text-stone-900 sm:p-7 print:border print:border-stone-300 print:bg-white print:bg-none print:text-stone-900 print:shadow-none">
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200  print:border-stone-300 print:bg-stone-100 print:text-stone-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-900  print:border-stone-300 print:bg-stone-100 print:text-stone-700">
               <BarChart3 className="h-3 w-3 shrink-0" aria-hidden="true" />
               Analytics &amp; Reporting
             </span>
             <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
               Daily, Monthly &amp; Yearly Reports
             </h1>
-            <p className="max-w-2xl break-words text-xs text-stone-300 sm:text-sm print:text-stone-600">
+            <p className="max-w-2xl break-words text-xs text-stone-600 sm:text-sm print:text-stone-600">
               Executive program summary and period-by-period breakdown of meals, waste, and procurement.
             </p>
             <p className="hidden text-xs font-semibold text-stone-700 print:block">
@@ -275,7 +267,7 @@ export default function ReportsPage() {
                 type="button"
                 onClick={() => window.print()}
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold text-white  transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-4 py-2 text-xs font-semibold text-stone-800  transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
               >
                 <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Print Report</span>
@@ -285,7 +277,7 @@ export default function ReportsPage() {
                 leftIcon={<Download className="h-4 w-4" />}
                 onClick={handleExportCSV}
                 disabled={loading || breakdown.length === 0}
-                className="bg-emerald-500 font-semibold text-stone-950 shadow-sm  hover:bg-emerald-400"
+                className="bg-emerald-900 font-semibold text-white shadow-sm  hover:bg-emerald-950"
               >
                 Export CSV
               </Button>
