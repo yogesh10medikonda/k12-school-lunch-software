@@ -40,11 +40,11 @@ export default function CmsPageView({ page, fallbackTitle }) {
       {page?.heroMediaUrl && (
         <section className="w-full bg-white pt-10 sm:pt-14">
           <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
-            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-2 shadow-sm shadow-slate-900/10">
+            <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white p-2 shadow-sm shadow-slate-900/10">
               <img
                 src={page.heroMediaUrl}
                 alt={page.title || fallbackTitle}
-                className="max-h-[460px] w-full rounded-2xl object-cover"
+                className="max-h-[460px] w-full rounded-lg object-cover"
               />
             </div>
           </div>
@@ -55,7 +55,7 @@ export default function CmsPageView({ page, fallbackTitle }) {
       <section className="w-full bg-stone-50 py-14 sm:py-20">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           {sections.length === 0 ? (
-            <div className="mx-auto max-w-lg rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
+            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
               <Layers
                 className="mx-auto h-10 w-10 text-slate-400"
                 aria-hidden="true"
@@ -77,7 +77,7 @@ export default function CmsPageView({ page, fallbackTitle }) {
                 return (
                   <article
                     key={sec._id || idx}
-                    className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5 ${
+                    className={`group flex min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5 ${
                       isTrailingOdd ? 'md:col-span-2' : ''
                     }`}
                   >
@@ -114,7 +114,7 @@ export default function CmsPageView({ page, fallbackTitle }) {
           )}
 
           {/* Closing Dark Contrast Strip */}
-          <div className="relative mt-16 overflow-hidden rounded-3xl bg-emerald-950 px-6 py-12 text-center text-white shadow-sm sm:px-10">
+          <div className="relative mt-16 overflow-hidden rounded-xl bg-emerald-950 px-6 py-12 text-center text-white shadow-sm sm:px-10">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 opacity-20"

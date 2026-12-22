@@ -93,12 +93,12 @@ export default function CareersPage() {
               {[1, 2].map((n) => (
                 <div
                   key={n}
-                  className="h-36 animate-pulse rounded-2xl border border-slate-200 bg-slate-100/80"
+                  className="h-36 animate-pulse rounded-lg border border-slate-200 bg-slate-100/80"
                 />
               ))}
             </div>
           ) : jobs.length === 0 ? (
-            <div className="mx-auto max-w-lg rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
+            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
               <Briefcase
                 className="mx-auto h-10 w-10 text-slate-400"
                 aria-hidden="true"
@@ -124,7 +124,7 @@ export default function CareersPage() {
                 return (
                   <article
                     key={job._id}
-                    className={`rounded-2xl border bg-white p-6 sm:p-7 shadow-sm transition duration-200 ${
+                    className={`rounded-lg border bg-white p-6 sm:p-7 shadow-sm transition duration-200 ${
                       isSelected
                         ? 'border-emerald-400 ring-4 ring-emerald-500/10'
                         : 'border-slate-200/90 hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5'
@@ -180,7 +180,7 @@ export default function CareersPage() {
             <form
               ref={formRef}
               onSubmit={handleApply}
-              className="mt-10 scroll-mt-24 rounded-3xl border border-emerald-200 bg-stone-50 p-6 sm:p-8 shadow-sm "
+              className="mt-10 scroll-mt-24 rounded-xl border border-emerald-200 bg-stone-50 p-6 sm:p-8 shadow-sm "
             >
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-emerald-100 pb-4">
                 <div className="min-w-0">

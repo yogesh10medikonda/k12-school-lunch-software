@@ -27,7 +27,7 @@ export default async function ClientsPage() {
       <section className="w-full bg-white py-16 sm:py-20">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           {items.length === 0 ? (
-            <div className="mx-auto max-w-lg rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
+            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
               <Building2
                 className="mx-auto h-10 w-10 text-slate-400"
                 aria-hidden="true"
@@ -45,7 +45,7 @@ export default async function ClientsPage() {
               {items.map((c) => (
                 <article
                   key={c._id}
-                  className="group flex min-w-0 flex-col rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
+                  className="group flex min-w-0 flex-col rounded-lg border border-slate-200/90 bg-white p-6 shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
                 >
                   <div className="flex min-h-16 items-center justify-between gap-3">
                     {c.logoUrl ? (
@@ -80,7 +80,7 @@ export default async function ClientsPage() {
             </div>
           )}
 
-          <div className="mt-16 rounded-2xl border border-emerald-200/80 bg-stone-50 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-sm">
+          <div className="mt-16 rounded-lg border border-emerald-200/80 bg-stone-50 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-sm">
             <div className="min-w-0">
               <h2 className="text-lg font-bold text-slate-900">
                 Interested in partnering with NutriKitchen?

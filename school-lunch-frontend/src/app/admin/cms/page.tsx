@@ -685,7 +685,7 @@ export default function AdminCmsPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
+      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20 nk-dot-overlay"
@@ -736,7 +736,7 @@ export default function AdminCmsPage() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-sm ">
+      <div className="rounded-lg border border-slate-200/90 bg-white p-2.5 shadow-sm ">
         <div
           role="tablist"
           aria-label="CMS Sections"
@@ -772,7 +772,7 @@ export default function AdminCmsPage() {
       {error && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 shadow-sm"
+          className="flex items-start justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 shadow-sm"
         >
           <div className="flex min-w-0 items-start gap-2.5">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -792,7 +792,7 @@ export default function AdminCmsPage() {
       {message && (
         <div
           role="status"
-          className="flex items-start justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 shadow-sm"
+          className="flex items-start justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 shadow-sm"
         >
           <div className="flex min-w-0 items-start gap-2.5">
             <CheckCircle2
@@ -822,7 +822,7 @@ export default function AdminCmsPage() {
         {isLoading && (
           <div
             aria-live="polite"
-            className="flex items-center justify-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white py-12 text-sm font-medium text-slate-600 shadow-sm"
+            className="flex items-center justify-center gap-2.5 rounded-lg border border-slate-200/80 bg-white py-12 text-sm font-medium text-slate-600 shadow-sm"
           >
             <Loader2
               className="h-4 w-4 animate-spin text-emerald-600 motion-reduce:animate-none"
@@ -873,7 +873,7 @@ export default function AdminCmsPage() {
             {pageDraft && (
               <form
                 onSubmit={handleSavePage}
-                className="space-y-6 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm  sm:p-7"
+                className="space-y-6 rounded-xl border border-slate-200/90 bg-white p-5 shadow-sm  sm:p-7"
               >
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="min-w-0 space-y-1.5">
@@ -919,7 +919,7 @@ export default function AdminCmsPage() {
                 </div>
 
                 {safeHeroMediaUrl && (
-                  <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-2">
+                  <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-2">
                     <img
                       src={safeHeroMediaUrl}
                       alt={pageDraft.title || selectedSlug}
@@ -966,7 +966,7 @@ export default function AdminCmsPage() {
                 </div>
 
                 {selectedSlug === 'contact' && (
-                  <div className="space-y-3 rounded-2xl border border-emerald-200/70 bg-emerald-50/40 p-4 sm:p-5">
+                  <div className="space-y-3 rounded-lg border border-emerald-200/70 bg-emerald-50/40 p-4 sm:p-5">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-800">
                       Contact Metadata
                     </h3>
@@ -1061,7 +1061,7 @@ export default function AdminCmsPage() {
                   </div>
 
                   {(pageDraft.sections ?? []).length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center text-xs text-slate-500">
+                    <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center text-xs text-slate-500">
                       No sections yet. Click &ldquo;Add Section&rdquo; to add content
                       blocks to this page.
                     </div>
@@ -1073,7 +1073,7 @@ export default function AdminCmsPage() {
                         return (
                           <div
                             key={secKey}
-                            className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5"
+                            className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/60 p-4 sm:p-5"
                           >
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-[11px] font-bold tabular-nums text-emerald-800">
@@ -1209,7 +1209,7 @@ export default function AdminCmsPage() {
             </div>
 
             {filteredItems.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
+              <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
                 <Inbox className="mx-auto h-9 w-9 text-slate-400" aria-hidden="true" />
                 <p className="mt-3 text-sm font-semibold text-slate-700">
                   No submissions found
@@ -1228,7 +1228,7 @@ export default function AdminCmsPage() {
                   return (
                     <div
                       key={item._id}
-                      className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-emerald-200 motion-reduce:transition-none"
+                      className="flex flex-wrap items-start justify-between gap-4 rounded-lg border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-emerald-200 motion-reduce:transition-none"
                     >
                       <div className="min-w-0 flex-1 space-y-1.5 text-sm">
                         <div className="flex flex-wrap items-center gap-2">
@@ -1333,7 +1333,7 @@ export default function AdminCmsPage() {
             <form
               ref={formRef}
               onSubmit={handleSaveItem}
-              className="h-fit space-y-4 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm  sm:p-6 xl:col-span-5"
+              className="h-fit space-y-4 rounded-xl border border-slate-200/90 bg-white p-5 shadow-sm  sm:p-6 xl:col-span-5"
             >
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <h2 className="text-base font-bold text-slate-900">
@@ -1544,7 +1544,7 @@ export default function AdminCmsPage() {
               </div>
 
               {filteredItems.length === 0 ? (
-                <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
+                <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
                   <Layers className="mx-auto h-9 w-9 text-slate-400" aria-hidden="true" />
                   <p className="mt-3 text-sm font-semibold text-slate-700">
                     No entries yet
@@ -1573,7 +1573,7 @@ export default function AdminCmsPage() {
                     return (
                       <div
                         key={item._id}
-                        className={`flex flex-wrap items-start justify-between gap-4 rounded-2xl border bg-white p-4 shadow-sm transition motion-reduce:transition-none ${
+                        className={`flex flex-wrap items-start justify-between gap-4 rounded-lg border bg-white p-4 shadow-sm transition motion-reduce:transition-none ${
                           isSelected
                             ? 'border-emerald-500 ring-2 ring-emerald-500/15'
                             : 'border-slate-200/90 hover:border-emerald-200'
@@ -1693,7 +1693,7 @@ export default function AdminCmsPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="cms-delete-dialog-title"
-            className="w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-1.5">

@@ -309,7 +309,7 @@ export default function AdminAnalyticsPage() {
   if (!isReady) {
     return (
       <div className="mx-auto w-full max-w-7xl p-6">
-        <Card className="rounded-3xl border-slate-200/90 shadow-sm">
+        <Card className="rounded-xl border-slate-200/90 shadow-sm">
           <CardContent className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
             <Loader2
               className="h-5 w-5 animate-spin text-emerald-700 motion-reduce:animate-none"
@@ -325,9 +325,9 @@ export default function AdminAnalyticsPage() {
   if (!isAdmin) {
     return (
       <div className="mx-auto w-full max-w-3xl py-10">
-        <Card className="rounded-3xl border-amber-200 bg-amber-50/70 shadow-sm">
+        <Card className="rounded-xl border-amber-200 bg-amber-50/70 shadow-sm">
           <CardContent className="flex flex-col items-center space-y-3 p-8 text-center">
-            <div className="rounded-2xl bg-amber-100 p-3 text-amber-800">
+            <div className="rounded-lg bg-amber-100 p-3 text-amber-800">
               <ShieldAlert className="h-6 w-6" aria-hidden="true" />
             </div>
             <h1 className="text-lg font-bold text-slate-900">
@@ -352,7 +352,7 @@ export default function AdminAnalyticsPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
+      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20 nk-dot-overlay"
@@ -431,7 +431,7 @@ export default function AdminAnalyticsPage() {
       {error && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+          className="flex items-start justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
         >
           <div className="flex min-w-0 items-start gap-2">
             <AlertCircle
@@ -452,7 +452,7 @@ export default function AdminAnalyticsPage() {
       )}
 
       {loading ? (
-        <Card className="rounded-3xl border-slate-200/90 shadow-sm">
+        <Card className="rounded-xl border-slate-200/90 shadow-sm">
           <CardContent
             aria-live="polite"
             className="flex flex-col items-center justify-center gap-2 py-16 text-slate-500"
@@ -468,7 +468,7 @@ export default function AdminAnalyticsPage() {
         <>
           {/* KPI Summary Grid */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-            <Card className="rounded-3xl border-slate-200/90 bg-white shadow-sm">
+            <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
               <CardContent className="space-y-2 p-5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-500">
@@ -484,7 +484,7 @@ export default function AdminAnalyticsPage() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-3xl border-slate-200/90 bg-white shadow-sm">
+            <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
               <CardContent className="space-y-2 p-5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-500">
@@ -500,7 +500,7 @@ export default function AdminAnalyticsPage() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-3xl border-slate-200/90 bg-white shadow-sm">
+            <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
               <CardContent className="space-y-2 p-5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-500">
@@ -516,7 +516,7 @@ export default function AdminAnalyticsPage() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-3xl border-slate-200/90 bg-white shadow-sm">
+            <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
               <CardContent className="space-y-2 p-5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-500">
@@ -532,7 +532,7 @@ export default function AdminAnalyticsPage() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-3xl border-amber-200/90 bg-amber-50 shadow-sm">
+            <Card className="rounded-xl border-amber-200/90 bg-amber-50 shadow-sm">
               <CardContent className="space-y-2 p-5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-amber-900">
@@ -557,7 +557,7 @@ export default function AdminAnalyticsPage() {
 
           {/* Daily User Acquisition + Sources */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm lg:col-span-2">
+            <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm lg:col-span-2">
               <CardContent className="space-y-4 p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -588,7 +588,7 @@ export default function AdminAnalyticsPage() {
                 </div>
 
                 {/* Lightweight Responsive Stacked Bar Chart */}
-                <div className="nk-table-scroll rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+                <div className="nk-table-scroll rounded-lg border border-slate-100 bg-slate-50/70 p-4">
                   <div
                     role="img"
                     aria-label={`Daily acquisition stacked bar chart for the last ${windowDays} days`}
@@ -658,11 +658,11 @@ export default function AdminAnalyticsPage() {
                 </div>
 
                 {visibleTableRows.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-slate-200 py-8 text-center text-xs text-slate-500">
+                  <div className="rounded-lg border border-dashed border-slate-200 py-8 text-center text-xs text-slate-500">
                     No sign-up or contact events logged in the last {windowDays} days.
                   </div>
                 ) : (
-                  <div className="nk-table-scroll max-h-64 overflow-y-auto rounded-2xl border border-slate-200/80">
+                  <div className="nk-table-scroll max-h-64 overflow-y-auto rounded-lg border border-slate-200/80">
                     <table className="w-full border-collapse divide-y divide-slate-100 text-left text-xs sm:text-sm">
                       <thead className="sticky top-0 bg-slate-50">
                         <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -703,7 +703,7 @@ export default function AdminAnalyticsPage() {
             </Card>
 
             {/* Top Sign-up Sources */}
-            <Card className="rounded-3xl border-slate-200/90 bg-white shadow-sm">
+            <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
               <CardContent className="space-y-4 p-5 sm:p-6">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">
@@ -715,7 +715,7 @@ export default function AdminAnalyticsPage() {
                 </div>
 
                 {topSources.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-slate-200 py-10 text-center text-xs text-slate-500">
+                  <div className="rounded-lg border border-dashed border-slate-200 py-10 text-center text-xs text-slate-500">
                     No source data yet. Add <code>?utm_source=...</code> to campaign
                     links to track channels.
                   </div>
@@ -749,7 +749,7 @@ export default function AdminAnalyticsPage() {
           </div>
 
           {/* Customer Feedback Inbox */}
-          <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm">
+          <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
             <CardContent className="space-y-4 p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -796,7 +796,7 @@ export default function AdminAnalyticsPage() {
               </div>
 
               {filteredFeedback.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">
+                <div className="rounded-lg border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">
                   No feedback items match this filter.
                 </div>
               ) : (
@@ -806,7 +806,7 @@ export default function AdminAnalyticsPage() {
                     return (
                       <div
                         key={item._id}
-                        className="rounded-2xl border border-slate-200/90 bg-slate-50/50 p-4 transition hover:border-emerald-300 motion-reduce:transition-none"
+                        className="rounded-lg border border-slate-200/90 bg-slate-50/50 p-4 transition hover:border-emerald-300 motion-reduce:transition-none"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="flex min-w-0 flex-wrap items-center gap-2">

@@ -655,7 +655,7 @@ export default function InteractiveDemoPage() {
         </div>
 
         {/* Plain-English Tab Guide */}
-        <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs leading-relaxed text-emerald-950 sm:text-sm">
+        <div className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs leading-relaxed text-emerald-950 sm:text-sm">
           <LayoutGrid className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
           <span>{TAB_EXPLAINERS[activeTab]}</span>
         </div>
@@ -664,7 +664,7 @@ export default function InteractiveDemoPage() {
         {activeTab === 'overview' && (
           <div className="space-y-6">
             {expiring48Items.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-sm">
                 <div className="flex items-start gap-3">
                   <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
                   <div className="space-y-0.5">
@@ -697,7 +697,7 @@ export default function InteractiveDemoPage() {
                 onClick={() => setActiveTab('students')}
                 className="text-left transition "
               >
-                <Card className="h-full rounded-2xl border-slate-200 bg-white shadow-sm hover:border-emerald-300">
+                <Card className="h-full rounded-lg border-slate-200 bg-white shadow-sm hover:border-emerald-300">
                   <CardContent className="p-5">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -723,7 +723,7 @@ export default function InteractiveDemoPage() {
                 }}
                 className="text-left transition "
               >
-                <Card className="h-full rounded-2xl border-slate-200 bg-white shadow-sm hover:border-emerald-300">
+                <Card className="h-full rounded-lg border-slate-200 bg-white shadow-sm hover:border-emerald-300">
                   <CardContent className="p-5">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -746,7 +746,7 @@ export default function InteractiveDemoPage() {
                 onClick={() => setActiveTab('menus')}
                 className="text-left transition "
               >
-                <Card className="h-full rounded-2xl border-slate-200 bg-white shadow-sm hover:border-emerald-300">
+                <Card className="h-full rounded-lg border-slate-200 bg-white shadow-sm hover:border-emerald-300">
                   <CardContent className="p-5">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -769,7 +769,7 @@ export default function InteractiveDemoPage() {
                 onClick={() => setActiveTab('orders')}
                 className="text-left transition "
               >
-                <Card className="h-full rounded-2xl border-slate-200 bg-white shadow-sm hover:border-emerald-300">
+                <Card className="h-full rounded-lg border-slate-200 bg-white shadow-sm hover:border-emerald-300">
                   <CardContent className="p-5">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -790,7 +790,7 @@ export default function InteractiveDemoPage() {
 
             {/* Readiness & Efficiency Bars */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <Card className="rounded-2xl border-slate-200 bg-white shadow-sm">
+              <Card className="rounded-lg border-slate-200 bg-white shadow-sm">
                 <CardContent className="space-y-3 p-5">
                   <div className="flex items-center justify-between">
                     <h2 className="text-sm font-bold text-slate-900">
@@ -813,7 +813,7 @@ export default function InteractiveDemoPage() {
                 </CardContent>
               </Card>
 
-              <Card className="rounded-2xl border-slate-200 bg-white shadow-sm">
+              <Card className="rounded-lg border-slate-200 bg-white shadow-sm">
                 <CardContent className="space-y-3 p-5">
                   <div className="flex items-center justify-between">
                     <h2 className="text-sm font-bold text-slate-900">
@@ -889,7 +889,7 @@ export default function InteractiveDemoPage() {
                 <Card
                   key={student.id}
                   className={cn(
-                    'rounded-2xl bg-white shadow-sm',
+                    'rounded-lg bg-white shadow-sm',
                     student.allergy ? 'border-rose-200' : 'border-slate-200'
                   )}
                 >
@@ -955,7 +955,7 @@ export default function InteractiveDemoPage() {
                   <Card
                     key={item.id}
                     className={cn(
-                      'rounded-2xl bg-white shadow-sm',
+                      'rounded-lg bg-white shadow-sm',
                       item.daysUntilExpiry <= 1
                         ? 'border-amber-300'
                         : isLow
@@ -1034,7 +1034,7 @@ export default function InteractiveDemoPage() {
         {activeTab === 'menus' && (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {menus.map((menu) => (
-              <Card key={menu.id} className="rounded-2xl border-slate-200 bg-white shadow-sm">
+              <Card key={menu.id} className="rounded-lg border-slate-200 bg-white shadow-sm">
                 <CardContent className="space-y-3 p-5">
                   <div className="flex items-center justify-between">
                     <h2 className="text-base font-bold text-slate-900">{menu.day}</h2>
@@ -1097,7 +1097,7 @@ export default function InteractiveDemoPage() {
         {activeTab === 'orders' && (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {orders.map((order) => (
-              <Card key={order.id} className="rounded-2xl border-slate-200 bg-white shadow-sm">
+              <Card key={order.id} className="rounded-lg border-slate-200 bg-white shadow-sm">
                 <CardContent className="space-y-3 p-5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
@@ -1154,7 +1154,7 @@ export default function InteractiveDemoPage() {
         {/* FOOD WASTE TAB */}
         {activeTab === 'waste' && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <Card className="rounded-2xl border-slate-200 bg-white shadow-sm lg:col-span-1">
+            <Card className="rounded-lg border-slate-200 bg-white shadow-sm lg:col-span-1">
               <CardContent className="space-y-3 p-5">
                 <div className="flex items-center gap-2">
                   <Leaf className="h-4 w-4 text-emerald-700" aria-hidden="true" />
@@ -1269,7 +1269,7 @@ export default function InteractiveDemoPage() {
             </Card>
 
             <div className="space-y-3 lg:col-span-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs">
                 <span>
                   Current Waste Rate:{' '}
                   <strong className={wasteRate <= 5 ? 'text-emerald-700' : 'text-rose-700'}>
@@ -1287,7 +1287,7 @@ export default function InteractiveDemoPage() {
                   ((entry.wasted / Math.max(entry.prepared, 1)) * 100).toFixed(1)
                 );
                 return (
-                  <Card key={entry.id} className="rounded-2xl border-slate-200 bg-white shadow-sm">
+                  <Card key={entry.id} className="rounded-lg border-slate-200 bg-white shadow-sm">
                     <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
                       <div>
                         <p className="text-sm font-bold text-slate-900">

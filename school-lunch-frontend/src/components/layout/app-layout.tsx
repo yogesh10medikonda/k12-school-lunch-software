@@ -133,7 +133,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   if (!isReady || !isAuthenticated) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-[#f4f8f6] text-slate-600">
-        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white px-5 py-3 text-sm font-medium shadow-sm">
+        <div className="flex items-center gap-2 rounded-lg border border-slate-200/80 bg-white px-5 py-3 text-sm font-medium shadow-sm">
           <Loader2
             className="h-4 w-4 animate-spin text-emerald-700 motion-reduce:animate-none"
             aria-hidden="true"
@@ -230,8 +230,8 @@ export function AppLayout({ children }: AppLayoutProps) {
 
           <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 p-4 sm:p-6 lg:p-8">
             {!isAuthorized ? (
-              <div className="mx-auto mt-10 max-w-lg space-y-4 rounded-3xl border border-amber-200/90 bg-white p-6 text-center shadow-sm shadow-slate-900/5  sm:p-8">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/80">
+              <div className="mx-auto mt-10 max-w-lg space-y-4 rounded-xl border border-amber-200/90 bg-white p-6 text-center shadow-sm shadow-slate-900/5  sm:p-8">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-amber-50 text-amber-600 ring-1 ring-amber-200/80">
                   <ShieldAlert className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <h2 className="break-words text-lg font-bold text-slate-900">

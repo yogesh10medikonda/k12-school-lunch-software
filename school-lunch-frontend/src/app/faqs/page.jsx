@@ -27,7 +27,7 @@ export default async function FaqsPage() {
       <section className="w-full bg-stone-50 py-16 sm:py-20">
         <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8">
           {items.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
+            <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
               <MessageSquare
                 className="mx-auto h-10 w-10 text-slate-400"
                 aria-hidden="true"
@@ -45,7 +45,7 @@ export default async function FaqsPage() {
               {items.map((faq) => (
                 <details
                   key={faq._id}
-                  className="group rounded-2xl border border-slate-200 bg-white shadow-sm transition open:border-emerald-300 open:shadow-md open:shadow-emerald-900/5"
+                  className="group rounded-lg border border-slate-200 bg-white shadow-sm transition open:border-emerald-300 open:shadow-md open:shadow-emerald-900/5"
                 >
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5 text-left font-semibold text-slate-900">
                     <span className="min-w-0 break-words">{faq.question}</span>
@@ -63,7 +63,7 @@ export default async function FaqsPage() {
           )}
 
           {/* Support Card */}
-          <div className="mt-14 rounded-2xl border border-emerald-200/80 bg-stone-50 p-6 sm:p-8 text-center shadow-sm">
+          <div className="mt-14 rounded-lg border border-emerald-200/80 bg-stone-50 p-6 sm:p-8 text-center shadow-sm">
             <h2 className="text-lg font-bold text-slate-900">
               Still have a question?
             </h2>

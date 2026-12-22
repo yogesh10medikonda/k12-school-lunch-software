@@ -1058,7 +1058,7 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
+      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20 nk-dot-overlay"
@@ -1077,7 +1077,7 @@ export default function SettingsPage() {
             </p>
           </div>
 
-          <div className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs text-emerald-100 ">
+          <div className="inline-flex max-w-full items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-4 py-2.5 text-xs text-emerald-100 ">
             <KeyRound className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
             <span className="break-words">
               Signed in as:{' '}
@@ -1090,10 +1090,10 @@ export default function SettingsPage() {
       </div>
 
       {/* SAMPLE SCHOOL DATASET CARD */}
-      <Card className="rounded-3xl border-emerald-200/90 bg-stone-50 shadow-sm">
+      <Card className="rounded-xl border-emerald-200/90 bg-stone-50 shadow-sm">
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
           <div className="flex min-w-0 flex-1 items-start gap-3.5">
-            <div className="shrink-0 rounded-2xl bg-emerald-100 p-2.5 text-emerald-800 ring-1 ring-emerald-200/80">
+            <div className="shrink-0 rounded-lg bg-emerald-100 p-2.5 text-emerald-800 ring-1 ring-emerald-200/80">
               <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 space-y-1">
@@ -1136,7 +1136,7 @@ export default function SettingsPage() {
       {(seedError || seedDone) && (
         <Card
           role={seedDone ? 'status' : 'alert'}
-          className={`rounded-3xl shadow-sm ${
+          className={`rounded-xl shadow-sm ${
             seedDone
               ? 'border-emerald-200 bg-emerald-50/90'
               : 'border-amber-200 bg-amber-50/90'
@@ -1183,7 +1183,7 @@ export default function SettingsPage() {
             )}
 
             {seedResults.length > 0 && (
-              <ul className="max-h-60 space-y-1.5 overflow-y-auto rounded-2xl border border-slate-200/70 bg-white p-3 text-xs">
+              <ul className="max-h-60 space-y-1.5 overflow-y-auto rounded-lg border border-slate-200/70 bg-white p-3 text-xs">
                 {seedResults.map((result, idx) => (
                   <li
                     key={`${idx}-${result.resource}`}
@@ -1216,7 +1216,7 @@ export default function SettingsPage() {
       {emailJustVerified && (
         <Card
           role="status"
-          className="rounded-3xl border-emerald-200 bg-emerald-50/90 shadow-sm"
+          className="rounded-xl border-emerald-200 bg-emerald-50/90 shadow-sm"
         >
           <CardContent className="flex items-center justify-between gap-3 p-4 sm:p-5">
             <div className="flex items-center gap-2.5 text-sm font-semibold text-emerald-900">
@@ -1236,11 +1236,11 @@ export default function SettingsPage() {
       )}
 
       {currentUser?.emailVerified === false && (
-        <Card className="rounded-3xl border-amber-300/90 bg-amber-50 shadow-sm">
+        <Card className="rounded-xl border-amber-300/90 bg-amber-50 shadow-sm">
           <CardContent className="space-y-4 p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
-                <div className="shrink-0 rounded-2xl bg-amber-100 p-2.5 text-amber-800 ring-1 ring-amber-200">
+                <div className="shrink-0 rounded-lg bg-amber-100 p-2.5 text-amber-800 ring-1 ring-amber-200">
                   <Mail className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 space-y-1">
@@ -1319,7 +1319,7 @@ export default function SettingsPage() {
       )}
 
       {/* CHANGE OWN PASSWORD */}
-      <Card className="rounded-3xl border-slate-200/90 bg-white shadow-sm">
+      <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <Lock className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -1433,10 +1433,10 @@ export default function SettingsPage() {
 
       {/* PLATFORM OWNER CONSOLE LINK (SUPER ADMIN ONLY) */}
       {isSuperAdmin && (
-        <Card className="rounded-3xl border-violet-200/90 bg-stone-50 shadow-sm">
+        <Card className="rounded-xl border-stone-200 bg-stone-50 shadow-sm">
           <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
             <div className="flex min-w-0 flex-1 items-start gap-3.5">
-              <div className="shrink-0 rounded-2xl bg-violet-100 p-2.5 text-violet-800 ring-1 ring-violet-200">
+              <div className="shrink-0 rounded-lg bg-violet-100 p-2.5 text-violet-800 ring-1 ring-violet-200">
                 <Globe className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0 space-y-1">
@@ -1482,7 +1482,7 @@ export default function SettingsPage() {
       </div>
 
       {/* CREATE NEW STAFF USER */}
-      <Card className="rounded-3xl border-emerald-200/80 bg-white shadow-sm">
+      <Card className="rounded-xl border-emerald-200/80 bg-white shadow-sm">
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <UserPlus className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -1611,14 +1611,14 @@ export default function SettingsPage() {
 
       {/* EXISTING STAFF ACCOUNTS */}
       {loadingUsers ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+        <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-5 text-sm text-slate-600">
           <Loader2 className="h-4 w-4 animate-spin text-emerald-700" aria-hidden="true" />
           <span>Loading staff accounts...</span>
         </div>
       ) : usersError ? (
         <div
           role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-700"
+          className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-700"
         >
           {usersError}
         </div>
@@ -1639,7 +1639,7 @@ export default function SettingsPage() {
             return (
               <Card
                 key={u.id}
-                className="rounded-3xl border-slate-200/90 bg-white shadow-sm transition-all duration-200 hover:border-emerald-400 hover:shadow-md"
+                className="rounded-xl border-slate-200/90 bg-white shadow-sm transition-all duration-200 hover:border-emerald-400 hover:shadow-md"
               >
                 <CardContent className="space-y-4 p-5 sm:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1680,7 +1680,7 @@ export default function SettingsPage() {
                       </span>
                     </div>
 
-                    <div className={`shrink-0 rounded-2xl p-2.5 ${ROLE_ACCENTS[draft.role]}`}>
+                    <div className={`shrink-0 rounded-lg p-2.5 ${ROLE_ACCENTS[draft.role]}`}>
                       <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                     </div>
                   </div>
@@ -1827,7 +1827,7 @@ export default function SettingsPage() {
       </>
       )}
       {/* FOOTER INFORMATION */}
-      <div className="rounded-2xl border border-slate-200/90 bg-slate-50/90 p-4">
+      <div className="rounded-lg border border-slate-200/90 bg-slate-50/90 p-4">
         <div className="flex items-start gap-2.5">
           <Database className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
           <p className="break-words text-xs leading-5 text-slate-600">
@@ -1848,7 +1848,7 @@ export default function SettingsPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="seed-confirm-title"
-            className="w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="space-y-1.5">

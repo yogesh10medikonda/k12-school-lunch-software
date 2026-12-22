@@ -42,8 +42,8 @@ export default async function BlogDetailPage({ params }) {
     return (
       <PublicShell>
         <section className="relative w-full overflow-x-clip bg-stone-50 px-4 py-20 sm:px-6 sm:py-28">
-          <div className="mx-auto max-w-lg rounded-3xl border border-slate-200/90 bg-white p-8 text-center shadow-sm shadow-slate-900/5  sm:p-10">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80">
+          <div className="mx-auto max-w-lg rounded-xl border border-slate-200/90 bg-white p-8 text-center shadow-sm shadow-slate-900/5  sm:p-10">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80">
               <FileQuestion className="h-7 w-7" aria-hidden="true" />
             </div>
             <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-900">
@@ -162,23 +162,23 @@ export default async function BlogDetailPage({ params }) {
       <section className="w-full bg-stone-50 py-10 sm:py-14">
         <article className="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
           {post.coverImageUrl && (
-            <div className="mb-10 overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-2 shadow-sm shadow-slate-900/10">
+            <div className="mb-10 overflow-hidden rounded-xl border border-slate-200/90 bg-white p-2 shadow-sm shadow-slate-900/10">
               <img
                 src={post.coverImageUrl}
                 alt={post.title}
-                className="max-h-[480px] w-full rounded-2xl object-cover"
+                className="max-h-[480px] w-full rounded-lg object-cover"
               />
             </div>
           )}
 
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-10">
+          <div className="rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-10">
             <div className="mx-auto max-w-3xl break-words whitespace-pre-line text-[15px] leading-[1.8] text-slate-700 sm:text-base">
               {post.content}
             </div>
           </div>
 
           {/* Closing Dark Contrast Strip */}
-          <div className="relative mt-14 overflow-hidden rounded-3xl bg-emerald-950 px-6 py-11 text-center text-white shadow-sm sm:px-10">
+          <div className="relative mt-14 overflow-hidden rounded-xl bg-emerald-950 px-6 py-11 text-center text-white shadow-sm sm:px-10">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 opacity-20"

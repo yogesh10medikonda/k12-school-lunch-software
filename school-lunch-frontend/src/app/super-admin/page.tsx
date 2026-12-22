@@ -776,7 +776,7 @@ export default function SuperAdminConsolePage() {
   if (!isReady || !isAuthenticated) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-slate-950 text-slate-200">
-        <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-900 px-5 py-3 text-sm font-medium">
+        <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-slate-900 px-5 py-3 text-sm font-medium">
           <Loader2 className="h-4 w-4 animate-spin text-violet-400" aria-hidden="true" />
           <span>{isReady ? 'Redirecting to Super Admin login...' : 'Loading console...'}</span>
         </div>
@@ -787,8 +787,8 @@ export default function SuperAdminConsolePage() {
   if (!isSuperAdmin) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-slate-950 p-4 text-slate-100">
-        <div className="max-w-md space-y-4 rounded-3xl border border-white/15 bg-slate-900 p-8 text-center shadow-sm">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/20 text-rose-300 ring-1 ring-rose-400/30">
+        <div className="max-w-md space-y-4 rounded-xl border border-white/15 bg-slate-900 p-8 text-center shadow-sm">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-rose-500/20 text-rose-300 ring-1 ring-rose-400/30">
             <ShieldCheck className="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 className="text-lg font-bold">Platform Owner Access Only</h1>
@@ -878,7 +878,7 @@ export default function SuperAdminConsolePage() {
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
         {/* Active monitoring state bar */}
         {monitoredSchoolId && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-300 bg-violet-50 px-4 py-3 text-xs text-violet-950 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-violet-300 bg-violet-50 px-4 py-3 text-xs text-violet-950 shadow-sm">
             <div className="flex items-center gap-2">
               <Eye className="h-4 w-4 shrink-0 text-violet-700" aria-hidden="true" />
               <span>
@@ -911,7 +911,7 @@ export default function SuperAdminConsolePage() {
         {notice && (
           <div
             role={notice.kind === 'error' ? 'alert' : 'status'}
-            className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-medium ${
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 text-xs font-medium ${
               notice.kind === 'success'
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
                 : notice.kind === 'warning'
@@ -957,7 +957,7 @@ export default function SuperAdminConsolePage() {
 
         {/* Top KPI Row */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card className="rounded-2xl border-slate-200/90 bg-white shadow-sm">
+          <Card className="rounded-lg border-slate-200/90 bg-white shadow-sm">
             <CardContent className="flex items-center justify-between p-5">
               <div>
                 <p className="text-xs font-medium text-slate-500">Client Schools</p>
@@ -968,13 +968,13 @@ export default function SuperAdminConsolePage() {
                   {activeSchoolsCount} active · {suspendedSchoolsCount} suspended
                 </p>
               </div>
-              <div className="rounded-2xl bg-violet-50 p-3 text-violet-700 ring-1 ring-violet-200/80">
+              <div className="rounded-lg bg-violet-50 p-3 text-violet-700 ring-1 ring-violet-200/80">
                 <Building2 className="h-5 w-5" aria-hidden="true" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-slate-200/90 bg-white shadow-sm">
+          <Card className="rounded-lg border-slate-200/90 bg-white shadow-sm">
             <CardContent className="flex items-center justify-between p-5">
               <div>
                 <p className="text-xs font-medium text-slate-500">Active Students Covered</p>
@@ -985,13 +985,13 @@ export default function SuperAdminConsolePage() {
                   Across {activeSchoolsCount} active school{activeSchoolsCount === 1 ? '' : 's'}
                 </p>
               </div>
-              <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700 ring-1 ring-emerald-200/80">
+              <div className="rounded-lg bg-emerald-50 p-3 text-emerald-700 ring-1 ring-emerald-200/80">
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-slate-200/90 bg-white shadow-sm">
+          <Card className="rounded-lg border-slate-200/90 bg-white shadow-sm">
             <CardContent className="flex items-center justify-between p-5">
               <div>
                 <p className="text-xs font-medium text-slate-500">Pending Requests</p>
@@ -1002,13 +1002,13 @@ export default function SuperAdminConsolePage() {
                   {approvalRate}% approval rate ({approvedRequestsCount}/{requests.length})
                 </p>
               </div>
-              <div className="rounded-2xl bg-sky-50 p-3 text-sky-700 ring-1 ring-sky-200/80">
+              <div className="rounded-lg bg-sky-50 p-3 text-sky-700 ring-1 ring-sky-200/80">
                 <Inbox className="h-5 w-5" aria-hidden="true" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-slate-200/90 bg-white shadow-sm">
+          <Card className="rounded-lg border-slate-200/90 bg-white shadow-sm">
             <CardContent className="flex items-center justify-between p-5">
               <div>
                 <p className="text-xs font-medium text-slate-500">School Staff Users</p>
@@ -1019,7 +1019,7 @@ export default function SuperAdminConsolePage() {
                   Across all tenant workspaces
                 </p>
               </div>
-              <div className="rounded-2xl bg-amber-50 p-3 text-amber-700 ring-1 ring-amber-200/80">
+              <div className="rounded-lg bg-amber-50 p-3 text-amber-700 ring-1 ring-amber-200/80">
                 <Users className="h-5 w-5" aria-hidden="true" />
               </div>
             </CardContent>
@@ -1028,7 +1028,7 @@ export default function SuperAdminConsolePage() {
 
         {/* Portfolio Snapshot + Health Alerts */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <Card className="rounded-2xl border-slate-200/90 bg-white shadow-sm lg:col-span-2">
+          <Card className="rounded-lg border-slate-200/90 bg-white shadow-sm lg:col-span-2">
             <CardContent className="space-y-3 p-5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -1069,7 +1069,7 @@ export default function SuperAdminConsolePage() {
           </Card>
 
           <Card
-            className={`rounded-2xl shadow-sm ${
+            className={`rounded-lg shadow-sm ${
               hasHealthAlerts
                 ? 'border-amber-300 bg-amber-50/70'
                 : 'border-emerald-200 bg-emerald-50/60'
@@ -1243,19 +1243,19 @@ export default function SuperAdminConsolePage() {
           {schoolsError && (
             <div
               role="alert"
-              className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-700"
+              className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-700"
             >
               {schoolsError}
             </div>
           )}
 
           {loadingSchools ? (
-            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+            <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-5 text-sm text-slate-600">
               <Loader2 className="h-4 w-4 animate-spin text-violet-700" aria-hidden="true" />
               <span>Loading client schools...</span>
             </div>
           ) : filteredSchools.length === 0 ? (
-            <Card className="rounded-3xl border-dashed border-slate-300 bg-white">
+            <Card className="rounded-xl border-dashed border-slate-300 bg-white">
               <CardContent className="p-8 text-center text-xs text-slate-500 sm:text-sm">
                 No schools match your filter. Click <strong>Create School / Demo</strong> or approve an onboarding request below.
               </CardContent>
@@ -1269,7 +1269,7 @@ export default function SuperAdminConsolePage() {
                 return (
                   <Card
                     key={school._id}
-                    className={`rounded-3xl bg-white shadow-sm transition-all ${
+                    className={`rounded-xl bg-white shadow-sm transition-all ${
                       isSelected
                         ? 'border-violet-400 ring-2 ring-violet-200'
                         : 'border-slate-200/90 hover:border-violet-300'
@@ -1421,19 +1421,19 @@ export default function SuperAdminConsolePage() {
           {requestsError && (
             <div
               role="alert"
-              className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-700"
+              className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-700"
             >
               {requestsError}
             </div>
           )}
 
           {loadingRequests ? (
-            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+            <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-5 text-sm text-slate-600">
               <Loader2 className="h-4 w-4 animate-spin text-emerald-700" aria-hidden="true" />
               <span>Loading onboarding requests...</span>
             </div>
           ) : filteredRequests.length === 0 ? (
-            <Card className="rounded-3xl border-dashed border-slate-300 bg-white">
+            <Card className="rounded-xl border-dashed border-slate-300 bg-white">
               <CardContent className="p-8 text-center text-xs text-slate-500 sm:text-sm">
                 No onboarding requests in this view.
               </CardContent>
@@ -1460,7 +1460,7 @@ export default function SuperAdminConsolePage() {
                 return (
                   <Card
                     key={req._id}
-                    className={`rounded-3xl bg-white shadow-sm transition-all ${
+                    className={`rounded-xl bg-white shadow-sm transition-all ${
                       isStale
                         ? 'border-amber-300 hover:border-amber-400'
                         : 'border-slate-200/90 hover:border-emerald-300'
@@ -1678,7 +1678,7 @@ export default function SuperAdminConsolePage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="summary-school-title"
-            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-start justify-between gap-3">
@@ -1731,7 +1731,7 @@ export default function SuperAdminConsolePage() {
             </div>
 
             {Number(summarySchool.activeUserCount ?? summarySchool.userCount ?? 0) === 0 && (
-              <div className="mb-4 flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+              <div className="mb-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
                 <span>
                   This school has <strong>0 active staff logins</strong>. Use <strong>Add Staff / Admin</strong> below to create an Administrator login immediately.
@@ -1740,13 +1740,13 @@ export default function SuperAdminConsolePage() {
             )}
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
                 <p className="text-[11px] font-medium text-slate-500">Approx. Students</p>
                 <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900">
                   {Number(summarySchool.approxStudents ?? 0).toLocaleString('en-IN')}
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
                 <p className="text-[11px] font-medium text-slate-500">Active / Total Staff</p>
                 <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900">
                   {Number(summarySchool.activeUserCount ?? summarySchool.userCount ?? 0)} /{' '}
@@ -1772,7 +1772,7 @@ export default function SuperAdminConsolePage() {
                   />
                 </div>
               </div>
-              <div className="col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 sm:col-span-1">
+              <div className="col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3.5 sm:col-span-1">
                 <p className="text-[11px] font-medium text-slate-500">Grade Range</p>
                 <p className="mt-1 text-xl font-extrabold text-slate-900">
                   {summarySchool.gradeRange || 'K-12'}
@@ -1780,7 +1780,7 @@ export default function SuperAdminConsolePage() {
               </div>
             </div>
 
-            <div className="mt-4 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-4 text-xs text-slate-700">
+            <div className="mt-4 space-y-2 rounded-lg border border-slate-200/90 bg-white p-4 text-xs text-slate-700">
               <div className="flex flex-wrap justify-between gap-2">
                 <span className="font-medium text-slate-500">Type &amp; Country</span>
                 <span className="font-semibold">
@@ -1815,7 +1815,7 @@ export default function SuperAdminConsolePage() {
             </div>
 
             {/* Inline Add Staff / Admin Panel */}
-            <div className="mt-4 rounded-2xl border border-violet-200/80 bg-violet-50/50 p-4">
+            <div className="mt-4 rounded-lg border border-violet-200/80 bg-violet-50/50 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-violet-950">
                   <UserPlus className="h-4 w-4 text-violet-700" aria-hidden="true" />
@@ -1969,7 +1969,7 @@ export default function SuperAdminConsolePage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-school-title"
-            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
@@ -2140,7 +2140,7 @@ export default function SuperAdminConsolePage() {
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+              <div className="space-y-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-4">
                 <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-emerald-950">
                   <input
                     type="checkbox"

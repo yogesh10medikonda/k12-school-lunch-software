@@ -551,7 +551,7 @@ export default function InventoryPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
+      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20 nk-dot-overlay"
@@ -598,11 +598,11 @@ export default function InventoryPage() {
 
       {/* Alerts Section */}
       {hasAlerts && (
-        <Card className="overflow-hidden rounded-3xl border-amber-200/90 bg-amber-50 shadow-sm">
+        <Card className="overflow-hidden rounded-xl border-amber-200/90 bg-amber-50 shadow-sm">
           <CardHeader className="border-b border-amber-100/80 pb-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle className="flex items-center gap-2 text-base font-bold text-slate-900 sm:text-lg">
-                <span className="inline-flex rounded-2xl bg-amber-100 p-2 text-amber-700 ring-1 ring-amber-200/80">
+                <span className="inline-flex rounded-lg bg-amber-100 p-2 text-amber-700 ring-1 ring-amber-200/80">
                   <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </span>
                 Inventory Alerts
@@ -614,7 +614,7 @@ export default function InventoryPage() {
           </CardHeader>
           <CardContent className="space-y-4 pt-4">
             {lowStockAlerts.length > 0 && (
-              <div className="rounded-2xl border border-amber-200/70 bg-amber-50/60 p-3.5">
+              <div className="rounded-lg border border-amber-200/70 bg-amber-50/60 p-3.5">
                 <h4 className="mb-2 flex items-center gap-1.5 text-xs font-bold tabular-nums text-amber-900">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
                   Low Stock ({lowStockAlerts.length.toLocaleString('en-IN')})
@@ -634,7 +634,7 @@ export default function InventoryPage() {
               </div>
             )}
             {expiredAlerts.length > 0 && (
-              <div className="rounded-2xl border border-rose-200/70 bg-rose-50/60 p-3.5">
+              <div className="rounded-lg border border-rose-200/70 bg-rose-50/60 p-3.5">
                 <h4 className="mb-2 flex items-center gap-1.5 text-xs font-bold tabular-nums text-rose-900">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-rose-500" aria-hidden="true" />
                   Expired ({expiredAlerts.length.toLocaleString('en-IN')})
@@ -654,7 +654,7 @@ export default function InventoryPage() {
               </div>
             )}
             {expiringSoonAlerts.length > 0 && (
-              <div className="rounded-2xl border border-sky-200/70 bg-sky-50/60 p-3.5">
+              <div className="rounded-lg border border-sky-200/70 bg-sky-50/60 p-3.5">
                 <h4 className="mb-2 flex items-center gap-1.5 text-xs font-bold tabular-nums text-sky-900">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-sky-500" aria-hidden="true" />
                   Expiring Soon ({expiringSoonAlerts.length.toLocaleString('en-IN')})
@@ -721,7 +721,7 @@ export default function InventoryPage() {
       </div>
 
       {/* Ingredients Table */}
-      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm">
+      <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
           <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
             <PackageOpen className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -1173,7 +1173,7 @@ export default function InventoryPage() {
           )}
 
           {stockDialogIngredient && (
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/90 p-3.5 text-xs">
+            <div className="rounded-lg border border-slate-200/80 bg-slate-50/90 p-3.5 text-xs">
               <p className="break-words font-bold text-slate-900">
                 {stockDialogIngredient.name}
               </p>
@@ -1303,7 +1303,7 @@ export default function InventoryPage() {
         {detailIngredient && (
           <div className="min-w-0 space-y-6">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
+              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   Name
                 </p>
@@ -1311,7 +1311,7 @@ export default function InventoryPage() {
                   {detailIngredient.name}
                 </p>
               </div>
-              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
+              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   Category
                 </p>
@@ -1319,7 +1319,7 @@ export default function InventoryPage() {
                   {detailIngredient.category || '—'}
                 </p>
               </div>
-              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
+              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   Current Stock
                 </p>
@@ -1327,7 +1327,7 @@ export default function InventoryPage() {
                   {formatQty(detailIngredient.quantity)} {detailIngredient.unit}
                 </p>
               </div>
-              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
+              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   Min Stock Level
                 </p>
@@ -1335,7 +1335,7 @@ export default function InventoryPage() {
                   {formatQty(detailIngredient.minStockLevel)} {detailIngredient.unit}
                 </p>
               </div>
-              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5 sm:col-span-2">
+              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5 sm:col-span-2">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   Expiry Date
                 </p>
@@ -1346,7 +1346,7 @@ export default function InventoryPage() {
                   )}
                 </div>
               </div>
-              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
+              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   Stock Status
                 </p>
@@ -1354,7 +1354,7 @@ export default function InventoryPage() {
                   <StatusBadge status={detailIngredient.stockStatus || 'Out of Stock'} />
                 </div>
               </div>
-              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
+              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   Status
                 </p>
@@ -1362,7 +1362,7 @@ export default function InventoryPage() {
                   <StatusBadge status={detailIngredient.status} />
                 </div>
               </div>
-              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5 sm:col-span-2 lg:col-span-4">
+              <div className="min-w-0 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5 sm:col-span-2 lg:col-span-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   Vendor ID
                 </p>
@@ -1393,17 +1393,17 @@ export default function InventoryPage() {
               ) : movementsQuery.isError ? (
                 <div
                   role="alert"
-                  className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-6 text-center text-sm font-medium text-rose-700"
+                  className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-6 text-center text-sm font-medium text-rose-700"
                 >
                   Could not load stock movement history. Please close and try again.
                 </div>
               ) : movementsRows.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500">
+                <div className="rounded-lg border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500">
                   No stock movements recorded yet.
                 </div>
               ) : (
                 <>
-                  <div className="nk-table-scroll rounded-2xl border border-slate-200/80">
+                  <div className="nk-table-scroll rounded-lg border border-slate-200/80">
                     <table className="w-full border-collapse divide-y divide-slate-100 text-left text-xs sm:text-sm">
                       <thead className="bg-slate-50/90">
                         <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -1458,7 +1458,7 @@ export default function InventoryPage() {
                   </div>
 
                   {movementsMeta && (
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3 text-xs tabular-nums text-slate-600">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50/70 px-4 py-3 text-xs tabular-nums text-slate-600">
                       <div>
                         Showing{' '}
                         <span className="font-semibold text-slate-900">

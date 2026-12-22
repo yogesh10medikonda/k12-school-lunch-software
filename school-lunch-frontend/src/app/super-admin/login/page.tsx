@@ -101,7 +101,7 @@ export default function SuperAdminLoginPage() {
         </Link>
       </div>
 
-      <div className="relative z-10 grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-3xl border border-white/15 bg-slate-900/90 shadow-sm  lg:grid-cols-5">
+      <div className="relative z-10 grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-xl border border-white/15 bg-slate-900/90 shadow-sm  lg:grid-cols-5">
         <div className="relative flex min-w-0 flex-col justify-between overflow-hidden bg-emerald-950 p-6 text-white sm:p-8 lg:col-span-2">
           <div className="relative z-10 space-y-5">
             <div className="inline-flex items-center gap-3">

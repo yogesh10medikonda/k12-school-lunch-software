@@ -66,7 +66,7 @@ export function Modal({
 
       <div
         className={cn(
-          'relative w-full rounded-2xl bg-white shadow-sm border border-slate-200 flex flex-col max-h-[90vh] z-10 animate-in zoom-in-95 duration-200',
+          'relative w-full rounded-lg bg-white shadow-sm border border-slate-200 flex flex-col max-h-[90vh] z-10 animate-in zoom-in-95 duration-200',
           maxWidthMap[maxWidth]
         )}
       >

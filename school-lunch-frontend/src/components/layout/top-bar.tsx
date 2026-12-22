@@ -154,7 +154,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           </button>
 
           {isNotificationsOpen && (
-            <div className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm shadow-slate-900/15  sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96">
+            <div className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-lg border border-slate-200/90 bg-white p-3.5 shadow-sm shadow-slate-900/15  sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96">
               <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2">
                 <span className="text-xs font-bold text-slate-900">
                   Operational Alerts
@@ -228,7 +228,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           </button>
 
           {isProfileMenuOpen && (
-            <div className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-slate-200/90 bg-white py-2 text-xs shadow-sm shadow-slate-900/15  sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-60">
+            <div className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-lg border border-slate-200/90 bg-white py-2 text-xs shadow-sm shadow-slate-900/15  sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-60">
               <div className="border-b border-slate-100 px-3.5 py-2.5">
                 <p className="break-words font-bold text-slate-900">
                   {displayName}

@@ -27,7 +27,7 @@ export default async function TestimonialsPage() {
       <section className="w-full bg-stone-50 py-16 sm:py-20">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           {items.length === 0 ? (
-            <div className="mx-auto max-w-lg rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
+            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
               <Quote
                 className="mx-auto h-10 w-10 text-slate-400"
                 aria-hidden="true"
@@ -48,7 +48,7 @@ export default async function TestimonialsPage() {
                 return (
                   <article
                     key={t._id}
-                    className="relative flex min-w-0 flex-col rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
+                    className="relative flex min-w-0 flex-col rounded-lg border border-slate-200/90 bg-white p-6 sm:p-7 shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
                   >
                     <Quote
                       className="pointer-events-none absolute right-6 top-6 h-8 w-8 text-emerald-100"

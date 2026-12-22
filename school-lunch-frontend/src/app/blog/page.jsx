@@ -27,7 +27,7 @@ export default async function BlogPage() {
       <section className="w-full bg-white py-16 sm:py-20">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           {posts.length === 0 ? (
-            <div className="mx-auto max-w-lg rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
+            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
               <BookOpen
                 className="mx-auto h-10 w-10 text-slate-400"
                 aria-hidden="true"
@@ -45,7 +45,7 @@ export default async function BlogPage() {
                 <Link
                   key={post._id}
                   href={`/blog/${post.slug}`}
-                  className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
+                  className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
                 >
                   <div className="h-1.5 w-full bg-emerald-900 transition group-hover:bg-emerald-900" />
                   <div className="flex min-w-0 flex-1 flex-col p-6 sm:p-7">

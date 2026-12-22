@@ -212,7 +212,7 @@ function ForgotPasswordContent() {
       </div>
 
       {/* Main Card */}
-      <div className="relative z-10 grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm shadow-slate-900/10  lg:grid-cols-5">
+      <div className="relative z-10 grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm shadow-slate-900/10  lg:grid-cols-5">
         {/* Left Dark Emerald Panel */}
         <div className="relative flex min-w-0 flex-col justify-between overflow-hidden bg-emerald-950 p-6 text-white sm:p-8 lg:col-span-2">
 
@@ -580,7 +580,7 @@ function ForgotPasswordContent() {
 
           {step === 'done' && (
             <div className="space-y-5 text-center sm:text-left">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 sm:mx-0">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 sm:mx-0">
                 <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="space-y-1.5">
@@ -615,7 +615,7 @@ export default function ForgotPasswordPage() {
     <React.Suspense
       fallback={
         <div className="flex min-h-[100dvh] items-center justify-center bg-[#f4f8f6] text-slate-600">
-          <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white px-5 py-3 text-sm font-medium shadow-sm">
+          <div className="flex items-center gap-2 rounded-lg border border-slate-200/80 bg-white px-5 py-3 text-sm font-medium shadow-sm">
             <Loader2 className="h-4 w-4 animate-spin text-emerald-700" aria-hidden="true" />
             <span>Loading recovery page...</span>
           </div>

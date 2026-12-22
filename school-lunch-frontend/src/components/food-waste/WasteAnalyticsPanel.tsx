@@ -166,7 +166,7 @@ export function WasteAnalyticsPanel() {
       </div>
 
       {loading && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-10 flex items-center justify-center gap-2 text-sm text-slate-500">
+        <div className="bg-white border border-slate-200 rounded-lg p-10 flex items-center justify-center gap-2 text-sm text-slate-500">
           <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
           Loading analytics...
         </div>
@@ -179,7 +179,7 @@ export function WasteAnalyticsPanel() {
       )}
 
       {!loading && !error && data && data.summary.entryCount === 0 && (
-        <div className="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">
+        <div className="bg-white border border-dashed border-slate-300 rounded-lg p-8 text-center text-sm text-slate-500">
           No food waste entries recorded in the last {days} days. Log an entry below or switch the date range to see charts.
         </div>
       )}
@@ -238,7 +238,7 @@ export function WasteAnalyticsPanel() {
           {/* Charts Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Daily Trend */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-4">
+            <div className="bg-white border border-slate-200 rounded-lg p-4">
               <h3 className="text-sm font-semibold text-slate-900 mb-3">
                 Daily Trend (Served vs. Wasted)
               </h3>
@@ -272,7 +272,7 @@ export function WasteAnalyticsPanel() {
             </div>
 
             {/* Meal Distribution */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-4">
+            <div className="bg-white border border-slate-200 rounded-lg p-4">
               <h3 className="text-sm font-semibold text-slate-900 mb-3">
                 Meal Distribution (Prepared vs. Served vs. Wasted)
               </h3>
@@ -293,7 +293,7 @@ export function WasteAnalyticsPanel() {
             </div>
 
             {/* Waste Reasons */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-4">
+            <div className="bg-white border border-slate-200 rounded-lg p-4">
               <h3 className="text-sm font-semibold text-slate-900 mb-3">
                 Waste by Reason
               </h3>
@@ -322,7 +322,7 @@ export function WasteAnalyticsPanel() {
             </div>
 
             {/* Top Wasted Foods */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-4">
+            <div className="bg-white border border-slate-200 rounded-lg p-4">
               <h3 className="text-sm font-semibold text-slate-900 mb-3">
                 Top Wasted Foods (by ₹ Loss)
               </h3>

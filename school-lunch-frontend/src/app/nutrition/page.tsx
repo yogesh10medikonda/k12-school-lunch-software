@@ -640,7 +640,7 @@ export default function NutritionPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
+      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -689,7 +689,7 @@ export default function NutritionPage() {
       </div>
 
       {/* Navigation Pill Tabs */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-2 shadow-sm ">
+      <div className="rounded-lg border border-slate-200/90 bg-white p-2 shadow-sm ">
         <div role="tablist" aria-label="Nutrition Sections" className="flex flex-wrap gap-2">
           {TABS.map(({ id, label, icon: Icon }) => {
             const isSelected = activeTab === id;
@@ -734,7 +734,7 @@ export default function NutritionPage() {
             />
           </div>
 
-          <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm">
+          <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                 <Apple className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -916,7 +916,7 @@ export default function NutritionPage() {
             />
           </div>
 
-          <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm">
+          <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -1099,7 +1099,7 @@ export default function NutritionPage() {
       ────────────────────────────────────────────────────────────────────────── */}
       {activeTab === 'evaluate' && (
         <div className="min-w-0 space-y-6">
-          <Card className="rounded-3xl border-slate-200/90 bg-white shadow-sm">
+          <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <Calculator className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -1145,7 +1145,7 @@ export default function NutritionPage() {
                     return (
                       <div
                         key={index}
-                        className="flex min-w-0 flex-col items-stretch gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:flex-row sm:flex-wrap sm:items-center"
+                        className="flex min-w-0 flex-col items-stretch gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 sm:flex-row sm:flex-wrap sm:items-center"
                       >
                         <div className="min-w-0 flex-1">
                           <Select
@@ -1221,7 +1221,7 @@ export default function NutritionPage() {
           {evalResult && (
             <div className="min-w-0 space-y-6 animate-in fade-in duration-300">
               {/* Guideline Banner */}
-              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-200 bg-stone-100 p-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-3 rounded-lg border border-emerald-200 bg-stone-100 p-4 sm:flex-row sm:items-center">
                 <div className="min-w-0">
                   <h3 className="flex items-center gap-2 text-sm font-bold text-emerald-950">
                     <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -1236,7 +1236,7 @@ export default function NutritionPage() {
               </div>
 
               {/* Compliance Breakdown Table */}
-              <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm">
+              <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
                     <Activity className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -1624,7 +1624,7 @@ export default function NutritionPage() {
               Leave blank if no minimum or maximum limit applies. Limits are fully configurable and never hardcoded.
             </p>
 
-            <div className="space-y-3 rounded-2xl border border-emerald-200/70 bg-emerald-50/40 p-4">
+            <div className="space-y-3 rounded-lg border border-emerald-200/70 bg-emerald-50/40 p-4">
               {/* Calories */}
               <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-3">
                 <span className="text-xs font-semibold text-slate-700">Calories (kcal)</span>

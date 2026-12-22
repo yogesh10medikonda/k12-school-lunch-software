@@ -55,7 +55,7 @@ export default function CommandPalette() {
       onClick={() => setOpen(false)}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+        className="w-full max-w-lg overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">

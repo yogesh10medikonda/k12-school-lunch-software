@@ -550,7 +550,7 @@ export default function DashboardPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
+      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -644,7 +644,7 @@ export default function DashboardPage() {
       {loadError && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
         >
           <div className="flex min-w-0 items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
@@ -665,7 +665,7 @@ export default function DashboardPage() {
       {!loadError && partialWarning && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
         >
           <div className="flex min-w-0 items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
@@ -684,7 +684,7 @@ export default function DashboardPage() {
 
       {/* 48-Hour Expiry Rescue Alert */}
       {!loading && expiringSoon.length > 0 && (
-        <div className="space-y-3 rounded-3xl border border-amber-300/80 bg-amber-50 p-5 shadow-sm ">
+        <div className="space-y-3 rounded-xl border border-amber-300/80 bg-amber-50 p-5 shadow-sm ">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 items-start gap-3">
               <div className="shrink-0 rounded-xl bg-amber-600 p-2.5 text-white shadow-sm">
@@ -718,7 +718,7 @@ export default function DashboardPage() {
             {expiringSoon.slice(0, 8).map((item) => (
               <div
                 key={item._id}
-                className="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-amber-200/90 bg-white px-3.5 py-2.5 text-xs shadow-sm"
+                className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-amber-200/90 bg-white px-3.5 py-2.5 text-xs shadow-sm"
               >
                 <div className="min-w-0">
                   <div className="break-words font-bold text-slate-900">{item.name}</div>
@@ -765,7 +765,7 @@ export default function DashboardPage() {
       {loading ? (
         <div
           aria-live="polite"
-          className="flex items-center justify-center rounded-3xl border border-slate-200/80 bg-white p-12 text-sm text-slate-500"
+          className="flex items-center justify-center rounded-xl border border-slate-200/80 bg-white p-12 text-sm text-slate-500"
         >
           <Loader2
             className="mr-2 h-5 w-5 animate-spin text-emerald-700 motion-reduce:animate-none"
@@ -780,7 +780,7 @@ export default function DashboardPage() {
               const isNavigable = href !== '/dashboard';
               const cardInner = (
                 <Card
-                  className={`h-full min-w-0 rounded-3xl border-slate-200/90 bg-white shadow-sm  transition-all duration-200 motion-reduce:transition-none ${
+                  className={`h-full min-w-0 rounded-xl border-slate-200/90 bg-white shadow-sm  transition-all duration-200 motion-reduce:transition-none ${
                     isNavigable
                       ? ' hover:border-emerald-500 hover:bg-white hover:shadow-sm motion-reduce:hover:translate-y-0'
                       : 'cursor-default opacity-90'
@@ -807,7 +807,7 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
-                    <div className={`shrink-0 rounded-2xl p-2.5 ${accent}`}>
+                    <div className={`shrink-0 rounded-lg p-2.5 ${accent}`}>
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
                   </CardContent>
@@ -826,7 +826,7 @@ export default function DashboardPage() {
                 <Link
                   key={label}
                   href={href}
-                  className="block min-w-0 rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                  className="block min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
                 >
                   {cardInner}
                 </Link>
@@ -837,7 +837,7 @@ export default function DashboardPage() {
           {/* Operational Health Visual Bars */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Inventory Stock Readiness */}
-            <Card className="min-w-0 rounded-3xl border-slate-200/90 bg-white shadow-sm ">
+            <Card className="min-w-0 rounded-xl border-slate-200/90 bg-white shadow-sm ">
               <CardContent className="space-y-3 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-bold text-slate-900">
@@ -880,7 +880,7 @@ export default function DashboardPage() {
             </Card>
 
             {/* Kitchen Waste Efficiency */}
-            <Card className="min-w-0 rounded-3xl border-slate-200/90 bg-white shadow-sm ">
+            <Card className="min-w-0 rounded-xl border-slate-200/90 bg-white shadow-sm ">
               <CardContent className="space-y-3 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-bold text-slate-900">

@@ -95,7 +95,7 @@ export function FeedbackWidget() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="nk-feedback-title"
-            className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+            className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">

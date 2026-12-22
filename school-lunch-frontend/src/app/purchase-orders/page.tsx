@@ -394,7 +394,7 @@ export default function PurchaseOrdersPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
+      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -466,7 +466,7 @@ export default function PurchaseOrdersPage() {
       </div>
 
       {/* Status Filter Pill Bar */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-3 shadow-sm ">
+      <div className="rounded-lg border border-slate-200/90 bg-white p-3 shadow-sm ">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
@@ -508,7 +508,7 @@ export default function PurchaseOrdersPage() {
       {loadError && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
         >
           <div className="flex min-w-0 items-start gap-2">
             <AlertCircle
@@ -534,7 +534,7 @@ export default function PurchaseOrdersPage() {
       {actionError && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 sm:text-sm"
+          className="flex items-start justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 sm:text-sm"
         >
           <div className="flex min-w-0 items-start gap-2">
             <AlertCircle
@@ -558,7 +558,7 @@ export default function PurchaseOrdersPage() {
       {actionSuccess && (
         <div
           role="status"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 sm:text-sm"
+          className="flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 sm:text-sm"
         >
           <div className="flex min-w-0 items-center gap-2">
             <CheckCircle2
@@ -579,7 +579,7 @@ export default function PurchaseOrdersPage() {
       )}
 
       {/* Orders List */}
-      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm">
+      <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
           <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-slate-900">
             <Receipt
@@ -879,7 +879,7 @@ export default function PurchaseOrdersPage() {
             if (e.target === e.currentTarget) closeModal();
           }}
         >
-          <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-sm">
             <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
               <h2
                 id="create-po-modal-title"
@@ -903,7 +903,7 @@ export default function PurchaseOrdersPage() {
               {formError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
+                  className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
                 >
                   <AlertCircle
                     className="mt-0.5 h-4 w-4 shrink-0"
@@ -992,12 +992,12 @@ export default function PurchaseOrdersPage() {
                 </div>
 
                 {ingredients.length === 0 ? (
-                  <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
                     No ingredients found in inventory yet. Add ingredients
                     before creating a purchase order.
                   </div>
                 ) : lineItems.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500">
+                  <div className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500">
                     No items added yet. Click{' '}
                     <strong className="text-slate-700">+ Add Ingredient</strong>{' '}
                     above.
@@ -1011,7 +1011,7 @@ export default function PurchaseOrdersPage() {
                       return (
                         <div
                           key={row.rowId}
-                                                    className="space-y-1.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-2.5"
+                                                    className="space-y-1.5 rounded-lg border border-slate-200/80 bg-slate-50/70 p-2.5"
                         >
                           <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
                             <select

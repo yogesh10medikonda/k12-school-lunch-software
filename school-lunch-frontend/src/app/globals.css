@@ -165,3 +165,5 @@
     border: 1px solid #d6d3d1 !important;
   }
 }
+/* Crisp aligned digits for tables, stock counts, and waste totals */
+table, th, td, [data-tabular] { font-variant-numeric: tabular-nums; }

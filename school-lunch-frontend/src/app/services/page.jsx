@@ -44,7 +44,7 @@ export default async function ServicesPage() {
       <section className="w-full bg-white py-16 sm:py-20">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           {services.length === 0 ? (
-            <div className="mx-auto max-w-lg rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
+            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
               <Layers
                 className="mx-auto h-10 w-10 text-slate-400"
                 aria-hidden="true"
@@ -62,7 +62,7 @@ export default async function ServicesPage() {
               {services.map((item) => (
                 <article
                   key={item._id}
-                  className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
+                  className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
                 >
                   {item.imageUrl ? (
                     <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100">
@@ -121,7 +121,7 @@ export default async function ServicesPage() {
           )}
 
           {/* Bottom Contrast CTA */}
-          <div className="relative mt-16 overflow-hidden rounded-3xl bg-emerald-950 px-6 py-12 text-center text-white shadow-sm sm:px-10">
+          <div className="relative mt-16 overflow-hidden rounded-xl bg-emerald-950 px-6 py-12 text-center text-white shadow-sm sm:px-10">
             <div className="relative mx-auto max-w-2xl">
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
                 Need a tailored rollout for multiple campuses?

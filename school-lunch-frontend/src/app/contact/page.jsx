@@ -116,7 +116,7 @@ export default function ContactPage() {
               {details.map(({ icon: Icon, label, value, href, breakAll }) => (
                 <div
                   key={label}
-                  className="flex min-w-0 items-start gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-emerald-300"
+                  className="flex min-w-0 items-start gap-4 rounded-lg border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-emerald-300"
                 >
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-emerald-700 ring-1 ring-emerald-200/80">
                     <Icon className="h-5 w-5" aria-hidden="true" />
@@ -145,7 +145,7 @@ export default function ContactPage() {
             </div>
 
             {/* Department Directory */}
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+            <div className="rounded-lg border border-slate-200/90 bg-white p-5 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Department Emails
               </p>
@@ -173,7 +173,7 @@ export default function ContactPage() {
             </div>
 
             {/* Company Information Card */}
-            <div className="rounded-2xl bg-emerald-950 p-6 text-white shadow-sm">
+            <div className="rounded-lg bg-emerald-950 p-6 text-white shadow-sm">
               <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">
                 NutriKitchen &middot; Ricoz Innovation
               </p>
@@ -213,7 +213,7 @@ export default function ContactPage() {
           {/* Enquiry Form Column */}
           <form
             onSubmit={handleSubmit}
-            className="min-w-0 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm shadow-slate-900/5 sm:p-8 lg:col-span-7"
+            className="min-w-0 rounded-xl border border-slate-200/90 bg-white p-6 shadow-sm shadow-slate-900/5 sm:p-8 lg:col-span-7"
           >
             <h2 className="text-xl font-bold text-slate-900">
               Send us a message

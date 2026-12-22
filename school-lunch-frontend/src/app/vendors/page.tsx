@@ -333,7 +333,7 @@ export default function VendorsPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
+      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -411,7 +411,7 @@ export default function VendorsPage() {
       {listErrorMessage && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
         >
           <div className="flex min-w-0 items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
@@ -431,7 +431,7 @@ export default function VendorsPage() {
       )}
 
       {/* Vendors Directory Table */}
-      <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm">
+      <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
           <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-slate-900">
             <Building2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />

@@ -243,7 +243,7 @@ export default function ReportsPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8 print:border print:border-slate-300 print:bg-white print:bg-none print:text-slate-900 print:shadow-none">
+      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8 print:border print:border-slate-300 print:bg-white print:bg-none print:text-slate-900 print:shadow-none">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20 print:hidden"
@@ -295,7 +295,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Period Filter Bar */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm  print:hidden">
+      <div className="rounded-lg border border-slate-200/90 bg-white p-3.5 shadow-sm  print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
@@ -358,7 +358,7 @@ export default function ReportsPage() {
       {error && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
         >
           <div className="flex min-w-0 items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
@@ -378,7 +378,7 @@ export default function ReportsPage() {
       )}
 
       {loading ? (
-        <Card className="rounded-3xl border-slate-200/90 bg-white shadow-sm">
+        <Card className="rounded-xl border-slate-200/90 bg-white shadow-sm">
           <CardContent className="flex items-center justify-center p-12 text-sm text-slate-500">
             <Loader2 className="mr-2 h-5 w-5 animate-spin text-emerald-700" aria-hidden="true" />
             Generating report summary...
@@ -396,7 +396,7 @@ export default function ReportsPage() {
                 {summaryCards.map(({ label, value, sub, subClass, icon: Icon, accent }) => (
                   <Card
                     key={label}
-                    className="min-w-0 rounded-3xl border-slate-200/90 bg-white shadow-sm  transition-all duration-200  hover:border-emerald-400 hover:shadow-md print:break-inside-avoid print:border-slate-300 print:shadow-none print:hover:translate-y-0"
+                    className="min-w-0 rounded-xl border-slate-200/90 bg-white shadow-sm  transition-all duration-200  hover:border-emerald-400 hover:shadow-md print:break-inside-avoid print:border-slate-300 print:shadow-none print:hover:translate-y-0"
                   >
                     <CardContent className="flex h-full min-w-0 flex-col justify-between gap-3 p-5">
                       <div className="flex items-start justify-between gap-2">
@@ -421,7 +421,7 @@ export default function ReportsPage() {
           )}
 
           {/* Period Breakdown Table */}
-          <Card className="overflow-hidden rounded-3xl border-slate-200/90 bg-white shadow-sm print:border-slate-300 print:shadow-none">
+          <Card className="overflow-hidden rounded-xl border-slate-200/90 bg-white shadow-sm print:border-slate-300 print:shadow-none">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
               <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-slate-900">
                 <BarChart3 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />

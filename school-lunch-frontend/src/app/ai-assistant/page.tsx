@@ -233,7 +233,7 @@ export default function AIAssistantPage() {
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-5 sm:gap-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative shrink-0 overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
+      <div className="relative shrink-0 overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -269,7 +269,7 @@ export default function AIAssistantPage() {
       </div>
 
       {/* Chat Container */}
-      <div className="flex h-[clamp(26rem,62dvh,46rem)] min-w-0 flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm ">
+      <div className="flex h-[clamp(26rem,62dvh,46rem)] min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm ">
         {/* Messages */}
         <div
           role="log"
@@ -286,13 +286,13 @@ export default function AIAssistantPage() {
               }`}
             >
               {msg.role === 'assistant' && (
-                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-emerald-900 text-white shadow-sm">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-900 text-white shadow-sm">
                   <Bot className="h-4 w-4" aria-hidden="true" />
                 </div>
               )}
 
               <div
-                className={`min-w-0 max-w-[90%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed sm:max-w-[78%] ${
+                className={`min-w-0 max-w-[90%] whitespace-pre-wrap break-words rounded-lg px-4 py-3 text-sm leading-relaxed sm:max-w-[78%] ${
                   msg.role === 'user'
                     ? 'rounded-tr-sm bg-emerald-900 text-white shadow-sm'
                     : 'rounded-tl-sm border border-slate-200/90 bg-slate-50/90 text-slate-800 shadow-sm'
@@ -361,7 +361,7 @@ export default function AIAssistantPage() {
               </div>
 
               {msg.role === 'user' && (
-                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-sm">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white shadow-sm">
                   <User className="h-4 w-4" aria-hidden="true" />
                 </div>
               )}
@@ -370,10 +370,10 @@ export default function AIAssistantPage() {
 
           {isLoading && (
             <div className="flex items-start justify-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-emerald-900 text-white shadow-sm">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-900 text-white shadow-sm">
                 <Bot className="h-4 w-4" aria-hidden="true" />
               </div>
-              <div className="flex items-center gap-2 rounded-2xl rounded-tl-sm border border-slate-200/90 bg-slate-50/90 px-4 py-3 text-sm text-slate-600 shadow-sm">
+              <div className="flex items-center gap-2 rounded-lg rounded-tl-sm border border-slate-200/90 bg-slate-50/90 px-4 py-3 text-sm text-slate-600 shadow-sm">
                 <Loader2
                   className="h-4 w-4 shrink-0 animate-spin text-emerald-700"
                   aria-hidden="true"
@@ -386,7 +386,7 @@ export default function AIAssistantPage() {
           {error && (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 sm:text-sm"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 sm:text-sm"
             >
               <div className="flex min-w-0 items-start gap-2">
                 <AlertCircle

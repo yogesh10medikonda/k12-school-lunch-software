@@ -352,7 +352,7 @@ export default function PredictiveInventoryPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
       {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
+      <div className="relative overflow-hidden rounded-xl bg-emerald-950 p-6 text-white shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -394,7 +394,7 @@ export default function PredictiveInventoryPage() {
       </div>
 
       {/* Forecast Parameters Toolbar */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm ">
+      <div className="rounded-lg border border-slate-200/90 bg-white p-3.5 shadow-sm ">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <select
@@ -434,7 +434,7 @@ export default function PredictiveInventoryPage() {
 
       {/* Loading (initial only) */}
       {loading && (
-        <div className="flex items-center justify-center gap-2 rounded-3xl border border-slate-200/90 bg-white p-12 text-sm text-slate-500 shadow-sm">
+        <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200/90 bg-white p-12 text-sm text-slate-500 shadow-sm">
           <Loader2
             className="h-5 w-5 animate-spin text-emerald-700"
             aria-hidden="true"
@@ -447,7 +447,7 @@ export default function PredictiveInventoryPage() {
       {loadError && !loading && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
         >
           <div className="flex min-w-0 items-start gap-2">
             <AlertCircle
@@ -471,7 +471,7 @@ export default function PredictiveInventoryPage() {
       {actionError && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 sm:text-sm"
+          className="flex items-start justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 sm:text-sm"
         >
           <div className="flex min-w-0 items-start gap-2">
             <AlertCircle
@@ -495,7 +495,7 @@ export default function PredictiveInventoryPage() {
       {poMessage && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 sm:text-sm"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 sm:text-sm"
         >
           <div className="flex min-w-0 items-center gap-2">
             <CheckCircle2
@@ -540,7 +540,7 @@ export default function PredictiveInventoryPage() {
               }) => (
                 <div
                   key={label}
-                  className="flex min-w-0 items-start justify-between gap-3 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm  transition-all duration-200  hover:border-emerald-400 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className="flex min-w-0 items-start justify-between gap-3 rounded-xl border border-slate-200/90 bg-white p-5 shadow-sm  transition-all duration-200  hover:border-emerald-400 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="break-words text-[11px] font-bold tracking-wider text-slate-500">
@@ -558,7 +558,7 @@ export default function PredictiveInventoryPage() {
                     </p>
                   </div>
 
-                  <div className={`shrink-0 rounded-2xl p-2.5 ${accent}`}>
+                  <div className={`shrink-0 rounded-lg p-2.5 ${accent}`}>
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                 </div>
@@ -568,7 +568,7 @@ export default function PredictiveInventoryPage() {
 
           {/* Shortage Horizon Chart */}
           {chartData.length > 0 && (
-            <div className="min-w-0 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm">
+            <div className="min-w-0 rounded-xl border border-slate-200/90 bg-white p-5 shadow-sm">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="break-words text-sm font-bold text-slate-900">
                   Days Remaining Until Stockout (Top 10 Most Urgent)
@@ -653,7 +653,7 @@ export default function PredictiveInventoryPage() {
           )}
 
           {/* Filter Pills + Forecast Table */}
-          <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
               <div
                 role="tablist"
