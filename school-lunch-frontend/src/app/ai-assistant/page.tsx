@@ -34,8 +34,6 @@ interface ChatApiResponse {
   };
 }
 
-const API_BASE = (
-
 function getAiAuthHeaders(includeJson = true): Record<string, string> {
   const headers: Record<string, string> = {};
   if (includeJson) headers['Content-Type'] = 'application/json';
@@ -51,6 +49,8 @@ function getAiAuthHeaders(includeJson = true): Record<string, string> {
   }
   return headers;
 }
+
+const API_BASE = (
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
 )
   .replace(/\/+$/, '')

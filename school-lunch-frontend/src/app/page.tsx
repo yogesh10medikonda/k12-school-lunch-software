@@ -3,304 +3,351 @@ import {
   ArrowRight,
   BarChart3,
   CalendarDays,
-  CheckCircle2,
   ChevronDown,
-  HeartPulse,
+  Mail,
   Package,
   ShieldCheck,
-  Sparkles,
   Trash2,
   Truck,
-  Users,
 } from 'lucide-react';
 import PublicShell from '@/components/PublicShell';
 
 export const metadata = {
-  title: 'NutriKitchen OS | K-12 School Lunch Nutrition & Inventory Management',
+  title: 'NutriKitchen | School lunch planning, stock, and waste logs',
   description:
-    'Plan menus, check nutrition, control inventory and track food waste in one place.',
+    'Plan K-12 school lunches, track allergen flags, watch stock and expiry dates, and record daily waste in one place.',
 };
 
-const FEATURES = [
+const PREVIEW_ROWS = [
   {
-    icon: Users,
-    title: 'Students and dietary safeguards',
-    text: 'Keep rosters with allergy and dietary information in one record.',
-    tag: 'Safety',
+    item: 'Monday lunch plan',
+    meta: 'Grades 1-5 · Veg & nut-free',
+    status: 'On target',
+    tone: 'text-emerald-900 bg-emerald-50 border-emerald-200',
   },
   {
-    icon: CalendarDays,
-    title: 'Menu planning',
-    text: 'Plan daily or weekly menus and see the ingredients each one needs.',
-    tag: 'Planning',
+    item: 'Student roster flags',
+    meta: 'Dairy & peanut rules checked',
+    status: 'Active',
+    tone: 'text-stone-800 bg-stone-100 border-stone-200',
   },
   {
-    icon: HeartPulse,
-    title: 'Nutrition analysis',
-    text: 'Compare planned meals against guidelines that your school configures.',
-    tag: 'Compliance',
+    item: 'Whole wheat flour',
+    meta: 'Kitchen store · Expires in 5 days',
+    status: 'Low stock',
+    tone: 'text-amber-900 bg-amber-50 border-amber-200',
   },
   {
-    icon: Package,
-    title: 'Inventory control',
-    text: 'Track stock movements, with low-stock and expiry alerts.',
-    tag: 'Stock',
-  },
-  {
-    icon: Truck,
-    title: 'Vendors and purchase orders',
-    text: 'Keep supplier prices together and order what is missing.',
-    tag: 'Procurement',
-  },
-  {
-    icon: Trash2,
-    title: 'Food waste tracking',
-    text: 'Record what was prepared, served and wasted, then spot patterns.',
-    tag: 'Sustainability',
+    item: 'Friday service waste',
+    meta: 'Prepared vs. served logged',
+    status: 'Recorded',
+    tone: 'text-stone-700 bg-stone-100 border-stone-200',
   },
 ];
 
-const STEPS = [
+const UPDATES = [
   {
-    num: '01',
-    title: 'Set up your school and student groups',
-    detail: 'Configure grade groups along with allergy and dietary records.',
+    tag: 'v0.2 · Dec 2026',
+    text: 'Aligned navigation routes for students, menus, inventory, vendors, purchase orders, waste logs, and admin reports.',
   },
   {
-    num: '02',
-    title: 'Plan menus and check their nutrition',
-    detail: 'Draft daily or weekly menus matched to your school’s guidelines.',
+    tag: 'v0.2 · Dec 2026',
+    text: 'Updated AI Assistant and waste-prevention requests to carry school-scoped authentication headers.',
   },
   {
-    num: '03',
-    title: 'Compare ingredient needs with your stock',
-    detail: 'Flag low inventory and upcoming expiry dates before service day.',
-  },
-  {
-    num: '04',
-    title: 'Order what is missing and track waste',
-    detail: 'Create purchase orders and log prepared, served and wasted meals.',
+    tag: 'v0.2 · Dec 2026',
+    text: 'Rewrote landing page copy and stripped template effects in favour of a plainer layout.',
   },
 ];
 
 const FAQS = [
   {
-    q: 'Who is it for?',
-    a: 'School administrators, nutritionists, kitchen staff and inventory managers.',
+    q: 'Who is NutriKitchen built for?',
+    a: 'Four roles use the same workspace: school administrators, nutritionists, kitchen staff, and inventory managers. Each role sees only the modules assigned to it.',
   },
   {
-    q: 'Can I set my own nutrition guidelines?',
-    a: 'Yes. Guidelines are configurable by jurisdiction and grade group. No limits are fixed in advance.',
+    q: 'Can each school set its own nutrition guidelines?',
+    a: 'Yes. Limits are configured per school, jurisdiction, and grade group rather than hard-coded to one board or country.',
   },
   {
-    q: 'Is student data protected?',
-    a: 'Student information, including allergy and dietary data, should only be accessed by authorized staff. Use test data until your authentication and role permissions have been fully tested.',
+    q: 'How is student allergy and dietary data handled?',
+    a: 'In the demo, we use sample school data only. In the workspace, student records sit behind role-based, server-checked sign-in. We are still finishing security testing, so avoid entering real student data until that is signed off.',
   },
-];
-
-const WORKFLOW_STAGES = [
-  { label: 'Step 1', value: 'Rosters & Allergies', icon: ShieldCheck },
-  { label: 'Step 2', value: 'Menu & Nutrition', icon: CalendarDays },
-  { label: 'Step 3', value: 'Stock & POs', icon: Package },
-  { label: 'Step 4', value: 'Waste & Reports', icon: BarChart3 },
+  {
+    q: 'How do I test it without setting up an account?',
+    a: 'Open the interactive demo straight from the top of this page. If you want a sandbox school set up for your team, send a note to care@nutrikitchen.cv or submit the onboarding form.',
+  },
 ];
 
 export default function LandingPage() {
   return (
     <PublicShell>
-      {/* Hero Section with layered ambient mesh & subtle grid */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-emerald-50/90 via-white to-slate-50/60 border-b border-slate-200/70">
-        {/* Decorative ambient glow blobs */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[420px] w-[780px] rounded-full bg-gradient-to-r from-emerald-300/35 via-teal-200/35 to-emerald-200/30 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-teal-300/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-24 -left-24 h-64 w-64 rounded-full bg-emerald-300/20 blur-3xl"
-        />
+      {/* Hero — left-aligned editorial intro + clean operational preview frame */}
+      <section className="border-b border-stone-200 bg-stone-50">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-900">
+              NutriKitchen &middot; Early Preview
+            </p>
 
-        {/* Subtle architectural grid overlay */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px)',
-            backgroundSize: '36px 36px',
-            maskImage:
-              'radial-gradient(ellipse 80% 70% at 50% 35%, #000 45%, transparent 100%)',
-            WebkitMaskImage:
-              'radial-gradient(ellipse 80% 70% at 50% 35%, #000 45%, transparent 100%)',
-          }}
-        />
+            <h1 className="mt-4 font-[family-name:var(--font-fraunces)] text-4xl font-semibold leading-[1.08] tracking-tight text-stone-900 sm:text-5xl lg:text-[3.4rem]">
+              Plan K-12 school lunches, track stock, and keep compliance records in one place.
+            </h1>
 
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-20 pb-16 sm:pt-28 sm:pb-24 text-center">
-          {/* Eyebrow Badge */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/90 bg-white/80 px-4 py-1.5 text-xs font-semibold text-emerald-800 shadow-sm backdrop-blur-sm">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-            <span>NutriKitchen OS · K-12 Lunch Suite</span>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg">
+              One workspace for menus, student allergy flags, vendor orders, and
+              daily kitchen waste&mdash;so staff are not stitching together four
+              separate spreadsheets before lunch service.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href="/demo"
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-950"
+              >
+                Try live demo
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+
+              <Link
+                href="/onboarding"
+                className="inline-flex items-center rounded-lg border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-stone-800 transition hover:border-emerald-900 hover:text-emerald-900"
+              >
+                Set up your school
+              </Link>
+
+              <Link
+                href="/login"
+                className="px-3 py-3 text-sm font-semibold text-stone-700 underline decoration-stone-300 underline-offset-4 transition hover:text-emerald-900 hover:decoration-emerald-900"
+              >
+                Staff login
+              </Link>
+            </div>
+
+            <p className="mt-6 text-xs text-stone-500">
+              Sample data in the demo &middot; 4 role-based staff views &middot;
+              No account needed to explore
+            </p>
           </div>
 
-          <h1 className="mx-auto mt-6 max-w-4xl text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl sm:leading-[1.1]">
-            One place to run your{' '}
-            <span className="bg-gradient-to-r from-emerald-700 via-teal-600 to-emerald-600 bg-clip-text text-transparent">
-              school lunch program
-            </span>
-          </h1>
-
-          <p className="mx-auto mt-5 max-w-2xl text-base sm:text-lg text-slate-600 leading-relaxed">
-            Plan menus, check nutrition, control inventory and track food waste,
-            all connected in one system.
-          </p>
-
-          {/* Main Hero Buttons */}
-          <div className="mt-9 flex flex-wrap justify-center gap-3.5">
-            <Link
-              href="/onboarding"
-              className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-700/20 hover:from-emerald-800 hover:to-teal-800 hover:-translate-y-0.5 transition duration-200"
-            >
-              Set up your school
-              <ArrowRight
-                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </Link>
-
-            <Link
-              href="/demo"
-              className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50/90 px-6 py-3.5 text-sm font-semibold text-emerald-900 shadow-sm backdrop-blur-sm hover:border-emerald-400 hover:bg-emerald-100 hover:-translate-y-0.5 transition duration-200"
-            >
-              <Sparkles className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-              Try Live Demo
-            </Link>
-
-            <Link
-              href="/login"
-              className="rounded-xl border border-slate-200 bg-white/90 px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur-sm hover:border-emerald-300 hover:text-emerald-800 hover:-translate-y-0.5 transition duration-200"
-            >
-              Staff Login
-            </Link>
-
-            <a
-              href="#how-it-works"
-              className="rounded-xl px-5 py-3.5 text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-900/5 transition duration-200"
-            >
-              See how it works
-            </a>
-          </div>
-
-          {/* Highlight Pills */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs sm:text-sm font-medium text-slate-600">
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-              Configurable guidelines
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-              Allergy &amp; dietary records
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-              Low-stock &amp; waste alerts
-            </span>
-          </div>
-
-          {/* Frosted Workflow Preview Bar */}
-          <div className="mx-auto mt-14 max-w-4xl rounded-2xl border border-slate-200/80 bg-white/75 p-3 shadow-xl shadow-slate-900/5 backdrop-blur-md">
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-              {WORKFLOW_STAGES.map(({ label, value, icon: Icon }) => (
-                <div
-                  key={label}
-                  className="flex items-center gap-3 rounded-xl border border-slate-100 bg-white px-4 py-3.5 text-left shadow-sm"
-                >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-50 to-teal-100 text-emerald-700 ring-1 ring-emerald-200/70">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
-                      {label}
-                    </p>
-                    <p className="truncate text-sm font-semibold text-slate-900">
-                      {value}
-                    </p>
-                  </div>
+          {/* Swap this flat card for <img src="/dashboard-preview.png" alt="NutriKitchen dashboard" className="w-full rounded-lg border border-stone-200" /> once saved in public/ */}
+          <div className="lg:col-span-5">
+            <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between border-b border-stone-200 pb-3">
+                <div>
+                  <p className="text-xs font-semibold text-stone-900">
+                    Daily lunch desk
+                  </p>
+                  <p className="text-[11px] text-stone-500">
+                    Example view from the sample school
+                  </p>
                 </div>
-              ))}
+                <span className="rounded border border-stone-200 bg-stone-50 px-2 py-0.5 text-[11px] font-medium text-stone-600">
+                  4 modules
+                </span>
+              </div>
+
+              <ul className="divide-y divide-stone-100">
+                {PREVIEW_ROWS.map((row) => (
+                  <li
+                    key={row.item}
+                    className="flex items-center justify-between gap-3 py-3.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-stone-900">
+                        {row.item}
+                      </p>
+                      <p className="truncate text-xs text-stone-500">
+                        {row.meta}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded border px-2 py-0.5 text-[11px] font-medium ${row.tone}`}
+                    >
+                      {row.status}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-2 border-t border-stone-200 pt-3">
+                <Link
+                  href="/demo"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900 underline decoration-emerald-900/30 underline-offset-4 hover:decoration-emerald-900"
+                >
+                  Open the interactive demo
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="relative bg-white py-20 sm:py-24">
+      {/* Modules — asymmetric grid with concrete details per card */}
+      <section className="border-b border-stone-200 bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
-              Platform Modules
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-900">
+              Modules
             </p>
-            <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-              Everything your lunch program needs
+            <h2 className="mt-3 font-[family-name:var(--font-fraunces)] text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
+              What the workspace actually tracks
             </h2>
-            <p className="mt-3 text-base text-slate-600">
-              Built for school administrators, nutritionists, kitchen teams and
-              inventory managers working from a single system.
+            <p className="mt-3 text-base leading-relaxed text-stone-600">
+              Built around the day-to-day checks kitchen teams and school
+              administrators handle before and after service.
             </p>
           </div>
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map(({ icon: Icon, title, text, tag }) => (
-              <div
-                key={title}
-                className="group relative rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-900/5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50 to-teal-100/80 text-emerald-700 ring-1 ring-emerald-200/80 transition duration-200 group-hover:scale-105 group-hover:from-emerald-600 group-hover:to-teal-600 group-hover:text-white group-hover:ring-transparent">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition">
-                    {tag}
-                  </span>
-                </div>
-
-                <h3 className="mt-5 text-base font-bold text-slate-900">
-                  {title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  {text}
-                </p>
+          <div className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-12">
+            {/* Lead wide card */}
+            <article className="rounded-xl border border-stone-200 bg-stone-50 p-6 lg:col-span-7">
+              <div className="flex items-center justify-between gap-2">
+                <CalendarDays
+                  className="h-5 w-5 text-emerald-900"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-medium text-stone-500">
+                  Planning &amp; compliance
+                </span>
               </div>
-            ))}
-
-            {/* Full-width featured banner for Reports so the grid stays balanced */}
-            <div className="sm:col-span-2 lg:col-span-3 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/90 via-teal-50/60 to-white p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-              <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-md shadow-emerald-700/20">
-                  <BarChart3 className="h-6 w-6" aria-hidden="true" />
+              <h3 className="mt-4 font-[family-name:var(--font-fraunces)] text-2xl font-semibold text-stone-900">
+                Menu planning and nutrition checks
+              </h3>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-stone-600">
+                Draft daily or weekly menus tied directly to ingredient lists,
+                then check each planned meal against the nutrition rules your
+                school sets for every grade group.
+              </p>
+              <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-stone-200 pt-4 text-xs sm:grid-cols-2">
+                <div>
+                  <dt className="font-semibold text-stone-900">Schedule view</dt>
+                  <dd className="mt-0.5 text-stone-600">
+                    Daily and weekly meal cycles with ingredient quantities
+                  </dd>
                 </div>
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                    Unified Insights
+                  <dt className="font-semibold text-stone-900">Rule limits</dt>
+                  <dd className="mt-0.5 text-stone-600">
+                    Configurable per jurisdiction and grade group
+                  </dd>
+                </div>
+              </dl>
+            </article>
+
+            {/* Right companion card */}
+            <article className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-6 lg:col-span-5">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <ShieldCheck
+                    className="h-5 w-5 text-emerald-900"
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                  />
+                  <span className="text-xs font-medium text-stone-500">
+                    Safety
                   </span>
-                  <h3 className="mt-0.5 text-lg font-bold text-slate-900">
-                    Reports
+                </div>
+                <h3 className="mt-4 text-lg font-semibold text-stone-900">
+                  Allergen flags per student group
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-stone-600">
+                  Keep rosters, allergy notes, and dietary restrictions in one
+                  record instead of separate printed sheets by the kitchen pass.
+                </p>
+              </div>
+              <p className="mt-6 border-t border-stone-100 pt-3 text-xs text-stone-500">
+                Access checked per staff role on the server
+              </p>
+            </article>
+
+            {/* Middle row — unequal widths (5 / 4 / 3) */}
+            <article className="rounded-xl border border-stone-200 bg-white p-6 lg:col-span-5">
+              <div className="flex items-center justify-between gap-2">
+                <Package
+                  className="h-5 w-5 text-emerald-900"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-medium text-stone-500">
+                  Stock
+                </span>
+              </div>
+              <h3 className="mt-4 text-base font-semibold text-stone-900">
+                Low-stock and expiry alerts
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-stone-600">
+                Record stock movements and catch short ingredients or upcoming
+                expiry dates before service morning.
+              </p>
+            </article>
+
+            <article className="rounded-xl border border-stone-200 bg-white p-6 lg:col-span-4">
+              <div className="flex items-center justify-between gap-2">
+                <Truck
+                  className="h-5 w-5 text-emerald-900"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-medium text-stone-500">
+                  Procurement
+                </span>
+              </div>
+              <h3 className="mt-4 text-base font-semibold text-stone-900">
+                Vendors and purchase orders
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-stone-600">
+                Keep supplier pricing in one list and raise purchase orders for
+                what is short.
+              </p>
+            </article>
+
+            <article className="rounded-xl border border-stone-200 bg-white p-6 lg:col-span-3">
+              <div className="flex items-center justify-between gap-2">
+                <Trash2
+                  className="h-5 w-5 text-emerald-900"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-medium text-stone-500">
+                  Waste
+                </span>
+              </div>
+              <h3 className="mt-4 text-base font-semibold text-stone-900">
+                Food waste logs
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-stone-600">
+                Compare prepared, served, and wasted counts to spot repeat
+                over-prep.
+              </p>
+            </article>
+
+            {/* Full-width flat Reports strip */}
+            <div className="flex flex-col justify-between gap-4 rounded-xl border border-stone-300 bg-stone-50 p-6 sm:flex-row sm:items-center lg:col-span-12">
+              <div className="flex items-start gap-3.5">
+                <BarChart3
+                  className="mt-0.5 h-5 w-5 shrink-0 text-emerald-900"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <div>
+                  <h3 className="text-base font-semibold text-stone-900">
+                    Combined reports for administrators
                   </h3>
-                  <p className="mt-1 text-sm text-slate-600 max-w-2xl">
-                    See a summary of operations across the whole lunch program—menus,
-                    nutrition checks, stock movements and food waste logs in one view.
+                  <p className="mt-1 text-sm text-stone-600">
+                    Menus, nutrition checks, stock movements, and waste entries
+                    rolled into one summary view.
                   </p>
                 </div>
               </div>
 
               <Link
                 href="/services"
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-5 py-2.5 text-sm font-semibold text-emerald-800 shadow-sm hover:bg-emerald-700 hover:border-emerald-700 hover:text-white transition"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-800 transition hover:border-emerald-900 hover:text-emerald-900"
               >
-                Explore Services
+                Explore modules
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
@@ -308,148 +355,212 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* How It Works Section — Rich Dark Emerald/Slate Contrast Band */}
+      {/* Workflow — asymmetric 1 tall + 1 wide + 2 compact */}
       <section
         id="how-it-works"
-        className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 py-20 sm:py-24 text-white"
+        className="border-b border-stone-200 bg-stone-50 py-16 sm:py-20"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full bg-emerald-500/15 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 -left-20 h-72 w-72 rounded-full bg-teal-500/15 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-25"
-          style={{
-            backgroundImage:
-              'radial-gradient(rgba(167, 243, 208, 0.35) 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
-          }}
-        />
-
-        <div className="relative mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-900">
               Workflow
             </p>
-            <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              How it works
+            <h2 className="mt-3 font-[family-name:var(--font-fraunces)] text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
+              How a school runs on it
             </h2>
-            <p className="mt-3 text-base text-slate-300">
-              Four straightforward steps from initial school setup to daily service.
+            <p className="mt-3 text-base text-stone-600">
+              Set up your school, add menu rules, track daily stock, and review
+              service records.
             </p>
           </div>
 
-          <ol className="mt-12 grid gap-5 md:grid-cols-2">
-            {STEPS.map(({ num, title, detail }) => (
-              <li
-                key={num}
-                className="group rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm transition duration-200 hover:border-emerald-400/40 hover:bg-white/[0.08]"
-              >
-                <div className="flex items-start gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20">
-                    {num}
-                  </span>
-                  <div>
-                    <h3 className="text-base font-semibold text-white">
-                      {title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
-                      {detail}
-                    </p>
-                  </div>
-                </div>
+          <ol className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-12">
+            {/* Large step 01 anchor */}
+            <li className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-6 sm:p-8 lg:col-span-5">
+              <div>
+                <span className="font-[family-name:var(--font-fraunces)] text-3xl font-semibold text-emerald-900">
+                  01
+                </span>
+                <h3 className="mt-4 text-xl font-semibold text-stone-900">
+                  Set up your school and student groups
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-stone-600">
+                  Start by creating grade groups, assigning allergy and dietary
+                  notes, and adding staff accounts under the right role.
+                </p>
+              </div>
+              <ul className="mt-6 space-y-1.5 border-t border-stone-100 pt-4 text-xs text-stone-600">
+                <li>Administrator &middot; full school settings</li>
+                <li>Nutritionist &middot; menus and guidelines</li>
+                <li>Kitchen staff &amp; inventory manager &middot; daily ops</li>
+              </ul>
+            </li>
+
+            {/* Right column: 02 wide + 03 & 04 side-by-side */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+              <li className="rounded-xl border border-stone-200 bg-white p-6 sm:col-span-2">
+                <span className="font-[family-name:var(--font-fraunces)] text-2xl font-semibold text-emerald-900">
+                  02
+                </span>
+                <h3 className="mt-3 text-lg font-semibold text-stone-900">
+                  Plan menus and check them against your rules
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
+                  Build daily or weekly menus linked to ingredient lists so you
+                  can check nutritional targets before locking the week.
+                </p>
               </li>
-            ))}
+
+              <li className="rounded-xl border border-stone-200 bg-white p-6">
+                <span className="font-[family-name:var(--font-fraunces)] text-2xl font-semibold text-emerald-900">
+                  03
+                </span>
+                <h3 className="mt-3 text-base font-semibold text-stone-900">
+                  Check stock against needs
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
+                  Flag low inventory and upcoming expiry dates ahead of service
+                  day.
+                </p>
+              </li>
+
+              <li className="rounded-xl border border-stone-200 bg-white p-6">
+                <span className="font-[family-name:var(--font-fraunces)] text-2xl font-semibold text-emerald-900">
+                  04
+                </span>
+                <h3 className="mt-3 text-base font-semibold text-stone-900">
+                  Order shortages and log waste
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
+                  Raise purchase orders for missing items and record prepared,
+                  served, and wasted meals.
+                </p>
+              </li>
+            </div>
           </ol>
         </div>
       </section>
 
-      {/* FAQ + Bottom CTA Section */}
-      <section className="relative bg-gradient-to-b from-slate-50/70 to-white py-20 sm:py-24">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
-          <div className="text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
-              FAQs
+      {/* Builder note & changelog */}
+      <section className="border-b border-stone-200 bg-white py-16 sm:py-20">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-900">
+              About
             </p>
-            <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-slate-900">
-              Questions
+            <h2 className="mt-3 font-[family-name:var(--font-fraunces)] text-3xl font-semibold tracking-tight text-stone-900">
+              Why I built NutriKitchen
             </h2>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-stone-600 sm:text-base">
+              School lunch teams often end up tracking student allergies, weekly
+              menus, vendor prices, and kitchen leftovers in separate
+              spreadsheets. I built NutriKitchen to put those four records into
+              one straightforward workspace. This is an early working version
+              and still actively changing&mdash;feedback or bug reports are
+              welcome.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-4 text-sm">
+              <a
+                href="mailto:care@nutrikitchen.cv"
+                className="inline-flex items-center gap-1.5 font-semibold text-emerald-900 underline decoration-emerald-900/30 underline-offset-4 hover:decoration-emerald-900"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                care@nutrikitchen.cv
+              </a>
+              <span className="text-stone-400">&middot;</span>
+              <span className="text-stone-600">
+                Built by Yogesh Medikonda &middot; Dec 2026
+              </span>
+            </div>
           </div>
 
-          <div className="mt-10 space-y-3.5">
+          <div className="lg:col-span-5">
+            <div className="rounded-xl border border-stone-200 bg-stone-50 p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-700">
+                Recent changes
+              </p>
+              <ul className="mt-4 divide-y divide-stone-200 text-sm">
+                {UPDATES.map((entry) => (
+                  <li key={entry.text} className="py-3 first:pt-0 last:pb-0">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-900">
+                      {entry.tag}
+                    </p>
+                    <p className="mt-1 leading-relaxed text-stone-700">
+                      {entry.text}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ — left heading + right accordion */}
+      <section className="bg-stone-50 py-16 sm:py-20">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-900">
+              FAQ
+            </p>
+            <h2 className="mt-3 font-[family-name:var(--font-fraunces)] text-3xl font-semibold tracking-tight text-stone-900">
+              Plain answers
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-stone-600">
+              Quick notes on who the app fits, how the demo behaves, and where
+              testing stands right now.
+            </p>
+          </div>
+
+          <div className="space-y-3 lg:col-span-8">
             {FAQS.map(({ q, a }) => (
               <details
                 key={q}
-                className="group rounded-2xl border border-slate-200 bg-white shadow-sm transition open:border-emerald-300 open:shadow-md open:shadow-emerald-900/5"
+                className="group rounded-xl border border-stone-200 bg-white open:border-emerald-900/40"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-slate-900">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-stone-900 sm:text-base">
                   <span>{q}</span>
                   <ChevronDown
-                    className="h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180 group-open:text-emerald-600"
+                    className="h-4 w-4 shrink-0 text-stone-400 transition-transform duration-200 group-open:rotate-180 group-open:text-emerald-900"
                     aria-hidden="true"
                   />
                 </summary>
-                <div className="border-t border-slate-100 px-5 py-4 text-sm leading-relaxed text-slate-600">
+                <div className="border-t border-stone-100 px-5 py-4 text-sm leading-relaxed text-stone-600">
                   {a}
                 </div>
               </details>
             ))}
           </div>
         </div>
+      </section>
 
-        {/* Closing Gradient CTA Card */}
-        <div className="mx-auto mt-20 max-w-5xl px-4 sm:px-6">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 px-6 py-14 text-center text-white shadow-xl shadow-emerald-900/15 sm:px-12">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-white/10 blur-2xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-teal-300/20 blur-3xl"
-            />
+      {/* Closing CTA — flat deep green, zero glow */}
+      <section className="bg-emerald-950 text-stone-50">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-12 sm:flex-row sm:items-center sm:px-6">
+          <div className="max-w-xl">
+            <h2 className="font-[family-name:var(--font-fraunces)] text-2xl font-semibold tracking-tight sm:text-3xl">
+              Try the sample school or request a sandbox.
+            </h2>
+            <p className="mt-2 text-sm text-emerald-100/80">
+              Explore the modules directly in the browser, or drop your school
+              details to set up a workspace.
+            </p>
+          </div>
 
-            <div className="relative mx-auto max-w-2xl">
-              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                Ready to simplify your school lunch operations?
-              </h2>
-              <p className="mt-3 text-sm sm:text-base text-emerald-50/90">
-                Start onboarding your school today or sign in to manage menus,
-                nutrition, inventory and waste tracking.
-              </p>
-
-              <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-                <Link
-                  href="/onboarding"
-                  className="group inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-emerald-900 shadow-lg hover:bg-emerald-50 hover:-translate-y-0.5 transition duration-200"
-                >
-                  Set up your school
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-                <Link
-                  href="/demo"
-                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-300/60 bg-emerald-500/20 px-6 py-3.5 text-sm font-semibold text-emerald-100 backdrop-blur-sm hover:bg-emerald-500/30 hover:-translate-y-0.5 transition duration-200"
-                >
-                  <Sparkles className="h-4 w-4 text-emerald-300" aria-hidden="true" />
-                  Try Live Demo
-                </Link>
-
-                <Link
-                  href="/login"
-                  className="rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20 transition duration-200"
-                >
-                  Staff Login
-                </Link>
-              </div>
-            </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link
+              href="/demo"
+              className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-emerald-950 transition hover:bg-stone-100"
+            >
+              Try live demo
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/onboarding"
+              className="inline-flex items-center rounded-lg border border-emerald-200/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-900"
+            >
+              Set up your school
+            </Link>
           </div>
         </div>
       </section>

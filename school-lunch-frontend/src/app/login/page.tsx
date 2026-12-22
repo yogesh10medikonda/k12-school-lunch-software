@@ -12,8 +12,6 @@ import {
   UtensilsCrossed,
   CheckCircle2,
   AlertCircle,
-  Leaf,
-  Sprout,
   Eye,
   EyeOff,
   Loader2,
@@ -70,27 +68,13 @@ export default function StaffLoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-x-clip bg-gradient-to-b from-emerald-50/90 via-[#f4f8f6] to-slate-50 p-4 sm:p-6 lg:p-10">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      >
-        <div className="absolute -top-32 left-1/2 h-[420px] w-[min(92vw,780px)] -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-300/35 via-teal-200/30 to-emerald-200/25 blur-3xl" />
-        <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-teal-300/20 blur-3xl" />
-        <div className="absolute top-24 -left-24 h-64 w-64 rounded-full bg-emerald-300/20 blur-3xl" />
-        <div className="absolute -bottom-16 -right-16 rotate-[-18deg] text-emerald-900/[0.045]">
-          <Leaf className="h-96 w-96" strokeWidth={1.1} />
-        </div>
-        <div className="absolute -top-12 -left-12 rotate-12 text-teal-800/[0.04]">
-          <Sprout className="h-72 w-72" strokeWidth={1.2} />
-        </div>
-      </div>
+    <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-x-clip bg-stone-50 p-4 sm:p-6 lg:p-10">
 
       {/* Top Back Navigation */}
       <div className="relative z-10 mb-5 flex w-full max-w-4xl flex-wrap items-center justify-between gap-2">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/85 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-sm transition hover:border-emerald-300 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 transition hover:border-emerald-900 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-900 focus-visible:ring-offset-2"
         >
           <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Back to Home</span>
@@ -105,42 +89,35 @@ export default function StaffLoginPage() {
       </div>
 
       {/* Main Card */}
-      <div className="relative z-10 grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white/95 shadow-2xl shadow-slate-900/10 backdrop-blur-xl lg:grid-cols-5">
+      <div className="grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm lg:grid-cols-5">
         {/* Left Dark Emerald Panel */}
-        <div className="relative flex min-w-0 flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white sm:p-8 lg:col-span-2">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-emerald-500/20 blur-3xl"
-          />
-
-          <div className="relative z-10 space-y-5">
+        <div className="flex min-w-0 flex-col justify-between bg-emerald-950 p-6 text-stone-50 sm:p-8 lg:col-span-2">
+          <div className="space-y-5">
             <Link
               href="/"
-              className="inline-flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+              className="inline-flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-950"
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/20">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-emerald-950">
                 <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <div className="break-words text-base font-bold tracking-tight">
-                  NutriKitchen OS
+                <div className="font-[family-name:var(--font-fraunces)] break-words text-lg font-semibold tracking-tight text-white">
+                  NutriKitchen
                 </div>
-                <div className="break-words text-[11px] font-medium text-emerald-300">
-                  K-12 School Lunch Suite
+                <div className="break-words text-[11px] font-medium text-emerald-200/80">
+                  Staff workspace
                 </div>
               </div>
             </Link>
 
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200">
-                <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
-                Verified Staff Access
-              </span>
-            </div>
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-200">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Role-based access
+            </p>
 
             <div className="space-y-2.5">
-              <h1 className="break-words text-[clamp(1.5rem,3vw,2rem)] font-extrabold leading-tight tracking-tight">
-                School Staff Sign In
+              <h1 className="font-[family-name:var(--font-fraunces)] break-words text-[clamp(1.6rem,3vw,2.1rem)] font-semibold leading-tight tracking-tight text-white">
+                School staff sign in
               </h1>
               <p className="break-words text-xs leading-relaxed text-slate-300 sm:text-sm">
                 Sign in with the email and password issued by your school
@@ -185,7 +162,7 @@ export default function StaffLoginPage() {
           className="flex min-w-0 flex-col justify-center space-y-5 bg-white p-6 sm:p-8 lg:col-span-3"
         >
           <div className="min-w-0">
-            <h2 className="break-words text-lg font-bold tracking-tight text-slate-900">
+            <h2 className="font-[family-name:var(--font-fraunces)] break-words text-2xl font-semibold tracking-tight text-stone-900">
               Enter your credentials
             </h2>
             <p className="mt-1 break-words text-xs text-slate-500 sm:text-sm">
@@ -245,7 +222,7 @@ export default function StaffLoginPage() {
                     if (formError) setFormError(null);
                   }}
                   placeholder="you@school.edu"
-                  className="w-full min-w-0 rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                  className="w-full min-w-0 rounded-lg border border-stone-300 bg-white py-2.5 pl-9 pr-3.5 text-sm text-stone-900 outline-none transition focus:border-emerald-900 focus:ring-2 focus:ring-emerald-900/15"
                 />
               </div>
             </div>
@@ -309,7 +286,7 @@ export default function StaffLoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-3.5 text-center text-sm font-semibold text-white shadow-lg shadow-emerald-700/20 transition duration-200 hover:-translate-y-0.5 hover:from-emerald-800 hover:to-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-75 disabled:hover:translate-y-0"
+            className="group inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-900 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
           >
             {isSubmitting ? (
               <>

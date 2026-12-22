@@ -1,18 +1,24 @@
-
 import type { Metadata, Viewport } from 'next';
+import { Fraunces } from 'next/font/google';
 import { Providers } from './providers';
 import { GoogleAnalytics } from '@/components/analytics/google-analytics';
 import CommandPalette from '@/components/CommandPalette';
 import './globals.css';
 
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-fraunces',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.nutrikitchen.cv'),
   title: {
-    default: 'NutriKitchen OS | K-12 School Lunch Nutrition & Inventory Management',
-    template: '%s | NutriKitchen OS',
+    default: 'NutriKitchen | School lunch planning, stock, and waste logs',
+    template: '%s | NutriKitchen',
   },
   description:
-    'Comprehensive SaaS platform for school administrators, nutritionists, kitchen staff, and inventory managers.',
+    'Plan K-12 school lunches, check nutrition rules, track ingredient stock, and log daily food waste in one workspace.',
   alternates: {
     canonical: '/',
   },
@@ -20,16 +26,16 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_IN',
     url: 'https://www.nutrikitchen.cv',
-    siteName: 'NutriKitchen OS',
-    title: 'NutriKitchen OS | K-12 School Lunch Nutrition & Inventory Management',
+    siteName: 'NutriKitchen',
+    title: 'NutriKitchen | School lunch planning, stock, and waste logs',
     description:
-      'Manage school meal planning, nutrition compliance, inventory, procurement, and food waste prevention.',
+      'Plan K-12 school lunches, check nutrition rules, track ingredient stock, and log daily food waste in one workspace.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'NutriKitchen OS | K-12 School Lunch Nutrition & Inventory Management',
+    title: 'NutriKitchen | School lunch planning, stock, and waste logs',
     description:
-      'Manage school meal planning, nutrition compliance, inventory, procurement, and food waste prevention.',
+      'Plan K-12 school lunches, check nutrition rules, track ingredient stock, and log daily food waste in one workspace.',
   },
 };
 
@@ -47,17 +53,18 @@ export default function RootLayout({
   const organizationJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'NutriKitchen OS',
+    name: 'NutriKitchen',
     url: 'https://www.nutrikitchen.cv',
     logo: 'https://www.nutrikitchen.cv/opengraph-image',
     description:
-      'Comprehensive SaaS platform for school administrators, nutritionists, kitchen staff, and inventory managers.',
+      'Early-stage workspace for K-12 school meal planning, nutrition checks, kitchen inventory, and food waste tracking.',
   };
 
   return (
-    <html lang="en-IN" className="antialiased">
-      <body className="flex min-h-[100dvh] w-full flex-col overflow-x-clip nk-ambient-bg font-sans text-slate-900">
-        <Providers>{children}
+    <html lang="en-IN" className={`${fraunces.variable} antialiased`}>
+      <body className="flex min-h-[100dvh] w-full flex-col overflow-x-clip bg-stone-50 font-sans text-stone-900">
+        <Providers>
+          {children}
           <CommandPalette />
         </Providers>
         <GoogleAnalytics />
