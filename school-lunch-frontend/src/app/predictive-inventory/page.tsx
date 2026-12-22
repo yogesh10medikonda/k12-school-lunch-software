@@ -72,6 +72,21 @@ interface ApiResponse<T> {
   data?: T;
 }
 
+function getAiAuthHeaders(includeJson = true): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (includeJson) headers['Content-Type'] = 'application/json';
+  if (typeof window !== 'undefined') {
+    const token =
+      localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const schoolId =
+      localStorage.getItem('activeSchoolId') ||
+      localStorage.getItem('nk_active_school_id') ||
+      '';
+    if (schoolId) headers['X-School-Id'] = schoolId;
+  }
+  return headers;
+}
 const API_BASE = (
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
 )
@@ -166,9 +181,7 @@ export default function PredictiveInventoryPage() {
       setLoadError(null);
 
       try {
-        const res = await fetch(
-          `${API_BASE}/api/ai/predictive-inventory?lookbackDays=${lookbackDays}&targetCoverDays=${targetCoverDays}`
-        );
+        const res = await fetch(`${API_BASE}/api/ai/predictive-inventory?lookbackDays=${lookbackDays}&targetCoverDays=${targetCoverDays}`, { headers: getAiAuthHeaders(false) });
 
         const json = await parseJsonSafe<{
           summary: ForecastSummary;
