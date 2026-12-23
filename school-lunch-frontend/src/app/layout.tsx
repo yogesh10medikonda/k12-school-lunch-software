@@ -62,6 +62,9 @@ export default function RootLayout({
 
   return (
     <html lang="en-IN" className={`${fraunces.variable} antialiased`}>
+      <head>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4812463068278575" crossOrigin="anonymous"></script>
+      </head>
       <body className="flex min-h-[100dvh] w-full flex-col overflow-x-clip bg-stone-50 font-sans text-stone-900">
         <Providers>
           {children}
