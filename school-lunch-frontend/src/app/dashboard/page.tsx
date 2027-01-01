@@ -17,9 +17,6 @@ import {
   Flame,
   Activity,
   ShieldCheck,
-  Leaf,
-  Apple,
-  Salad,
   Sprout,
   RefreshCw,
   AlertCircle,
@@ -427,7 +424,7 @@ export default function DashboardPage() {
         }
       }
     },
-    [canViewInventory, canViewMenus, canViewPO, canViewStudents, canViewWaste]
+    [canViewInventory, canViewMenus, canViewPO, canViewReports, canViewStudents, canViewWaste]
   );
 
   React.useEffect(() => {
@@ -442,16 +439,16 @@ export default function DashboardPage() {
   const wasteBarWidth = Math.min(100, wasteRate);
   const wasteBadgeClass =
     wasteRate <= 5
-      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+      ? 'border-[#5ce6a5]/30 bg-[#5ce6a5]/12 text-[#5ce6a5]'
       : wasteRate <= 10
-        ? 'border-amber-200 bg-amber-50 text-amber-800'
-        : 'border-rose-200 bg-rose-50 text-rose-700';
+        ? 'border-amber-400/35 bg-amber-400/15 text-amber-300'
+        : 'border-rose-500/35 bg-rose-500/15 text-rose-300';
   const wasteBarClass =
     wasteRate <= 5
-      ? 'bg-emerald-800'
+      ? 'bg-[#5ce6a5]'
       : wasteRate <= 10
-        ? 'bg-amber-600'
-        : 'bg-rose-600';
+        ? 'bg-amber-400'
+        : 'bg-rose-500';
 
   const totalIngredients = stats?.totalIngredients ?? 0;
   const lowStockCount = stats?.lowStockCount ?? 0;
@@ -473,8 +470,7 @@ export default function DashboardPage() {
         ? `${(stats?.allergyStudents ?? 0).toLocaleString('en-IN')} with allergy safeguards`
         : 'Admin access only',
       icon: Users,
-      accent:
-        'text-emerald-700 bg-stone-100 ring-1 ring-emerald-200/70',
+      accent: 'text-[#5ce6a5] bg-[#5ce6a5]/12 ring-1 ring-[#5ce6a5]/25',
       href: canViewStudents ? '/students' : '/dashboard',
     },
     {
@@ -482,8 +478,7 @@ export default function DashboardPage() {
       value: totalIngredients.toLocaleString('en-IN'),
       sub: 'Fresh kitchen stock',
       icon: Package,
-      accent:
-        'text-emerald-900 bg-emerald-50 ring-1 ring-emerald-200',
+      accent: 'text-emerald-300 bg-emerald-400/12 ring-1 ring-emerald-400/25',
       href: canViewInventory ? '/inventory' : '/dashboard',
     },
     {
@@ -491,8 +486,7 @@ export default function DashboardPage() {
       value: lowStockCount.toLocaleString('en-IN'),
       sub: 'Needs reorder soon',
       icon: AlertTriangle,
-      accent:
-        'text-amber-800 bg-amber-50 ring-1 ring-amber-200',
+      accent: 'text-amber-300 bg-amber-400/12 ring-1 ring-amber-400/30',
       href: canViewPO ? '/purchase-orders' : canViewInventory ? '/inventory' : '/dashboard',
     },
     {
@@ -500,8 +494,7 @@ export default function DashboardPage() {
       value: (stats?.expiringCount ?? 0).toLocaleString('en-IN'),
       sub: 'Prioritize in menus',
       icon: Clock,
-      accent:
-        'text-rose-800 bg-rose-50 ring-1 ring-rose-200',
+      accent: 'text-rose-300 bg-rose-500/12 ring-1 ring-rose-500/30',
       href: canViewInventory ? '/inventory' : '/dashboard',
     },
     {
@@ -509,8 +502,7 @@ export default function DashboardPage() {
       value: (stats?.totalMenus ?? 0).toLocaleString('en-IN'),
       sub: `${(stats?.totalServingsPlanned ?? 0).toLocaleString('en-IN')} servings scheduled`,
       icon: UtensilsCrossed,
-      accent:
-        'text-emerald-900 bg-emerald-50 ring-1 ring-emerald-200',
+      accent: 'text-violet-300 bg-violet-400/12 ring-1 ring-violet-400/30',
       href: canViewMenus ? '/menus' : '/dashboard',
     },
     {
@@ -518,8 +510,7 @@ export default function DashboardPage() {
       value: (stats?.pendingPOCount ?? 0).toLocaleString('en-IN'),
       sub: 'Pending or in-transit',
       icon: Receipt,
-      accent:
-        'text-sky-800 bg-sky-50 ring-1 ring-sky-200',
+      accent: 'text-sky-300 bg-sky-400/12 ring-1 ring-sky-400/30',
       href: canViewPO ? '/purchase-orders' : '/dashboard',
     },
     {
@@ -527,17 +518,15 @@ export default function DashboardPage() {
       value: formatPercent(wasteRate),
       sub: `${(stats?.totalWasted ?? 0).toLocaleString('en-IN')} units wasted`,
       icon: Trash2,
-      accent:
-        'text-red-800 bg-red-50 ring-1 ring-red-200',
+      accent: 'text-red-300 bg-red-500/12 ring-1 ring-red-500/30',
       href: canViewWaste ? '/food-waste' : '/dashboard',
     },
     {
       label: 'PROCUREMENT SPEND',
-      value: `₹${(stats?.totalPOSpend ?? 0).toLocaleString('en-IN')}`,
+      value: `\u20B9${(stats?.totalPOSpend ?? 0).toLocaleString('en-IN')}`,
       sub: 'View financial reports',
       icon: IndianRupee,
-      accent:
-        'text-stone-700 bg-stone-100 ring-1 ring-stone-200',
+      accent: 'text-stone-200 bg-white/[0.07] ring-1 ring-white/15',
       href: canViewReports ? '/reports' : '/dashboard',
     },
   ];
@@ -548,33 +537,37 @@ export default function DashboardPage() {
   const badgeText = currentUser?.badgeText ?? 'Active Session';
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
-      {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-xl border border-stone-200 bg-white p-6 text-stone-900 sm:p-7">
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 bg-transparent text-stone-100">
+      {/* Jet Matte Obsidian Hero Banner */}
+      <div className="relative overflow-hidden rounded-xl border border-white/[0.09] bg-[#0d0d0e]/82 p-6 text-stone-100 shadow-xl shadow-black/45 backdrop-blur-sm sm:p-7">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#5ce6a5]/55 to-transparent"
+        />
 
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-5">
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-900 ">
-                <Sprout className="h-3.5 w-3.5 shrink-0 text-emerald-800" aria-hidden="true" />
-                <span>NutriKitchen • {activeRole}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5ce6a5]/30 bg-[#5ce6a5]/10 px-3 py-1 text-[11px] font-semibold text-[#5ce6a5]">
+                <Sprout className="h-3.5 w-3.5 shrink-0 text-[#5ce6a5]" aria-hidden="true" />
+                <span>NutriKitchen &bull; {activeRole}</span>
               </span>
 
               {lastUpdated && (
-                <span className="text-[11px] font-medium text-stone-500 tabular-nums">
+                <span className="text-[11px] font-medium text-stone-400 tabular-nums">
                   Updated {lastUpdated}
                 </span>
               )}
             </div>
 
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2.1rem)] font-bold tracking-tight">
+            <h1 className="font-[family-name:var(--font-fraunces)] break-words text-[clamp(1.4rem,3vw,2.1rem)] font-bold tracking-tight text-stone-100">
               Welcome back, {displayName}
             </h1>
 
-            <p className="flex flex-wrap items-center gap-1.5 break-words text-xs text-stone-600 sm:text-sm">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-800" aria-hidden="true" />
+            <p className="flex flex-wrap items-center gap-1.5 break-words text-xs text-stone-400 sm:text-sm">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#5ce6a5]" aria-hidden="true" />
               <span>
-                {schoolName} — {badgeText}
+                {schoolName} &mdash; {badgeText}
               </span>
             </p>
           </div>
@@ -583,7 +576,7 @@ export default function DashboardPage() {
             {canViewMenus && (
               <Link
                 href="/menus"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-900 px-4 py-2.5 text-xs font-bold text-white shadow-sm  transition hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#5ce6a5] px-4 py-2.5 text-xs font-bold text-[#050806] shadow-sm transition hover:bg-[#7ef0b9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce6a5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070707] motion-reduce:transition-none"
               >
                 <UtensilsCrossed className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Open Menu Calendar</span>
@@ -595,18 +588,18 @@ export default function DashboardPage() {
               onClick={() => loadDashboard(stats !== null)}
               disabled={loading || refreshing}
               aria-label="Refresh dashboard metrics"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-xs font-medium text-stone-800  transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-xs font-medium text-stone-200 transition hover:border-[#5ce6a5]/45 hover:bg-[#5ce6a5]/10 hover:text-[#5ce6a5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce6a5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070707] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 shrink-0 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`}
                 aria-hidden="true"
               />
-              <span>{refreshing ? 'Refreshing…' : 'Refresh'}</span>
+              <span>{refreshing ? 'Refreshing\u2026' : 'Refresh'}</span>
             </button>
 
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-4 py-2.5 text-xs font-medium text-stone-800  transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-medium text-stone-200 transition hover:border-[#5ce6a5]/45 hover:bg-[#5ce6a5]/10 hover:text-[#5ce6a5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce6a5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070707] motion-reduce:transition-none"
             >
               Switch Staff Role
             </Link>
@@ -618,17 +611,17 @@ export default function DashboardPage() {
       {loadError && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200 backdrop-blur-sm"
         >
           <div className="flex min-w-0 items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
             <span className="break-words">{loadError}</span>
           </div>
           <button
             type="button"
             onClick={() => loadDashboard(stats !== null)}
             disabled={loading || refreshing}
-            className="shrink-0 rounded-xl border border-rose-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-rose-800 transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-60"
+            className="shrink-0 rounded-xl border border-rose-400/35 bg-transparent px-3.5 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:opacity-60"
           >
             Retry
           </button>
@@ -639,17 +632,17 @@ export default function DashboardPage() {
       {!loadError && partialWarning && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-400/35 bg-amber-400/10 p-4 text-sm text-amber-200 backdrop-blur-sm"
         >
           <div className="flex min-w-0 items-center gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
             <span className="break-words">{partialWarning}</span>
           </div>
           <button
             type="button"
             onClick={() => loadDashboard(stats !== null)}
             disabled={loading || refreshing}
-            className="shrink-0 rounded-xl border border-amber-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-60"
+            className="shrink-0 rounded-xl border border-amber-400/35 bg-transparent px-3.5 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-60"
           >
             Retry
           </button>
@@ -658,20 +651,20 @@ export default function DashboardPage() {
 
       {/* 48-Hour Expiry Rescue Alert */}
       {!loading && expiringSoon.length > 0 && (
-        <div className="space-y-3 rounded-xl border border-amber-300/80 bg-amber-50 p-5 shadow-sm ">
+        <div className="space-y-3 rounded-xl border border-amber-400/35 bg-amber-400/[0.08] p-5 shadow-lg shadow-black/40 backdrop-blur-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 items-start gap-3">
-              <div className="shrink-0 rounded-xl bg-amber-600 p-2.5 text-white shadow-sm">
+              <div className="shrink-0 rounded-xl bg-amber-400/20 p-2.5 text-amber-300 ring-1 ring-amber-400/35">
                 <Flame className="h-5 w-5" aria-hidden="true" />
               </div>
 
               <div className="min-w-0">
-                <h2 className="break-words text-sm font-bold text-amber-950 sm:text-base">
-                  Use Today or Tomorrow — {expiringSoon.length} Fresh Ingredient
+                <h2 className="break-words text-sm font-bold text-amber-200 sm:text-base">
+                  Use Today or Tomorrow &mdash; {expiringSoon.length} Fresh Ingredient
                   {expiringSoon.length === 1 ? '' : 's'} Expiring Within 48 Hours
                 </h2>
 
-                <p className="break-words text-xs text-amber-800">
+                <p className="break-words text-xs text-amber-100/80">
                   Prioritize these items in today&apos;s or tomorrow&apos;s meal prep to eliminate spoilage and food waste.
                 </p>
               </div>
@@ -680,7 +673,7 @@ export default function DashboardPage() {
             {canViewMenus && (
               <Link
                 href="/menus"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 motion-reduce:transition-none"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2 text-xs font-semibold text-[#110c02] shadow-sm transition hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#070707] motion-reduce:transition-none"
               >
                 <Activity className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Plan Menu With These</span>
@@ -692,18 +685,20 @@ export default function DashboardPage() {
             {expiringSoon.slice(0, 8).map((item) => (
               <div
                 key={item._id}
-                className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-amber-200/90 bg-white px-3.5 py-2.5 text-xs shadow-sm"
+                className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-amber-400/25 bg-[#0d0d0e]/85 px-3.5 py-2.5 text-xs shadow-sm"
               >
                 <div className="min-w-0">
-                  <div className="break-words font-bold text-stone-900">{item.name}</div>
-                  <div className="text-[11px] text-stone-500 tabular-nums">
+                  <div className="break-words font-bold text-stone-100">{item.name}</div>
+                  <div className="text-[11px] text-stone-400 tabular-nums">
                     Available: {item.quantity.toLocaleString('en-IN')} {item.unit}
                   </div>
                 </div>
 
                 <span
                   className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-semibold tabular-nums ${
-                    item.isExpired ? 'bg-rose-600 text-white' : 'bg-rose-100 text-rose-800'
+                    item.isExpired
+                      ? 'bg-rose-500 text-white'
+                      : 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/35'
                   }`}
                 >
                   {item.expLabel}
@@ -713,7 +708,7 @@ export default function DashboardPage() {
           </div>
 
           {(remainingUrgentCount > 0 || inventoryCapped) && canViewInventory && (
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-amber-900">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-amber-200">
               <span>
                 {inventoryCapped
                   ? 'Checking expiry within the first 100 inventory items.'
@@ -721,7 +716,7 @@ export default function DashboardPage() {
               </span>
               <Link
                 href="/inventory"
-                className="ml-auto inline-flex items-center gap-1 rounded-md font-semibold text-amber-900 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                className="ml-auto inline-flex items-center gap-1 rounded-md font-semibold text-amber-300 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
               >
                 <span>
                   {remainingUrgentCount > 0
@@ -735,14 +730,14 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Frosted-Glass KPI Grid */}
+      {/* Translucent Obsidian KPI Grid */}
       {loading ? (
         <div
           aria-live="polite"
-          className="flex items-center justify-center rounded-xl border border-stone-200 bg-white p-12 text-sm text-stone-500"
+          className="flex items-center justify-center rounded-xl border border-white/[0.09] bg-[#0d0d0e]/82 p-12 text-sm text-stone-400 backdrop-blur-sm"
         >
           <Loader2
-            className="mr-2 h-5 w-5 animate-spin text-emerald-700 motion-reduce:animate-none"
+            className="mr-2 h-5 w-5 animate-spin text-[#5ce6a5] motion-reduce:animate-none"
             aria-hidden="true"
           />
           Loading live operational metrics...
@@ -754,27 +749,27 @@ export default function DashboardPage() {
               const isNavigable = href !== '/dashboard';
               const cardInner = (
                 <Card
-                  className={`h-full min-w-0 rounded-xl border-stone-200 bg-white shadow-sm  transition-all duration-200 motion-reduce:transition-none ${
+                  className={`h-full min-w-0 rounded-xl border-white/[0.09] bg-[#0d0d0e]/82 shadow-lg shadow-black/40 backdrop-blur-sm transition-all duration-200 motion-reduce:transition-none ${
                     isNavigable
-                      ? ' hover:border-emerald-500 hover:bg-white hover:shadow-sm motion-reduce:hover:translate-y-0'
-                      : 'cursor-default opacity-90'
+                      ? 'hover:border-[#5ce6a5]/45 hover:bg-[#111214]/90'
+                      : 'cursor-default opacity-80'
                   }`}
                 >
                   <CardContent className="flex min-w-0 items-start justify-between gap-3 p-5">
                     <div className="min-w-0 space-y-1">
-                      <div className="break-words text-[11px] font-bold tracking-wider text-stone-500">
+                      <div className="break-words text-[11px] font-bold tracking-wider text-stone-400">
                         {label}
                       </div>
 
-                      <div className="break-words text-[clamp(1.35rem,2.4vw,1.7rem)] font-bold tracking-tight tabular-nums text-stone-900">
+                      <div className="break-words text-[clamp(1.35rem,2.4vw,1.7rem)] font-bold tracking-tight tabular-nums text-stone-100">
                         {value}
                       </div>
 
-                      <div className="flex items-center gap-1 pt-0.5 text-xs text-stone-500">
+                      <div className="flex items-center gap-1 pt-0.5 text-xs text-stone-400">
                         <span className="break-words">{sub}</span>
                         {isNavigable && (
                           <ArrowRight
-                            className="h-3 w-3 shrink-0 text-emerald-600"
+                            className="h-3 w-3 shrink-0 text-[#5ce6a5]"
                             aria-hidden="true"
                           />
                         )}
@@ -800,7 +795,7 @@ export default function DashboardPage() {
                 <Link
                   key={label}
                   href={href}
-                  className="block min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                  className="block min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce6a5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070707]"
                 >
                   {cardInner}
                 </Link>
@@ -811,20 +806,20 @@ export default function DashboardPage() {
           {/* Operational Health Visual Bars */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Inventory Stock Readiness */}
-            <Card className="min-w-0 rounded-xl border-stone-200 bg-white shadow-sm ">
+            <Card className="min-w-0 rounded-xl border-white/[0.09] bg-[#0d0d0e]/82 shadow-lg shadow-black/40 backdrop-blur-sm">
               <CardContent className="space-y-3 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-stone-900">
+                  <span className="text-sm font-bold text-stone-100">
                     Inventory Stock Readiness
                   </span>
 
                   <span
                     className={`rounded-full border px-2.5 py-0.5 text-xs font-bold whitespace-nowrap tabular-nums ${
                       !hasInventory
-                        ? 'border-stone-200 bg-stone-100 text-stone-600'
+                        ? 'border-white/15 bg-white/[0.05] text-stone-300'
                         : stockHealthPct >= 80
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                          : 'border-amber-200 bg-amber-50 text-amber-800'
+                          ? 'border-[#5ce6a5]/30 bg-[#5ce6a5]/12 text-[#5ce6a5]'
+                          : 'border-amber-400/35 bg-amber-400/15 text-amber-300'
                     }`}
                   >
                     {hasInventory ? `${stockHealthPct}% Healthy` : 'No items'}
@@ -837,15 +832,15 @@ export default function DashboardPage() {
                   aria-valuenow={stockHealthPct}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  className="h-2.5 w-full overflow-hidden rounded-full bg-emerald-950/10"
+                  className="h-2.5 w-full overflow-hidden rounded-full bg-white/[0.08]"
                 >
                   <div
-                    className="h-full rounded-full bg-emerald-800 transition-all duration-300 motion-reduce:transition-none"
+                    className="h-full rounded-full bg-[#5ce6a5] transition-all duration-300 motion-reduce:transition-none"
                     style={{ width: `${stockHealthPct}%` }}
                   />
                 </div>
 
-                <p className="break-words text-xs text-stone-500 tabular-nums">
+                <p className="break-words text-xs text-stone-400 tabular-nums">
                   {hasInventory
                     ? `${lowStockCount.toLocaleString('en-IN')} of ${totalIngredients.toLocaleString('en-IN')} ingredients are at or below minimum stock levels.`
                     : 'No inventory ingredients have been added yet.'}
@@ -854,10 +849,10 @@ export default function DashboardPage() {
             </Card>
 
             {/* Kitchen Waste Efficiency */}
-            <Card className="min-w-0 rounded-xl border-stone-200 bg-white shadow-sm ">
+            <Card className="min-w-0 rounded-xl border-white/[0.09] bg-[#0d0d0e]/82 shadow-lg shadow-black/40 backdrop-blur-sm">
               <CardContent className="space-y-3 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-stone-900">
+                  <span className="text-sm font-bold text-stone-100">
                     Kitchen Waste Efficiency
                   </span>
 
@@ -874,7 +869,7 @@ export default function DashboardPage() {
                   aria-valuenow={wasteBarWidth}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  className="h-2.5 w-full overflow-hidden rounded-full bg-stone-200/80"
+                  className="h-2.5 w-full overflow-hidden rounded-full bg-white/[0.08]"
                 >
                   <div
                     className={`h-full rounded-full transition-all duration-300 motion-reduce:transition-none ${wasteBarClass}`}
@@ -882,7 +877,7 @@ export default function DashboardPage() {
                   />
                 </div>
 
-                <p className="break-words text-xs text-stone-500">
+                <p className="break-words text-xs text-stone-400">
                   Target is under 5% food waste across all prepared student servings.
                 </p>
               </CardContent>

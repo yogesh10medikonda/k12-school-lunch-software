@@ -68,13 +68,12 @@ export default function StaffLoginPage() {
   };
 
   return (
-    <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-x-clip bg-stone-50 p-4 sm:p-6 lg:p-10">
-
+    <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-x-clip bg-transparent p-4 text-stone-100 sm:p-6 lg:p-10">
       {/* Top Back Navigation */}
       <div className="relative z-10 mb-5 flex w-full max-w-4xl flex-wrap items-center justify-between gap-2">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 transition hover:border-emerald-900 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-900 focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-stone-200 backdrop-blur-sm transition hover:border-[#5ce6a5]/50 hover:bg-[#5ce6a5]/10 hover:text-[#5ce6a5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce6a5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070707]"
         >
           <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Back to Home</span>
@@ -82,61 +81,66 @@ export default function StaffLoginPage() {
 
         <Link
           href="/onboarding"
-          className="rounded-lg px-2 py-1 text-xs font-semibold text-emerald-800 underline-offset-4 transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+          className="rounded-lg px-2 py-1 text-xs font-semibold text-[#5ce6a5] underline-offset-4 transition hover:text-[#7ef0b9] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce6a5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070707]"
         >
           New school? Request setup
         </Link>
       </div>
 
       {/* Main Card */}
-      <div className="grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm lg:grid-cols-5">
-        {/* Left Dark Emerald Panel */}
-        <div className="flex min-w-0 flex-col justify-between bg-emerald-950 p-6 text-stone-50 sm:p-8 lg:col-span-2">
+      <div className="relative grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-xl border border-white/[0.1] bg-[#0d0d0e]/82 shadow-2xl shadow-black/75 backdrop-blur-md lg:grid-cols-5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-[#5ce6a5]/60 to-transparent"
+        />
+
+        {/* Left Matte Obsidian Brand Panel */}
+        <div className="flex min-w-0 flex-col justify-between border-b border-white/[0.08] bg-[#0a120f]/75 p-6 text-stone-100 sm:p-8 lg:col-span-2 lg:border-b-0 lg:border-r">
           <div className="space-y-5">
             <Link
               href="/"
-              className="inline-flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-950"
+              className="inline-flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce6a5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a120f]"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-emerald-950">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#5ce6a5]/40 bg-[#0d1411] text-[#5ce6a5] shadow-[0_0_16px_rgba(92,230,165,0.16)]">
                 <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <div className="font-[family-name:var(--font-fraunces)] break-words text-lg font-semibold tracking-tight text-white">
-                  NutriKitchen
+                <div className="font-[family-name:var(--font-fraunces)] break-words text-lg font-semibold tracking-tight text-stone-100">
+                  <span className="text-[#5ce6a5]">N</span>utriKitchen
                 </div>
-                <div className="break-words text-[11px] font-medium text-emerald-200/80">
+                <div className="break-words text-[11px] font-medium text-stone-400">
                   Staff workspace
                 </div>
               </div>
             </Link>
 
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-200">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5ce6a5]">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               Role-based access
             </p>
 
             <div className="space-y-2.5">
-              <h1 className="font-[family-name:var(--font-fraunces)] break-words text-[clamp(1.6rem,3vw,2.1rem)] font-semibold leading-tight tracking-tight text-white">
+              <h1 className="font-[family-name:var(--font-fraunces)] break-words text-[clamp(1.6rem,3vw,2.1rem)] font-semibold leading-tight tracking-tight text-stone-100">
                 School staff sign in
               </h1>
-              <p className="break-words text-xs leading-relaxed text-stone-300 sm:text-sm">
+              <p className="break-words text-xs leading-relaxed text-stone-400 sm:text-sm">
                 Sign in with the email and password issued by your school
                 Administrator. Access permissions are verified on the server.
               </p>
             </div>
           </div>
 
-          <div className="relative z-10 mt-8 space-y-3 border-t border-white/10 pt-6 text-xs">
-            <div className="flex items-start gap-2.5 font-medium text-emerald-200">
+          <div className="relative z-10 mt-8 space-y-3 border-t border-white/[0.08] pt-6 text-xs">
+            <div className="flex items-start gap-2.5 font-medium text-stone-300">
               <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#5ce6a5]"
                 aria-hidden="true"
               />
               <span>Server-verified role-based access control</span>
             </div>
-            <div className="flex items-start gap-2.5 font-medium text-emerald-200">
+            <div className="flex items-start gap-2.5 font-medium text-stone-300">
               <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#5ce6a5]"
                 aria-hidden="true"
               />
               <span>Time-limited session tokens</span>
@@ -144,7 +148,7 @@ export default function StaffLoginPage() {
             <div className="pt-2">
               <Link
                 href="/onboarding"
-                className="group inline-flex flex-wrap items-center gap-1.5 rounded-md text-emerald-300 underline decoration-emerald-400/50 underline-offset-4 transition hover:text-white"
+                className="group inline-flex flex-wrap items-center gap-1.5 rounded-md text-[#5ce6a5] underline decoration-[#5ce6a5]/40 underline-offset-4 transition hover:text-[#7ef0b9] hover:decoration-[#7ef0b9]"
               >
                 <span>Need an account? Request school onboarding</span>
                 <ArrowRight
@@ -159,25 +163,25 @@ export default function StaffLoginPage() {
         {/* Right Sign-In Form */}
         <form
           onSubmit={handleSignIn}
-          className="flex min-w-0 flex-col justify-center space-y-5 bg-white p-6 sm:p-8 lg:col-span-3"
+          className="flex min-w-0 flex-col justify-center space-y-5 bg-transparent p-6 sm:p-8 lg:col-span-3"
         >
           <div className="min-w-0">
-            <h2 className="font-[family-name:var(--font-fraunces)] break-words text-2xl font-semibold tracking-tight text-stone-900">
+            <h2 className="font-[family-name:var(--font-fraunces)] break-words text-2xl font-semibold tracking-tight text-stone-100">
               Enter your credentials
             </h2>
-            <p className="mt-1 break-words text-xs text-stone-500 sm:text-sm">
+            <p className="mt-1 break-words text-xs text-stone-400 sm:text-sm">
               Your assigned role is loaded automatically after sign in.
             </p>
           </div>
 
           {isReady && isAuthenticated && currentUser && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-900">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#5ce6a5]/25 bg-[#5ce6a5]/10 px-3.5 py-2.5 text-xs text-[#d8ffec]">
               <span>
                 Signed in as <strong>{currentUser.name}</strong> ({currentUser.role}).
               </span>
               <Link
                 href={currentUser.role === 'Super Admin' ? '/super-admin' : '/dashboard'}
-                className="font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-950"
+                className="font-semibold text-[#5ce6a5] underline underline-offset-2 hover:text-[#7ef0b9]"
               >
                 {currentUser.role === 'Super Admin' ? 'Open Super Admin Console' : 'Go to Dashboard'}
               </Link>
@@ -188,10 +192,10 @@ export default function StaffLoginPage() {
             <div
               id="login-error"
               role="alert"
-              className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
+              className="flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200"
             >
               <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0"
+                className="mt-0.5 h-4 w-4 shrink-0 text-rose-400"
                 aria-hidden="true"
               />
               <span className="break-words">{displayedError}</span>
@@ -202,13 +206,13 @@ export default function StaffLoginPage() {
             <div className="min-w-0 space-y-1.5">
               <label
                 htmlFor="staff-email"
-                className="block text-xs font-semibold text-stone-700"
+                className="block text-xs font-semibold text-stone-300"
               >
                 Work Email
               </label>
               <div className="relative">
                 <Mail
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500"
                   aria-hidden="true"
                 />
                 <input
@@ -222,7 +226,7 @@ export default function StaffLoginPage() {
                     if (formError) setFormError(null);
                   }}
                   placeholder="you@school.edu"
-                  className="w-full min-w-0 rounded-lg border border-stone-300 bg-white py-2.5 pl-9 pr-3.5 text-sm text-stone-900 outline-none transition focus:border-emerald-900 focus:ring-2 focus:ring-emerald-900/15"
+                  className="w-full min-w-0 rounded-xl border border-white/15 bg-[#09090b]/90 py-2.5 pl-9 pr-3.5 text-sm text-stone-100 placeholder:text-stone-500 outline-none transition focus:border-[#5ce6a5] focus:ring-2 focus:ring-[#5ce6a5]/20"
                 />
               </div>
             </div>
@@ -231,20 +235,20 @@ export default function StaffLoginPage() {
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="staff-password"
-                  className="block text-xs font-semibold text-stone-700"
+                  className="block text-xs font-semibold text-stone-300"
                 >
                   Password
                 </label>
                 <Link
                   href={forgotHref}
-                  className="rounded text-xs font-semibold text-emerald-700 underline-offset-4 transition hover:text-emerald-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1"
+                  className="rounded text-xs font-semibold text-[#5ce6a5] underline-offset-4 transition hover:text-[#7ef0b9] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce6a5] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0d0d0e]"
                 >
                   Forgot password?
                 </Link>
               </div>
               <div className="relative">
                 <Lock
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500"
                   aria-hidden="true"
                 />
                 <input
@@ -261,17 +265,17 @@ export default function StaffLoginPage() {
                   }}
                   placeholder="Enter your password"
                   className={cn(
-                    'w-full min-w-0 rounded-xl border bg-white py-2.5 pl-9 pr-10 text-sm text-stone-900 shadow-sm outline-none transition focus:ring-4',
+                    'w-full min-w-0 rounded-xl border bg-[#09090b]/90 py-2.5 pl-9 pr-10 text-sm text-stone-100 placeholder:text-stone-500 outline-none transition focus:ring-2',
                     displayedError
-                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/10'
-                      : 'border-stone-200 focus:border-emerald-500 focus:ring-emerald-500/10'
+                      ? 'border-rose-500/60 focus:border-rose-400 focus:ring-rose-500/20'
+                      : 'border-white/15 focus:border-[#5ce6a5] focus:ring-[#5ce6a5]/20'
                   )}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-stone-400 transition hover:text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-stone-500 transition hover:text-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce6a5]"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -286,12 +290,12 @@ export default function StaffLoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="group inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-900 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
+            className="group inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#5ce6a5] px-4 py-3 text-center text-sm font-semibold text-[#050806] transition hover:bg-[#7ef0b9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce6a5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0d0e] disabled:cursor-not-allowed disabled:opacity-70"
           >
             {isSubmitting ? (
               <>
                 <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
-                <span>Signing in…</span>
+                <span>Signing in&hellip;</span>
               </>
             ) : (
               <>
@@ -304,11 +308,11 @@ export default function StaffLoginPage() {
             )}
           </button>
 
-          <p className="text-[11px] leading-relaxed text-stone-500">
+          <p className="text-[11px] leading-relaxed text-stone-400">
             Forgot your password?{' '}
             <Link
               href={forgotHref}
-              className="font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-900"
+              className="font-semibold text-[#5ce6a5] underline underline-offset-2 hover:text-[#7ef0b9]"
             >
               Reset it with a 6-digit email code
             </Link>
@@ -316,7 +320,7 @@ export default function StaffLoginPage() {
             account in Settings.{' '}
             <Link
               href="/super-admin/login"
-              className="text-stone-400 underline underline-offset-2 hover:text-stone-600"
+              className="text-stone-400 underline underline-offset-2 hover:text-stone-200"
             >
               Platform owner?
             </Link>

@@ -10,13 +10,13 @@ export default async function TestimonialsPage() {
   const items = (await cmsGet('/testimonials')) || [];
 
   return (
-    <PublicShell>
+    <PublicShell theme="dark">
       <PageHero
         badge="Voices from Kitchens"
         title={
           <>
             Testimonials &amp;{' '}
-            <span className="text-emerald-900">
+            <span className="text-[#5ce6a5]">
               Reviews
             </span>
           </>
@@ -24,18 +24,18 @@ export default async function TestimonialsPage() {
         subtitle="Feedback from administrators, nutritionists and food-service teams using NutriKitchen."
       />
 
-      <section className="w-full bg-stone-50 py-16 sm:py-20">
+      <section className="w-full bg-transparent py-16 sm:py-20">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           {items.length === 0 ? (
-            <div className="mx-auto max-w-lg rounded-lg border border-dashed border-stone-300 bg-stone-50 p-10 text-center">
+            <div className="mx-auto max-w-lg rounded-xl border border-dashed border-white/15 bg-[#0d0d0e]/78 p-10 text-center backdrop-blur-sm">
               <Quote
-                className="mx-auto h-10 w-10 text-stone-400"
+                className="mx-auto h-10 w-10 text-[#5ce6a5]/60"
                 aria-hidden="true"
               />
-              <h2 className="mt-4 text-lg font-bold text-stone-900">
+              <h2 className="mt-4 text-lg font-bold text-stone-100">
                 No reviews published yet
               </h2>
-              <p className="mt-1.5 text-sm text-stone-600">
+              <p className="mt-1.5 text-sm text-stone-400">
                 Testimonials added in the admin CMS panel will display here.
               </p>
             </div>
@@ -48,10 +48,10 @@ export default async function TestimonialsPage() {
                 return (
                   <article
                     key={t._id}
-                    className="relative flex min-w-0 flex-col rounded-lg border border-stone-200 bg-white p-6 sm:p-7 shadow-sm transition duration-200  hover:border-emerald-300 hover:shadow-sm hover:shadow-emerald-900/5"
+                    className="relative flex min-w-0 flex-col rounded-xl border border-white/[0.09] bg-[#0d0d0e]/80 p-6 shadow-xl shadow-black/45 backdrop-blur-sm transition duration-200 hover:border-[#5ce6a5]/40 sm:p-7"
                   >
                     <Quote
-                      className="pointer-events-none absolute right-6 top-6 h-8 w-8 text-emerald-100"
+                      className="pointer-events-none absolute right-6 top-6 h-8 w-8 text-[#5ce6a5]/15"
                       aria-hidden="true"
                     />
 
@@ -65,26 +65,26 @@ export default async function TestimonialsPage() {
                           className={`h-4 w-4 ${
                             n <= rating
                               ? 'fill-amber-400 text-amber-400'
-                              : 'fill-stone-100 text-stone-200'
+                              : 'fill-white/[0.06] text-white/15'
                           }`}
                           aria-hidden="true"
                         />
                       ))}
                     </div>
 
-                    <blockquote className="relative mt-4 break-words text-base leading-relaxed text-stone-700">
+                    <blockquote className="relative mt-4 break-words text-base leading-relaxed text-stone-300">
                       &ldquo;{t.quote}&rdquo;
                     </blockquote>
 
                     <div className="mt-auto flex items-center gap-3 pt-6">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-900 text-sm font-bold text-white shadow-sm">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#5ce6a5]/40 bg-[#0d1411] text-sm font-bold text-[#5ce6a5] shadow-sm">
                         {initial}
                       </div>
                       <div className="min-w-0">
-                        <p className="break-words text-sm font-bold text-stone-900">
+                        <p className="break-words text-sm font-bold text-stone-100">
                           {t.authorName}
                         </p>
-                        <p className="break-words text-xs text-stone-500">
+                        <p className="break-words text-xs text-stone-400">
                           {t.role}
                           {t.organization ? `, ${t.organization}` : ''}
                         </p>
@@ -99,7 +99,7 @@ export default async function TestimonialsPage() {
           <div className="mt-16 text-center">
             <Link
               href="/onboarding"
-              className="group inline-flex items-center gap-2 rounded-xl bg-emerald-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm  transition  hover:bg-emerald-950"
+              className="group inline-flex items-center gap-2 rounded-xl bg-[#5ce6a5] px-6 py-3.5 text-sm font-semibold text-[#050806] shadow-sm transition hover:bg-[#7ef0b9]"
             >
               Set up your school
               <ArrowRight
