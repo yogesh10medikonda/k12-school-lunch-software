@@ -30,17 +30,10 @@ interface UpcomingRow {
   title: string;
   subtitle: string;
   stepTag: string;
-  icon: 'vendors' | 'ai' | 'reports' | 'settings';
+  icon: 'ai' | 'reports' | 'settings';
 }
 
 const UPCOMING_MODULES: UpcomingRow[] = [
-  {
-    key: 'vendors',
-    title: 'Vendors & Pricing',
-    subtitle: 'Supplier directory and linked ingredient prices',
-    stepTag: 'Step 7B',
-    icon: 'vendors',
-  },
   {
     key: 'ai',
     title: 'AI Assistant & Waste Prevention',
@@ -66,8 +59,6 @@ const UPCOMING_MODULES: UpcomingRow[] = [
 
 function renderUpcomingIcon(kind: UpcomingRow['icon']) {
   switch (kind) {
-    case 'vendors':
-      return <Store size={18} color={Theme.textMuted} />;
     case 'ai':
       return <Sparkles size={18} color={Theme.violet} />;
     case 'reports':
@@ -85,6 +76,7 @@ export default function MoreScreen() {
 
   const canViewWaste = hasPermission('view_food_waste');
   const canViewPO = hasPermission('view_purchase_orders');
+  const canViewVendors = hasPermission('view_vendors');
 
   useEffect(() => {
     let active = true;
@@ -124,7 +116,6 @@ export default function MoreScreen() {
       >
         <Text style={styles.pageTitle}>More</Text>
 
-        {/* Signed-in User Card */}
         <View style={styles.profileCard}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{initial}</Text>
@@ -157,7 +148,6 @@ export default function MoreScreen() {
           </View>
         ) : null}
 
-        {/* Active Kitchen Modules */}
         <Text style={styles.sectionLabel}>OPERATIONS</Text>
         <View style={styles.cardGroup}>
           <Pressable
@@ -244,9 +234,51 @@ export default function MoreScreen() {
               </View>
             )}
           </Pressable>
+
+          <Pressable
+            onPress={() => {
+              if (canViewVendors) {
+                setNotice(null);
+                router.push('/vendors' as Href);
+              } else {
+                setNotice(
+                  'Your current role does not include access to Vendors & Pricing.'
+                );
+              }
+            }}
+            style={({ pressed }) => [
+              styles.row,
+              styles.rowBorder,
+              pressed && canViewVendors && styles.rowPressed,
+            ]}
+          >
+            <View
+              style={[
+                styles.iconBox,
+                canViewVendors ? styles.iconBoxWarning : styles.iconBoxNeutral,
+              ]}
+            >
+              <Store
+                size={18}
+                color={canViewVendors ? Theme.warning : Theme.textMuted}
+              />
+            </View>
+            <View style={styles.rowBody}>
+              <Text style={styles.rowTitle}>Vendors &amp; Pricing</Text>
+              <Text style={styles.rowSubtitle}>
+                Supplier directory and linked ingredient prices
+              </Text>
+            </View>
+            {canViewVendors ? (
+              <ChevronRight size={18} color={Theme.textMuted} />
+            ) : (
+              <View style={styles.restrictedPill}>
+                <Text style={styles.restrictedPillText}>Restricted</Text>
+              </View>
+            )}
+          </Pressable>
         </View>
 
-        {/* Remaining Modules */}
         <Text style={styles.sectionLabel}>COMING NEXT</Text>
         <View style={styles.cardGroup}>
           {UPCOMING_MODULES.map((item, idx) => (
@@ -254,7 +286,7 @@ export default function MoreScreen() {
               key={item.key}
               onPress={() =>
                 setNotice(
-                  `${item.title} is queued for ${item.stepTag} after Purchase Orders testing.`
+                  `${item.title} is queued for ${item.stepTag} after Vendors testing.`
                 )
               }
               style={({ pressed }) => [
@@ -277,7 +309,6 @@ export default function MoreScreen() {
           ))}
         </View>
 
-        {/* Account */}
         <Text style={styles.sectionLabel}>ACCOUNT</Text>
         <View style={styles.cardGroup}>
           <Pressable
@@ -457,6 +488,10 @@ const styles = StyleSheet.create({
   iconBoxSky: {
     backgroundColor: Theme.skyBg,
     borderColor: Theme.skyBorder,
+  },
+  iconBoxWarning: {
+    backgroundColor: Theme.warningBg,
+    borderColor: Theme.warningBorder,
   },
   iconBoxNeutral: {
     backgroundColor: Theme.neutralBg,

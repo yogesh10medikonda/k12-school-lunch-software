@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { type Href, useRouter } from 'expo-router';
 import {
   Activity,
   AlertCircle,
@@ -601,7 +601,8 @@ export default function DashboardOverviewScreen() {
       iconColor: Theme.sky,
       iconBg: Theme.skyBg,
       iconBorder: Theme.skyBorder,
-      nextStepNote: 'Purchase Orders screen coming in Step 7.',
+      routePath: canViewPO ? ('/purchase-orders' as Href) : undefined,
+      nextStepNote: 'Purchase Orders access is restricted for this role.',
     },
     {
       key: 'waste',
@@ -612,7 +613,8 @@ export default function DashboardOverviewScreen() {
       iconColor: Theme.danger,
       iconBg: Theme.dangerBg,
       iconBorder: Theme.dangerBorder,
-      nextStepNote: 'Waste Logs screen coming in Step 6.',
+      routePath: canViewWaste ? ('/food-waste' as Href) : undefined,
+      nextStepNote: 'Food Waste access is restricted for this role.',
     },
     {
       key: 'spend',
