@@ -46,6 +46,17 @@ export default function ObsidianBackdrop() {
       aria-hidden="true"
       className="nk-obs-fixed pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
+      <div className="nk-obs-extra-lines" aria-hidden="true">
+        <div className="nk-obs-extra-hline-track">
+          <div className="nk-obs-extra-hline-beam" />
+        </div>
+        <div className="nk-obs-vline-track nk-obs-vline-left">
+          <div className="nk-obs-vline-beam nk-obs-vline-beam-tb" />
+        </div>
+        <div className="nk-obs-vline-track nk-obs-vline-right">
+          <div className="nk-obs-vline-beam nk-obs-vline-beam-bt" />
+        </div>
+      </div>
       {/* Whisper-soft orbs */}
       <div className="nk-obs-orb nk-obs-orb-a" />
       <div className="nk-obs-orb nk-obs-orb-b" />
