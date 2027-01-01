@@ -40,7 +40,8 @@ const FOOTER_SUPPORT = [
   { href: '/login', label: 'Staff login' },
 ];
 
-export default function PublicShell({ children }) {
+export default function PublicShell({ children, theme = 'light' }) {
+  const isDark = theme === 'dark';
   const pathname = usePathname();
   useEffect(() => {
     captureUtmParams();
@@ -86,11 +87,31 @@ export default function PublicShell({ children }) {
     };
   }, [menuOpen]);
 
+  const footerLinkCls = isDark
+    ? 'text-stone-400 transition hover:text-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5ce6a5] motion-reduce:transition-none'
+    : 'text-emerald-100/75 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 motion-reduce:transition-none';
+
+  const footerHeadingCls = isDark
+    ? 'mb-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-stone-200'
+    : 'mb-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200';
+
+  const footerFocusCls = isDark
+    ? 'focus-visible:outline-[#5ce6a5]'
+    : 'focus-visible:outline-emerald-300';
+
   return (
-    <div className="flex min-h-[100dvh] w-full flex-col overflow-x-clip bg-stone-50 text-stone-900">
+    <div
+      className={`flex min-h-[100dvh] w-full flex-col overflow-x-clip ${
+        isDark ? 'bg-[#070707] text-stone-100' : 'bg-stone-50 text-stone-900'
+      }`}
+    >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-emerald-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className={`sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:px-4 focus:py-2 focus:text-sm focus:font-semibold ${
+          isDark
+            ? 'focus:bg-[#5ce6a5] focus:text-[#050806]'
+            : 'focus:bg-emerald-900 focus:text-white'
+        }`}
       >
         Skip to main content
       </a>
@@ -101,21 +122,43 @@ export default function PublicShell({ children }) {
           aria-label="Close navigation menu"
           tabIndex={-1}
           onClick={() => setMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-stone-950/25 xl:hidden"
+          className={`fixed inset-0 z-40 xl:hidden ${
+            isDark ? 'bg-black/65' : 'bg-stone-950/25'
+          }`}
         />
       )}
 
-      {/* Flat Sticky Header */}
-      <header className="sticky top-0 z-50 w-full border-b border-stone-200 bg-stone-50">
+      {/* Sticky Header */}
+      <header
+        className={`sticky top-0 z-50 w-full border-b ${
+          isDark
+            ? 'border-white/[0.08] bg-[#070707]/95 backdrop-blur-md'
+            : 'border-stone-200 bg-stone-50'
+        }`}
+      >
         <div className="mx-auto flex min-h-16 w-full max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
+            className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              isDark
+                ? 'focus-visible:outline-[#5ce6a5]'
+                : 'focus-visible:outline-emerald-900'
+            }`}
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emerald-900 text-sm font-bold text-white">
+            <span
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-sm font-bold ${
+                isDark
+                  ? 'bg-[#5ce6a5] text-[#050806]'
+                  : 'bg-emerald-900 text-white'
+              }`}
+            >
               N
             </span>
-            <span className="font-[family-name:var(--font-fraunces)] text-xl font-semibold tracking-tight text-stone-900">
+            <span
+              className={`font-[family-name:var(--font-fraunces)] text-xl font-semibold tracking-tight ${
+                isDark ? 'text-stone-100' : 'text-stone-900'
+              }`}
+            >
               NutriKitchen
             </span>
           </Link>
@@ -133,9 +176,13 @@ export default function PublicShell({ children }) {
                   href={href}
                   aria-current={active ? 'page' : undefined}
                   className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition motion-reduce:transition-none ${
-                    active
-                      ? 'bg-emerald-900/10 text-emerald-950'
-                      : 'text-stone-600 hover:bg-stone-200/60 hover:text-stone-900'
+                    isDark
+                      ? active
+                        ? 'bg-[#5ce6a5]/10 text-[#5ce6a5]'
+                        : 'text-stone-400 hover:bg-white/[0.05] hover:text-stone-100'
+                      : active
+                        ? 'bg-emerald-900/10 text-emerald-950'
+                        : 'text-stone-600 hover:bg-stone-200/60 hover:text-stone-900'
                   }`}
                 >
                   {label}
@@ -148,21 +195,33 @@ export default function PublicShell({ children }) {
             <div className="hidden items-center gap-2 sm:flex">
               <Link
                 href="/demo"
-                className="whitespace-nowrap rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-sm font-semibold text-stone-800 transition hover:border-emerald-900 hover:text-emerald-900 motion-reduce:transition-none"
+                className={`whitespace-nowrap rounded-lg border px-3.5 py-2 text-sm font-semibold transition motion-reduce:transition-none ${
+                  isDark
+                    ? 'border-white/15 bg-white/[0.03] text-stone-100 hover:border-[#5ce6a5]/50 hover:text-[#5ce6a5]'
+                    : 'border-stone-300 bg-white text-stone-800 hover:border-emerald-900 hover:text-emerald-900'
+                }`}
               >
                 Demo
               </Link>
 
               <Link
                 href="/onboarding"
-                className="whitespace-nowrap px-2.5 py-2 text-sm font-medium text-stone-700 transition hover:text-emerald-900 motion-reduce:transition-none"
+                className={`whitespace-nowrap px-2.5 py-2 text-sm font-medium transition motion-reduce:transition-none ${
+                  isDark
+                    ? 'text-stone-300 hover:text-[#5ce6a5]'
+                    : 'text-stone-700 hover:text-emerald-900'
+                }`}
               >
                 Get started
               </Link>
 
               <Link
                 href="/login"
-                className="whitespace-nowrap rounded-lg bg-emerald-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-950 motion-reduce:transition-none"
+                className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition motion-reduce:transition-none ${
+                  isDark
+                    ? 'bg-[#5ce6a5] text-[#050806] hover:bg-[#7ef0b9]'
+                    : 'bg-emerald-900 text-white hover:bg-emerald-950'
+                }`}
               >
                 Staff login
               </Link>
@@ -175,7 +234,11 @@ export default function PublicShell({ children }) {
               aria-expanded={menuOpen}
               aria-controls="public-mobile-nav"
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-800 transition hover:border-emerald-900 hover:text-emerald-900 motion-reduce:transition-none xl:hidden"
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold transition motion-reduce:transition-none xl:hidden ${
+                isDark
+                  ? 'border-white/15 bg-white/[0.03] text-stone-100 hover:border-[#5ce6a5]/50 hover:text-[#5ce6a5]'
+                  : 'border-stone-300 bg-white text-stone-800 hover:border-emerald-900 hover:text-emerald-900'
+              }`}
             >
               {menuOpen ? (
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -190,7 +253,11 @@ export default function PublicShell({ children }) {
         {menuOpen && (
           <div
             id="public-mobile-nav"
-            className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-stone-200 bg-white px-4 pb-5 pt-3 shadow-sm sm:px-6 xl:hidden"
+            className={`max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t px-4 pb-5 pt-3 shadow-sm sm:px-6 xl:hidden ${
+              isDark
+                ? 'border-white/[0.08] bg-[#0b0b0c]'
+                : 'border-stone-200 bg-white'
+            }`}
           >
             <nav
               aria-label="Mobile navigation"
@@ -206,9 +273,13 @@ export default function PublicShell({ children }) {
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setMenuOpen(false)}
                     className={`rounded-lg px-3.5 py-2.5 text-sm font-medium transition motion-reduce:transition-none ${
-                      active
-                        ? 'bg-emerald-50 text-emerald-950'
-                        : 'text-stone-700 hover:bg-stone-100 hover:text-stone-900'
+                      isDark
+                        ? active
+                          ? 'bg-[#5ce6a5]/10 text-[#5ce6a5]'
+                          : 'text-stone-300 hover:bg-white/[0.05] hover:text-stone-100'
+                        : active
+                          ? 'bg-emerald-50 text-emerald-950'
+                          : 'text-stone-700 hover:bg-stone-100 hover:text-stone-900'
                     }`}
                   >
                     {label}
@@ -217,11 +288,19 @@ export default function PublicShell({ children }) {
               })}
             </nav>
 
-            <div className="mx-auto mt-4 flex max-w-3xl flex-wrap gap-2.5 border-t border-stone-200 pt-4 sm:hidden">
+            <div
+              className={`mx-auto mt-4 flex max-w-3xl flex-wrap gap-2.5 border-t pt-4 sm:hidden ${
+                isDark ? 'border-white/[0.08]' : 'border-stone-200'
+              }`}
+            >
               <Link
                 href="/demo"
                 onClick={() => setMenuOpen(false)}
-                className="basis-full rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-center text-sm font-semibold text-stone-900 transition hover:border-emerald-900 motion-reduce:transition-none"
+                className={`basis-full rounded-lg border px-4 py-2.5 text-center text-sm font-semibold transition motion-reduce:transition-none ${
+                  isDark
+                    ? 'border-white/15 bg-white/[0.03] text-stone-100 hover:border-[#5ce6a5]/50'
+                    : 'border-stone-300 bg-white text-stone-900 hover:border-emerald-900'
+                }`}
               >
                 Try live demo
               </Link>
@@ -229,7 +308,11 @@ export default function PublicShell({ children }) {
               <Link
                 href="/onboarding"
                 onClick={() => setMenuOpen(false)}
-                className="min-w-[130px] flex-1 rounded-lg border border-stone-300 bg-stone-50 px-4 py-2.5 text-center text-sm font-semibold text-stone-800 transition hover:border-emerald-900 motion-reduce:transition-none"
+                className={`min-w-[130px] flex-1 rounded-lg border px-4 py-2.5 text-center text-sm font-semibold transition motion-reduce:transition-none ${
+                  isDark
+                    ? 'border-white/15 bg-white/[0.04] text-stone-200 hover:border-[#5ce6a5]/50'
+                    : 'border-stone-300 bg-stone-50 text-stone-800 hover:border-emerald-900'
+                }`}
               >
                 Get started
               </Link>
@@ -237,7 +320,11 @@ export default function PublicShell({ children }) {
               <Link
                 href="/login"
                 onClick={() => setMenuOpen(false)}
-                className="min-w-[130px] flex-1 rounded-lg bg-emerald-900 px-4 py-2.5 text-center text-sm font-semibold text-white"
+                className={`min-w-[130px] flex-1 rounded-lg px-4 py-2.5 text-center text-sm font-semibold ${
+                  isDark
+                    ? 'bg-[#5ce6a5] text-[#050806]'
+                    : 'bg-emerald-900 text-white'
+                }`}
               >
                 Staff login
               </Link>
@@ -250,24 +337,44 @@ export default function PublicShell({ children }) {
         {children}
       </main>
 
-      {/* Flat Deep-Green Footer */}
-      <footer className="w-full border-t border-emerald-900 bg-emerald-950 text-stone-200">
+      {/* Footer */}
+      <footer
+        className={`w-full border-t ${
+          isDark
+            ? 'border-white/[0.08] bg-[#050506] text-stone-300'
+            : 'border-emerald-900 bg-emerald-950 text-stone-200'
+        }`}
+      >
         <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-4">
               <Link
                 href="/"
-                className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+                className={`inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 ${footerFocusCls}`}
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-sm font-bold text-emerald-950">
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-sm font-bold ${
+                    isDark
+                      ? 'bg-[#5ce6a5] text-[#050806]'
+                      : 'bg-white text-emerald-950'
+                  }`}
+                >
                   N
                 </span>
-                <span className="font-[family-name:var(--font-fraunces)] text-xl font-semibold tracking-tight text-white">
+                <span
+                  className={`font-[family-name:var(--font-fraunces)] text-xl font-semibold tracking-tight ${
+                    isDark ? 'text-stone-100' : 'text-white'
+                  }`}
+                >
                   NutriKitchen
                 </span>
               </Link>
 
-              <p className="max-w-xs text-sm leading-relaxed text-emerald-100/75">
+              <p
+                className={`max-w-xs text-sm leading-relaxed ${
+                  isDark ? 'text-stone-400' : 'text-emerald-100/75'
+                }`}
+              >
                 Early preview product by Ricoz Innovation (FIRSTRICOZ PRIVATE
                 LIMITED) for school meal planning, stock alerts, and waste logs.
                 Not a full production release yet.
@@ -275,18 +382,28 @@ export default function PublicShell({ children }) {
 
               <a
                 href="mailto:care@nutrikitchen.cv"
-                className="inline-flex max-w-full items-center gap-2 break-all text-xs font-medium text-emerald-200 underline decoration-emerald-200/40 underline-offset-4 transition hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 motion-reduce:transition-none"
+                className={`inline-flex max-w-full items-center gap-2 break-all text-xs font-medium underline underline-offset-4 transition focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none ${footerFocusCls} ${
+                  isDark
+                    ? 'text-[#5ce6a5] decoration-[#5ce6a5]/35 hover:text-[#7ef0b9] hover:decoration-[#7ef0b9]'
+                    : 'text-emerald-200 decoration-emerald-200/40 hover:text-white hover:decoration-white'
+                }`}
               >
                 <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>care@nutrikitchen.cv</span>
               </a>
 
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-emerald-100/70">
+              <div
+                className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs ${
+                  isDark ? 'text-stone-400' : 'text-emerald-100/70'
+                }`}
+              >
                 <a
                   href="https://ricoz.in"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition hover:text-white"
+                  className={
+                    isDark ? 'transition hover:text-stone-100' : 'transition hover:text-white'
+                  }
                 >
                   ricoz.in
                 </a>
@@ -295,7 +412,9 @@ export default function PublicShell({ children }) {
                   href="https://innovation.ricoz.in"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition hover:text-white"
+                  className={
+                    isDark ? 'transition hover:text-stone-100' : 'transition hover:text-white'
+                  }
                 >
                   innovation.ricoz.in
                 </a>
@@ -303,16 +422,11 @@ export default function PublicShell({ children }) {
             </div>
 
             <div>
-              <p className="mb-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">
-                Company
-              </p>
+              <p className={footerHeadingCls}>Company</p>
               <ul className="space-y-2.5 text-sm">
                 {FOOTER_COMPANY.map(({ href, label }) => (
                   <li key={href}>
-                    <Link
-                      href={href}
-                      className="text-emerald-100/75 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 motion-reduce:transition-none"
-                    >
+                    <Link href={href} className={footerLinkCls}>
                       {label}
                     </Link>
                   </li>
@@ -321,16 +435,11 @@ export default function PublicShell({ children }) {
             </div>
 
             <div>
-              <p className="mb-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">
-                Product
-              </p>
+              <p className={footerHeadingCls}>Product</p>
               <ul className="space-y-2.5 text-sm">
                 {FOOTER_PRODUCT.map(({ href, label }) => (
                   <li key={href}>
-                    <Link
-                      href={href}
-                      className="text-emerald-100/75 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 motion-reduce:transition-none"
-                    >
+                    <Link href={href} className={footerLinkCls}>
                       {label}
                     </Link>
                   </li>
@@ -339,16 +448,11 @@ export default function PublicShell({ children }) {
             </div>
 
             <div>
-              <p className="mb-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">
-                Support &amp; Legal
-              </p>
+              <p className={footerHeadingCls}>Support &amp; Legal</p>
               <ul className="space-y-2.5 text-sm">
                 {FOOTER_SUPPORT.map(({ href, label }) => (
                   <li key={href}>
-                    <Link
-                      href={href}
-                      className="text-emerald-100/75 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 motion-reduce:transition-none"
-                    >
+                    <Link href={href} className={footerLinkCls}>
                       {label}
                     </Link>
                   </li>
@@ -357,7 +461,11 @@ export default function PublicShell({ children }) {
 
               <Link
                 href="/onboarding"
-                className="mt-5 inline-flex items-center gap-1.5 rounded-lg border border-emerald-200/30 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 motion-reduce:transition-none"
+                className={`mt-5 inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none ${footerFocusCls} ${
+                  isDark
+                    ? 'border-white/15 bg-white/[0.03] text-stone-100 hover:border-[#5ce6a5]/50 hover:text-[#5ce6a5]'
+                    : 'border-emerald-200/30 text-white hover:bg-emerald-900'
+                }`}
               >
                 Set up your school
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -365,13 +473,23 @@ export default function PublicShell({ children }) {
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-emerald-900 pt-6 text-xs text-emerald-100/70 sm:flex-row sm:items-center">
+          <div
+            className={`mt-10 flex flex-col items-start justify-between gap-3 border-t pt-6 text-xs sm:flex-row sm:items-center ${
+              isDark
+                ? 'border-white/[0.08] text-stone-400'
+                : 'border-emerald-900 text-emerald-100/70'
+            }`}
+          >
             <div className="space-y-1">
               <p>
                 &copy; <span suppressHydrationWarning>{new Date().getFullYear()}</span>{' '}
                 NutriKitchen &middot; Ricoz Innovation (FIRSTRICOZ PRIVATE LIMITED).
               </p>
-              <p className="text-[11px] text-emerald-100/60">
+              <p
+                className={`text-[11px] ${
+                  isDark ? 'text-stone-500' : 'text-emerald-100/60'
+                }`}
+              >
                 CIN: U72900DL2021PTC384199 &middot; Registered Office: Lodha Signet 1, Unit 815, Premier Colony Ground, Manpada, Kalyan, Thane &ndash; 421204
               </p>
             </div>
@@ -379,13 +497,17 @@ export default function PublicShell({ children }) {
             <div className="flex flex-wrap items-center gap-4">
               <Link
                 href="/privacy-terms"
-                className="transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 motion-reduce:transition-none"
+                className={`transition focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none ${footerFocusCls} ${
+                  isDark ? 'hover:text-stone-100' : 'hover:text-white'
+                }`}
               >
                 Privacy &amp; Terms
               </Link>
               <Link
                 href="/contact"
-                className="transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 motion-reduce:transition-none"
+                className={`transition focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none ${footerFocusCls} ${
+                  isDark ? 'hover:text-stone-100' : 'hover:text-white'
+                }`}
               >
                 Support
               </Link>
