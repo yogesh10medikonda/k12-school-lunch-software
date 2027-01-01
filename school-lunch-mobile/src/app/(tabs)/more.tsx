@@ -30,17 +30,10 @@ interface UpcomingRow {
   title: string;
   subtitle: string;
   stepTag: string;
-  icon: 'ai' | 'reports' | 'settings';
+  icon: 'reports' | 'settings';
 }
 
 const UPCOMING_MODULES: UpcomingRow[] = [
-  {
-    key: 'ai',
-    title: 'AI Assistant & Waste Prevention',
-    subtitle: 'Meal rescue plans and kitchen chat assistant',
-    stepTag: 'Step 7C',
-    icon: 'ai',
-  },
   {
     key: 'reports',
     title: 'Reports & Analytics',
@@ -59,8 +52,6 @@ const UPCOMING_MODULES: UpcomingRow[] = [
 
 function renderUpcomingIcon(kind: UpcomingRow['icon']) {
   switch (kind) {
-    case 'ai':
-      return <Sparkles size={18} color={Theme.violet} />;
     case 'reports':
       return <BarChart3 size={18} color={Theme.sky} />;
     case 'settings':
@@ -277,6 +268,29 @@ export default function MoreScreen() {
               </View>
             )}
           </Pressable>
+
+          <Pressable
+            onPress={() => {
+              setNotice(null);
+              router.push('/ai-assistant' as Href);
+            }}
+            style={({ pressed }) => [
+              styles.row,
+              styles.rowBorder,
+              pressed && styles.rowPressed,
+            ]}
+          >
+            <View style={[styles.iconBox, styles.iconBoxViolet]}>
+              <Sparkles size={18} color={Theme.violet} />
+            </View>
+            <View style={styles.rowBody}>
+              <Text style={styles.rowTitle}>AI Assistant &amp; Waste Prevention</Text>
+              <Text style={styles.rowSubtitle}>
+                MCP chat, expiry rescue plans &amp; stock forecast
+              </Text>
+            </View>
+            <ChevronRight size={18} color={Theme.textMuted} />
+          </Pressable>
         </View>
 
         <Text style={styles.sectionLabel}>COMING NEXT</Text>
@@ -286,7 +300,7 @@ export default function MoreScreen() {
               key={item.key}
               onPress={() =>
                 setNotice(
-                  `${item.title} is queued for ${item.stepTag} after Vendors testing.`
+                  `${item.title} is queued for ${item.stepTag} after AI Hub testing.`
                 )
               }
               style={({ pressed }) => [
@@ -492,6 +506,10 @@ const styles = StyleSheet.create({
   iconBoxWarning: {
     backgroundColor: Theme.warningBg,
     borderColor: Theme.warningBorder,
+  },
+  iconBoxViolet: {
+    backgroundColor: Theme.violetBg,
+    borderColor: Theme.violetBorder,
   },
   iconBoxNeutral: {
     backgroundColor: Theme.neutralBg,

@@ -103,6 +103,19 @@ function RootLayoutNav() {
           contentStyle: { backgroundColor: Theme.background },
         }}
       />
+      <Stack.Screen
+        name="ai-assistant"
+        options={{
+          headerShown: true,
+          title: 'NutriKitchen AI',
+          headerStyle: { backgroundColor: Theme.surface },
+          headerTintColor: Theme.text,
+          headerTitleStyle: { color: Theme.text, fontWeight: '700', fontSize: 16 },
+          headerShadowVisible: false,
+          headerBackTitle: 'Back',
+          contentStyle: { backgroundColor: Theme.background },
+        }}
+      />
     </Stack>
   );
 }
