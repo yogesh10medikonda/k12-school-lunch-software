@@ -208,9 +208,7 @@ export default function MoreScreen() {
             <Pressable
               key={item.key}
               onPress={() =>
-                setNotice(
-                  ${item.title} is queued for Step 7 after Food Waste testing.
-                )
+                setNotice(item.title + ' is queued for Step 7 after Food Waste testing.')
               }
               style={({ pressed }) => [
                 styles.row,
