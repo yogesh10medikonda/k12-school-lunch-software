@@ -1,4 +1,4 @@
-import { type Href, useRouter } from 'expo-router';
+import { type Href, useFocusEffect, useRouter } from 'expo-router';
 import {
   BarChart3,
   ChevronRight,
@@ -10,7 +10,7 @@ import {
   Store,
   Trash2,
 } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -25,65 +25,39 @@ import { Radius, Spacing, Theme } from '@/constants/theme';
 import { getActiveSchoolName } from '@/lib/api/client';
 import { useAuth } from '@/lib/auth/AuthContext';
 
-interface UpcomingRow {
-  key: string;
-  title: string;
-  subtitle: string;
-  stepTag: string;
-  icon: 'reports' | 'settings';
-}
-
-const UPCOMING_MODULES: UpcomingRow[] = [
-  {
-    key: 'reports',
-    title: 'Reports & Analytics',
-    subtitle: 'Spend, nutrition compliance, and waste trends',
-    stepTag: 'Step 7D',
-    icon: 'reports',
-  },
-  {
-    key: 'settings',
-    title: 'Settings & Profile',
-    subtitle: 'Account security & Super Admin school switcher',
-    stepTag: 'Step 7D',
-    icon: 'settings',
-  },
-];
-
-function renderUpcomingIcon(kind: UpcomingRow['icon']) {
-  switch (kind) {
-    case 'reports':
-      return <BarChart3 size={18} color={Theme.sky} />;
-    case 'settings':
-      return <Settings size={18} color={Theme.textMuted} />;
-  }
-}
-
 export default function MoreScreen() {
   const router = useRouter();
   const { user, hasPermission, logout } = useAuth();
   const [storedSchoolName, setStoredSchoolName] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  const role = user?.role ?? '';
   const canViewWaste = hasPermission('view_food_waste');
   const canViewPO = hasPermission('view_purchase_orders');
   const canViewVendors = hasPermission('view_vendors');
+  const canViewReports =
+    role === 'Super Admin' ||
+    role === 'Administrator' ||
+    role === 'Nutritionist' ||
+    role === 'Inventory Manager';
 
-  useEffect(() => {
-    let active = true;
-    getActiveSchoolName().then((name) => {
-      if (active) setStoredSchoolName(name);
-    });
-    return () => {
-      active = false;
-    };
-  }, [user?.schoolId]);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      getActiveSchoolName().then((name) => {
+        if (active) setStoredSchoolName(name);
+      });
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
 
   const initial = (user?.name?.trim()?.[0] ?? 'N').toUpperCase();
   const schoolLabel =
     storedSchoolName ||
     user?.schoolName ||
-    (user?.role === 'Super Admin' ? 'All Schools \u00B7 Platform Scope' : 'Assigned School');
+    (role === 'Super Admin' ? 'All Schools \u00B7 Platform Scope' : 'Assigned School');
 
   const handleSignOut = () => {
     Alert.alert('Sign Out', 'Sign out of NutriKitchen on this device?', [
@@ -121,7 +95,7 @@ export default function MoreScreen() {
             <View style={styles.badgesRow}>
               <View style={styles.rolePill}>
                 <ShieldCheck size={11} color={Theme.mint} />
-                <Text style={styles.rolePillText}>{user?.role ?? 'Staff'}</Text>
+                <Text style={styles.rolePillText}>{role || 'Staff'}</Text>
               </View>
               <Text style={styles.schoolText} numberOfLines={1}>
                 {schoolLabel}
@@ -291,43 +265,79 @@ export default function MoreScreen() {
             </View>
             <ChevronRight size={18} color={Theme.textMuted} />
           </Pressable>
-        </View>
 
-        <Text style={styles.sectionLabel}>COMING NEXT</Text>
-        <View style={styles.cardGroup}>
-          {UPCOMING_MODULES.map((item, idx) => (
-            <Pressable
-              key={item.key}
-              onPress={() =>
+          <Pressable
+            onPress={() => {
+              if (canViewReports) {
+                setNotice(null);
+                router.push('/reports' as Href);
+              } else {
                 setNotice(
-                  `${item.title} is queued for ${item.stepTag} after AI Hub testing.`
-                )
+                  'Your current role does not include access to Reports & Analytics.'
+                );
               }
-              style={({ pressed }) => [
-                styles.row,
-                idx > 0 && styles.rowBorder,
-                pressed && styles.rowPressed,
+            }}
+            style={({ pressed }) => [
+              styles.row,
+              styles.rowBorder,
+              pressed && canViewReports && styles.rowPressed,
+            ]}
+          >
+            <View
+              style={[
+                styles.iconBox,
+                canViewReports ? styles.iconBoxSky : styles.iconBoxNeutral,
               ]}
             >
-              <View style={[styles.iconBox, styles.iconBoxNeutral]}>
-                {renderUpcomingIcon(item.icon)}
+              <BarChart3
+                size={18}
+                color={canViewReports ? Theme.sky : Theme.textMuted}
+              />
+            </View>
+            <View style={styles.rowBody}>
+              <Text style={styles.rowTitle}>Reports &amp; Analytics</Text>
+              <Text style={styles.rowSubtitle}>
+                Daily, monthly &amp; yearly meals, waste &amp; spend
+              </Text>
+            </View>
+            {canViewReports ? (
+              <ChevronRight size={18} color={Theme.textMuted} />
+            ) : (
+              <View style={styles.restrictedPill}>
+                <Text style={styles.restrictedPillText}>Restricted</Text>
               </View>
-              <View style={styles.rowBody}>
-                <Text style={styles.rowTitleMuted}>{item.title}</Text>
-                <Text style={styles.rowSubtitle}>{item.subtitle}</Text>
-              </View>
-              <View style={styles.stepPill}>
-                <Text style={styles.stepPillText}>{item.stepTag}</Text>
-              </View>
-            </Pressable>
-          ))}
+            )}
+          </Pressable>
         </View>
 
         <Text style={styles.sectionLabel}>ACCOUNT</Text>
         <View style={styles.cardGroup}>
           <Pressable
-            onPress={handleSignOut}
+            onPress={() => {
+              setNotice(null);
+              router.push('/settings' as Href);
+            }}
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+          >
+            <View style={[styles.iconBox, styles.iconBoxNeutral]}>
+              <Settings size={18} color={Theme.textSecondary} />
+            </View>
+            <View style={styles.rowBody}>
+              <Text style={styles.rowTitle}>Settings &amp; Profile</Text>
+              <Text style={styles.rowSubtitle}>
+                Password, email OTP, staff &amp; school switcher
+              </Text>
+            </View>
+            <ChevronRight size={18} color={Theme.textMuted} />
+          </Pressable>
+
+          <Pressable
+            onPress={handleSignOut}
+            style={({ pressed }) => [
+              styles.row,
+              styles.rowBorder,
+              pressed && styles.rowPressed,
+            ]}
           >
             <View style={[styles.iconBox, styles.iconBoxDanger]}>
               <LogOut size={18} color={Theme.danger} />
@@ -528,11 +538,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
   },
-  rowTitleMuted: {
-    color: Theme.textSecondary,
-    fontSize: 14,
-    fontWeight: '600',
-  },
   logoutTitle: {
     color: Theme.danger,
     fontSize: 14,
@@ -542,19 +547,6 @@ const styles = StyleSheet.create({
     color: Theme.textMuted,
     fontSize: 11.5,
     marginTop: 2,
-  },
-  stepPill: {
-    backgroundColor: Theme.neutralBg,
-    borderWidth: 1,
-    borderColor: Theme.neutralBorder,
-    borderRadius: Radius.pill,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  stepPillText: {
-    color: Theme.textSecondary,
-    fontSize: 10,
-    fontWeight: '600',
   },
   restrictedPill: {
     backgroundColor: Theme.dangerBg,

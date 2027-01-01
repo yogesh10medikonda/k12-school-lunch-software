@@ -116,6 +116,32 @@ function RootLayoutNav() {
           contentStyle: { backgroundColor: Theme.background },
         }}
       />
+      <Stack.Screen
+        name="settings"
+        options={{
+          headerShown: true,
+          title: 'Settings & Profile',
+          headerStyle: { backgroundColor: Theme.surface },
+          headerTintColor: Theme.text,
+          headerTitleStyle: { color: Theme.text, fontWeight: '700', fontSize: 16 },
+          headerShadowVisible: false,
+          headerBackTitle: 'Back',
+          contentStyle: { backgroundColor: Theme.background },
+        }}
+      />
+      <Stack.Screen
+        name="reports"
+        options={{
+          headerShown: true,
+          title: 'Reports & Analytics',
+          headerStyle: { backgroundColor: Theme.surface },
+          headerTintColor: Theme.text,
+          headerTitleStyle: { color: Theme.text, fontWeight: '700', fontSize: 16 },
+          headerShadowVisible: false,
+          headerBackTitle: 'Back',
+          contentStyle: { backgroundColor: Theme.background },
+        }}
+      />
     </Stack>
   );
 }
