@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import {
   LayoutDashboard,
+  LayoutGrid,
   Package,
   Users,
   UtensilsCrossed,
@@ -61,6 +62,15 @@ export default function TabsLayout() {
         options={{
           title: 'Students',
           tabBarIcon: ({ color, size }) => <Users size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="more"
+        options={{
+          title: 'More',
+          tabBarIcon: ({ color, size }) => (
+            <LayoutGrid size={size} color={color} />
+          ),
         }}
       />
     </Tabs>

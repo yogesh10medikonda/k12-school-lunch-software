@@ -1,0 +1,470 @@
+import { type Href, useRouter } from 'expo-router';
+import {
+  BarChart3,
+  ChevronRight,
+  ClipboardList,
+  LogOut,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  Store,
+  Trash2,
+} from 'lucide-react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Radius, Spacing, Theme } from '@/constants/theme';
+import { getActiveSchoolName } from '@/lib/api/client';
+import { useAuth } from '@/lib/auth/AuthContext';
+
+interface UpcomingRow {
+  key: string;
+  title: string;
+  subtitle: string;
+  icon: 'orders' | 'ai' | 'vendors' | 'reports' | 'settings';
+}
+
+const UPCOMING_MODULES: UpcomingRow[] = [
+  {
+    key: 'orders',
+    title: 'Purchase Orders',
+    subtitle: 'Create, approve, and receive supplier POs',
+    icon: 'orders',
+  },
+  {
+    key: 'ai',
+    title: 'AI Assistant & Waste Prevention',
+    subtitle: 'Meal rescue plans and kitchen chat assistant',
+    icon: 'ai',
+  },
+  {
+    key: 'vendors',
+    title: 'Vendors & Pricing',
+    subtitle: 'Supplier directory and linked ingredients',
+    icon: 'vendors',
+  },
+  {
+    key: 'reports',
+    title: 'Reports & Analytics',
+    subtitle: 'Spend, nutrition compliance, and waste trends',
+    icon: 'reports',
+  },
+  {
+    key: 'settings',
+    title: 'Settings & Profile',
+    subtitle: 'Account security & Super Admin school switcher',
+    icon: 'settings',
+  },
+];
+
+function renderUpcomingIcon(kind: UpcomingRow['icon']) {
+  switch (kind) {
+    case 'orders':
+      return <ClipboardList size={18} color={Theme.textMuted} />;
+    case 'ai':
+      return <Sparkles size={18} color={Theme.violet} />;
+    case 'vendors':
+      return <Store size={18} color={Theme.textMuted} />;
+    case 'reports':
+      return <BarChart3 size={18} color={Theme.sky} />;
+    case 'settings':
+      return <Settings size={18} color={Theme.textMuted} />;
+  }
+}
+
+export default function MoreScreen() {
+  const router = useRouter();
+  const { user, hasPermission, logout } = useAuth();
+  const [storedSchoolName, setStoredSchoolName] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const canViewWaste = hasPermission('view_food_waste');
+
+  useEffect(() => {
+    let active = true;
+    getActiveSchoolName().then((name) => {
+      if (active) setStoredSchoolName(name);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user?.schoolId]);
+
+  const initial = (user?.name?.trim()?.[0] ?? 'N').toUpperCase();
+  const schoolLabel =
+    storedSchoolName ||
+    user?.schoolName ||
+    (user?.role === 'Super Admin' ? 'All Schools · Platform Scope' : 'Assigned School');
+
+  const handleSignOut = () => {
+    Alert.alert('Sign Out', 'Sign out of NutriKitchen on this device?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Sign Out',
+        style: 'destructive',
+        onPress: () => {
+          void logout();
+        },
+      },
+    ]);
+  };
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.pageTitle}>More</Text>
+
+        {/* Signed-in User Card */}
+        <View style={styles.profileCard}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{initial}</Text>
+          </View>
+          <View style={styles.profileBody}>
+            <Text style={styles.userName} numberOfLines={1}>
+              {user?.name ?? 'Staff Member'}
+            </Text>
+            <Text style={styles.userEmail} numberOfLines={1}>
+              {user?.email ?? ''}
+            </Text>
+            <View style={styles.badgesRow}>
+              <View style={styles.rolePill}>
+                <ShieldCheck size={11} color={Theme.mint} />
+                <Text style={styles.rolePillText}>{user?.role ?? 'Staff'}</Text>
+              </View>
+              <Text style={styles.schoolText} numberOfLines={1}>
+                {schoolLabel}
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Inline Notice Banner for Step 7 Preview Items */}
+        {notice ? (
+          <View style={styles.noticeBanner}>
+            <Text style={styles.noticeText}>{notice}</Text>
+            <Pressable onPress={() => setNotice(null)} hitSlop={8}>
+              <Text style={styles.noticeDismiss}>Dismiss</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        {/* Active Kitchen Modules */}
+        <Text style={styles.sectionLabel}>OPERATIONS</Text>
+        <View style={styles.cardGroup}>
+          <Pressable
+            onPress={() => {
+              if (canViewWaste) {
+                setNotice(null);
+                router.push('/food-waste' as Href);
+              } else {
+                setNotice(
+                  'Your current role does not include access to Food Waste Logs.'
+                );
+              }
+            }}
+            style={({ pressed }) => [
+              styles.row,
+              pressed && canViewWaste && styles.rowPressed,
+            ]}
+          >
+            <View style={[styles.iconBox, canViewWaste ? styles.iconBoxMint : styles.iconBoxNeutral]}>
+              <Trash2
+                size={18}
+                color={canViewWaste ? Theme.mint : Theme.textMuted}
+              />
+            </View>
+            <View style={styles.rowBody}>
+              <Text style={styles.rowTitle}>Food Waste Logs</Text>
+              <Text style={styles.rowSubtitle}>
+                Log wasted meals, view 30d breakdown &amp; target rate
+              </Text>
+            </View>
+            {canViewWaste ? (
+              <ChevronRight size={18} color={Theme.textMuted} />
+            ) : (
+              <View style={styles.restrictedPill}>
+                <Text style={styles.restrictedPillText}>Restricted</Text>
+              </View>
+            )}
+          </Pressable>
+        </View>
+
+        {/* Step 7 Preview Modules */}
+        <Text style={styles.sectionLabel}>COMING IN STEP 7</Text>
+        <View style={styles.cardGroup}>
+          {UPCOMING_MODULES.map((item, idx) => (
+            <Pressable
+              key={item.key}
+              onPress={() =>
+                setNotice(
+                  ${item.title} is queued for Step 7 after Food Waste testing.
+                )
+              }
+              style={({ pressed }) => [
+                styles.row,
+                idx > 0 && styles.rowBorder,
+                pressed && styles.rowPressed,
+              ]}
+            >
+              <View style={[styles.iconBox, styles.iconBoxNeutral]}>
+                {renderUpcomingIcon(item.icon)}
+              </View>
+              <View style={styles.rowBody}>
+                <Text style={styles.rowTitleMuted}>{item.title}</Text>
+                <Text style={styles.rowSubtitle}>{item.subtitle}</Text>
+              </View>
+              <View style={styles.stepPill}>
+                <Text style={styles.stepPillText}>Step 7</Text>
+              </View>
+            </Pressable>
+          ))}
+        </View>
+
+        {/* Account */}
+        <Text style={styles.sectionLabel}>ACCOUNT</Text>
+        <View style={styles.cardGroup}>
+          <Pressable
+            onPress={handleSignOut}
+            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+          >
+            <View style={[styles.iconBox, styles.iconBoxDanger]}>
+              <LogOut size={18} color={Theme.danger} />
+            </View>
+            <View style={styles.rowBody}>
+              <Text style={styles.logoutTitle}>Sign Out</Text>
+              <Text style={styles.rowSubtitle}>
+                Clear session token from secure storage
+              </Text>
+            </View>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: Theme.background,
+  },
+  scroll: {
+    flex: 1,
+  },
+  content: {
+    padding: Spacing.three,
+    paddingBottom: Spacing.five,
+    gap: Spacing.two,
+  },
+  pageTitle: {
+    color: Theme.text,
+    fontSize: 24,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+    marginBottom: Spacing.one,
+  },
+  profileCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: Theme.surface,
+    borderWidth: 1,
+    borderColor: Theme.border,
+    borderRadius: Radius.lg,
+    padding: Spacing.three,
+    marginBottom: Spacing.two,
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: Radius.pill,
+    backgroundColor: Theme.mintMuted,
+    borderWidth: 1,
+    borderColor: Theme.mintBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    color: Theme.mint,
+    fontSize: 20,
+    fontWeight: '800',
+  },
+  profileBody: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  userName: {
+    color: Theme.text,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  userEmail: {
+    color: Theme.textSecondary,
+    fontSize: 12,
+  },
+  badgesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 6,
+  },
+  rolePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: Theme.mintMuted,
+    borderWidth: 1,
+    borderColor: Theme.mintBorder,
+    borderRadius: Radius.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  rolePillText: {
+    color: Theme.mint,
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  schoolText: {
+    color: Theme.textMuted,
+    fontSize: 11,
+    flexShrink: 1,
+  },
+  noticeBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    backgroundColor: Theme.warningBg,
+    borderWidth: 1,
+    borderColor: Theme.warningBorder,
+    borderRadius: Radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: Spacing.one,
+  },
+  noticeText: {
+    flex: 1,
+    color: Theme.warning,
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  noticeDismiss: {
+    color: Theme.text,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  sectionLabel: {
+    color: Theme.textMuted,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    marginTop: Spacing.two,
+    marginBottom: 4,
+    marginLeft: 4,
+  },
+  cardGroup: {
+    backgroundColor: Theme.surface,
+    borderWidth: 1,
+    borderColor: Theme.border,
+    borderRadius: Radius.lg,
+    overflow: 'hidden',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+  },
+  rowBorder: {
+    borderTopWidth: 1,
+    borderTopColor: Theme.border,
+  },
+  rowPressed: {
+    backgroundColor: Theme.surfaceElevated,
+  },
+  iconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconBoxMint: {
+    backgroundColor: Theme.mintMuted,
+    borderColor: Theme.mintBorder,
+  },
+  iconBoxNeutral: {
+    backgroundColor: Theme.neutralBg,
+    borderColor: Theme.neutralBorder,
+  },
+  iconBoxDanger: {
+    backgroundColor: Theme.dangerBg,
+    borderColor: Theme.dangerBorder,
+  },
+  rowBody: {
+    flex: 1,
+    minWidth: 0,
+  },
+  rowTitle: {
+    color: Theme.text,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  rowTitleMuted: {
+    color: Theme.textSecondary,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  logoutTitle: {
+    color: Theme.danger,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  rowSubtitle: {
+    color: Theme.textMuted,
+    fontSize: 11.5,
+    marginTop: 2,
+  },
+  stepPill: {
+    backgroundColor: Theme.neutralBg,
+    borderWidth: 1,
+    borderColor: Theme.neutralBorder,
+    borderRadius: Radius.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  stepPillText: {
+    color: Theme.textSecondary,
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  restrictedPill: {
+    backgroundColor: Theme.dangerBg,
+    borderWidth: 1,
+    borderColor: Theme.dangerBorder,
+    borderRadius: Radius.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  restrictedPillText: {
+    color: Theme.danger,
+    fontSize: 10,
+    fontWeight: '700',
+  },
+});

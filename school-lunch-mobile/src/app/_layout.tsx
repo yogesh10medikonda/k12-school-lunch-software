@@ -64,6 +64,19 @@ function RootLayoutNav() {
     >
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="food-waste"
+        options={{
+          headerShown: true,
+          title: 'Food Waste Logs',
+          headerStyle: { backgroundColor: Theme.surface },
+          headerTintColor: Theme.text,
+          headerTitleStyle: { color: Theme.text, fontWeight: '700', fontSize: 16 },
+          headerShadowVisible: false,
+          headerBackTitle: 'Back',
+          contentStyle: { backgroundColor: Theme.background },
+        }}
+      />
     </Stack>
   );
 }
