@@ -148,7 +148,7 @@ export function ProfileSecurityTab({
       setOtpCode('');
       if (res.data) setProfile(res.data);
       setOtpMsg(res.message || 'Email verified successfully.');
-      void auth..();
+      void auth.refreshSession?.();
     } catch (err) {
       setOtpErr(
         err instanceof AppApiError
@@ -192,7 +192,7 @@ export function ProfileSecurityTab({
         : false;
       if (updatedInPlace) {
         setPwMsg('Password updated. Other active sessions have been signed out.');
-        void auth..();
+        void auth.refreshSession?.();
       } else {
         Alert.alert(
           'Password Updated',

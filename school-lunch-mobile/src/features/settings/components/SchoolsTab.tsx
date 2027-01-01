@@ -499,7 +499,7 @@ export function SchoolsTab({ onWorkspaceChanged }: SchoolsTabProps) {
         visible={modalOpen}
         transparent
         animationType="slide"
-        onRequestClose={() => !saving && setModalOpen(false)}
+        onRequestClose={() => { if (!saving) setModalOpen(false); }}
       >
         <KeyboardAvoidingView
           style={styles.modalOverlay}
@@ -509,7 +509,7 @@ export function SchoolsTab({ onWorkspaceChanged }: SchoolsTabProps) {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Add Client School</Text>
               <Pressable
-                onPress={() => !saving && setModalOpen(false)}
+                onPress={() => { if (!saving) setModalOpen(false); }}
                 hitSlop={8}
               >
                 <X size={20} color={Theme.textSecondary} />

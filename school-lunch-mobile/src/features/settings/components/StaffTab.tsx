@@ -485,7 +485,7 @@ export function StaffTab({ workspaceVersion }: StaffTabProps) {
         visible={modalMode !== null}
         transparent
         animationType="slide"
-        onRequestClose={() => !saving && setModalMode(null)}
+        onRequestClose={() => { if (!saving) setModalMode(null); }}
       >
         <KeyboardAvoidingView
           style={styles.modalOverlay}
@@ -496,7 +496,7 @@ export function StaffTab({ workspaceVersion }: StaffTabProps) {
               <Text style={styles.modalTitle}>
                 {modalMode === 'create' ? 'Add Staff Account' : 'Edit Staff Account'}
               </Text>
-              <Pressable onPress={() => !saving && setModalMode(null)} hitSlop={8}>
+              <Pressable onPress={() => { if (!saving) setModalMode(null); }} hitSlop={8}>
                 <X size={20} color={Theme.textSecondary} />
               </Pressable>
             </View>
