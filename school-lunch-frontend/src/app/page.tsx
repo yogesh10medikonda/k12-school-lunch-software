@@ -1,3 +1,4 @@
+import HeroDashboardPreview from '@/components/HeroDashboardPreview';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -122,7 +123,7 @@ export default function LandingPage() {
 
             {/* Dark-framed dashboard preview modified to sit smoothly on Jet Matte */}
             <div className="lg:col-span-6">
-              <div className="group overflow-hidden rounded-xl border border-white/[0.12] bg-[#0d0d0e]/90 shadow-2xl shadow-black/75 backdrop-blur-sm transition duration-300 hover:border-[#5ce6a5]/40">
+ <div className="nk-hero-frame-compact w-full max-w-[480px] lg:ml-auto group overflow-hidden rounded-xl border border-white/[0.12] bg-[#0d0d0e]/90 shadow-2xl shadow-black/75 backdrop-blur-sm transition duration-300 hover:border-[#5ce6a5]/40">
                 <div
                   aria-hidden="true"
                   className="h-px w-full bg-gradient-to-r from-transparent via-[#5ce6a5]/60 to-transparent"
@@ -140,11 +141,7 @@ export default function LandingPage() {
                 </div>
 
                 <div className="relative bg-[#09090b]">
-                  <img
-                    src="/dashboard-preview.png"
-                    alt="NutriKitchen daily lunch operations dashboard"
-                    className="block h-auto w-full brightness-[0.84] contrast-[1.06] saturate-[0.92] transition duration-300 group-hover:brightness-100 group-hover:contrast-100 group-hover:saturate-100"
-                  />
+                  <HeroDashboardPreview />
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0d0d0e]/85 to-transparent"

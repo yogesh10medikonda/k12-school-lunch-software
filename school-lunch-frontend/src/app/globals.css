@@ -530,7 +530,8 @@ td,
   }
 }
 
-/* === NutriKitchen Extra Laser Lines (1 Horizontal + 2 Vertical) === */
+/* NK-EXTRA-LASERS-START */
+/* NutriKitchen Extra Laser Lines: 1 horizontal + 2 vertical framing hero preview */
 .nk-obs-extra-lines {
   position: absolute;
   inset: 0;
@@ -543,14 +544,14 @@ td,
   position: absolute;
   left: 0;
   right: 0;
-  top: 52%;
+  top: 76%;
   height: 1px;
   overflow: hidden;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(92, 230, 165, 0.06) 20%,
-    rgba(92, 230, 165, 0.06) 80%,
+    rgba(92, 230, 165, 0.08) 18%,
+    rgba(92, 230, 165, 0.08) 82%,
     transparent 100%
   );
 }
@@ -559,20 +560,20 @@ td,
   position: absolute;
   top: 0;
   left: 0;
-  width: 360px;
+  width: 380px;
   height: 1px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(92, 230, 165, 0.18) 35%,
-    rgba(92, 230, 165, 0.88) 88%,
+    rgba(92, 230, 165, 0.22) 34%,
+    rgba(92, 230, 165, 0.92) 86%,
     #d8ffec 100%
   );
   box-shadow:
-    0 0 10px rgba(92, 230, 165, 0.5),
-    0 0 22px rgba(92, 230, 165, 0.2);
+    0 0 10px rgba(92, 230, 165, 0.55),
+    0 0 24px rgba(92, 230, 165, 0.24);
   will-change: transform, opacity;
-  animation: nk-obs-extra-sweep-lr 13s linear -4s infinite;
+  animation: nk-obs-extra-sweep-lr 12s linear -3s infinite;
 }
 
 .nk-obs-vline-track {
@@ -584,18 +585,18 @@ td,
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(92, 230, 165, 0.06) 18%,
-    rgba(92, 230, 165, 0.06) 82%,
+    rgba(92, 230, 165, 0.08) 16%,
+    rgba(92, 230, 165, 0.08) 84%,
     transparent 100%
   );
 }
 
 .nk-obs-vline-left {
-  left: 14%;
+  left: 48.5%;
 }
 
 .nk-obs-vline-right {
-  right: 16%;
+  right: 12%;
 }
 
 .nk-obs-vline-beam {
@@ -607,18 +608,18 @@ td,
 }
 
 .nk-obs-vline-beam-tb {
-  height: 260px;
+  height: 240px;
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(92, 230, 165, 0.2) 32%,
-    rgba(92, 230, 165, 0.88) 86%,
+    rgba(92, 230, 165, 0.22) 32%,
+    rgba(92, 230, 165, 0.9) 86%,
     #d8ffec 100%
   );
   box-shadow:
-    0 0 10px rgba(92, 230, 165, 0.5),
-    0 0 22px rgba(92, 230, 165, 0.2);
-  animation: nk-obs-sweep-tb 11s linear -2s infinite;
+    0 0 10px rgba(92, 230, 165, 0.52),
+    0 0 22px rgba(92, 230, 165, 0.22);
+  animation: nk-obs-sweep-tb 10s linear -2s infinite;
 }
 
 .nk-obs-vline-beam-bt {
@@ -626,19 +627,19 @@ td,
   background: linear-gradient(
     0deg,
     transparent 0%,
-    rgba(92, 230, 165, 0.18) 32%,
-    rgba(92, 230, 165, 0.82) 86%,
+    rgba(92, 230, 165, 0.2) 32%,
+    rgba(92, 230, 165, 0.88) 86%,
     #d8ffec 100%
   );
   box-shadow:
-    0 0 10px rgba(92, 230, 165, 0.45),
-    0 0 20px rgba(92, 230, 165, 0.18);
-  animation: nk-obs-sweep-bt 14s linear -6s infinite;
+    0 0 10px rgba(92, 230, 165, 0.48),
+    0 0 20px rgba(92, 230, 165, 0.2);
+  animation: nk-obs-sweep-bt 13s linear -5s infinite;
 }
 
 @keyframes nk-obs-extra-sweep-lr {
   0% {
-    transform: translate3d(-380px, 0, 0);
+    transform: translate3d(-400px, 0, 0);
     opacity: 0;
   }
   8% {
@@ -648,14 +649,14 @@ td,
     opacity: 0.92;
   }
   100% {
-    transform: translate3d(calc(100vw + 380px), 0, 0);
+    transform: translate3d(calc(100vw + 400px), 0, 0);
     opacity: 0;
   }
 }
 
 @keyframes nk-obs-sweep-tb {
   0% {
-    transform: translate3d(0, -280px, 0);
+    transform: translate3d(0, -260px, 0);
     opacity: 0;
   }
   10% {
@@ -665,7 +666,7 @@ td,
     opacity: 0.9;
   }
   100% {
-    transform: translate3d(0, calc(100vh + 280px), 0);
+    transform: translate3d(0, calc(100vh + 260px), 0);
     opacity: 0;
   }
 }
@@ -687,7 +688,7 @@ td,
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 1023px) {
   .nk-obs-vline-left {
     left: 6%;
   }
@@ -707,3 +708,4 @@ td,
     opacity: 0;
   }
 }
+/* NK-EXTRA-LASERS-END */
