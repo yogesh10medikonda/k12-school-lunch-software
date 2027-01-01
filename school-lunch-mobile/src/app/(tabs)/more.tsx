@@ -13,6 +13,7 @@ import {
 import React, { useCallback, useState } from 'react';
 import {
   Alert,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -22,6 +23,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Radius, Spacing, Theme } from '@/constants/theme';
+import { getMySchool } from '@/features/settings/api';
 import { getActiveSchoolName } from '@/lib/api/client';
 import { useAuth } from '@/lib/auth/AuthContext';
 
@@ -44,13 +46,34 @@ export default function MoreScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      getActiveSchoolName().then((name) => {
-        if (active) setStoredSchoolName(name);
-      });
+      void (async () => {
+        const storedName = await getActiveSchoolName();
+        if (!active) return;
+        if (storedName) {
+          setStoredSchoolName(storedName);
+          return;
+        }
+        if (role === 'Super Admin') {
+          setStoredSchoolName(null);
+          return;
+        }
+        if (user?.schoolName) {
+          setStoredSchoolName(user.schoolName);
+          return;
+        }
+        try {
+          const res = await getMySchool();
+          if (active && res.data?.name) {
+            setStoredSchoolName(res.data.name);
+          }
+        } catch {
+          // Keep fallback label if school lookup fails
+        }
+      })();
       return () => {
         active = false;
       };
-    }, [])
+    }, [role, user?.schoolName])
   );
 
   const initial = (user?.name?.trim()?.[0] ?? 'N').toUpperCase();
@@ -365,6 +388,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: Spacing.three,
+    paddingTop: Platform.OS === 'web' ? Spacing.four : Spacing.three,
     paddingBottom: Spacing.five,
     gap: Spacing.two,
   },
