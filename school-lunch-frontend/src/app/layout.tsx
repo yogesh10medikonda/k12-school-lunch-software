@@ -3,6 +3,7 @@ import { Fraunces } from 'next/font/google';
 import { Providers } from './providers';
 import { GoogleAnalytics } from '@/components/analytics/google-analytics';
 import CommandPalette from '@/components/CommandPalette';
+import ObsidianBackdrop from '@/components/ObsidianBackdrop';
 import './globals.css';
 
 const fraunces = Fraunces({
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#064e3b',
+  themeColor: '#070707',
 };
 
 export default function RootLayout({
@@ -65,7 +66,8 @@ export default function RootLayout({
       <head>
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4812463068278575" crossOrigin="anonymous"></script>
       </head>
-      <body className="flex min-h-[100dvh] w-full flex-col overflow-x-clip bg-stone-50 font-sans text-stone-900">
+      <body className="isolate flex min-h-[100dvh] w-full flex-col overflow-x-clip bg-[#070707] font-sans text-stone-100">
+        <ObsidianBackdrop />
         <Providers>
           {children}
           <CommandPalette />

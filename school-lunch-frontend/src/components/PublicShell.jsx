@@ -40,7 +40,7 @@ const FOOTER_SUPPORT = [
   { href: '/login', label: 'Staff login' },
 ];
 
-export default function PublicShell({ children, theme = 'light' }) {
+export default function PublicShell({ children, theme = 'dark' }) {
   const isDark = theme === 'dark';
   const pathname = usePathname();
   useEffect(() => {
@@ -102,7 +102,7 @@ export default function PublicShell({ children, theme = 'light' }) {
   return (
     <div
       className={`flex min-h-[100dvh] w-full flex-col overflow-x-clip ${
-        isDark ? 'bg-[#070707] text-stone-100' : 'bg-stone-50 text-stone-900'
+        isDark ? 'bg-transparent text-stone-100' : 'bg-stone-50 text-stone-900'
       }`}
     >
       <a
@@ -132,7 +132,7 @@ export default function PublicShell({ children, theme = 'light' }) {
       <header
         className={`sticky top-0 z-50 w-full border-b ${
           isDark
-            ? 'border-white/[0.08] bg-[#070707]/95 backdrop-blur-md'
+            ? 'border-white/[0.08] bg-[#070707]/85 backdrop-blur-md'
             : 'border-stone-200 bg-stone-50'
         }`}
       >
@@ -148,7 +148,7 @@ export default function PublicShell({ children, theme = 'light' }) {
             <span
               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-sm font-bold ${
                 isDark
-                  ? 'bg-[#5ce6a5] text-[#050806]'
+                  ? 'border border-[#5ce6a5]/45 bg-[#0d1411] text-[#5ce6a5] shadow-[0_0_14px_rgba(92,230,165,0.18)]'
                   : 'bg-emerald-900 text-white'
               }`}
             >
@@ -159,7 +159,13 @@ export default function PublicShell({ children, theme = 'light' }) {
                 isDark ? 'text-stone-100' : 'text-stone-900'
               }`}
             >
-              NutriKitchen
+              {isDark ? (
+                <>
+                  <span className="text-[#5ce6a5]">N</span>utriKitchen
+                </>
+              ) : (
+                'NutriKitchen'
+              )}
             </span>
           </Link>
 
@@ -255,7 +261,7 @@ export default function PublicShell({ children, theme = 'light' }) {
             id="public-mobile-nav"
             className={`max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t px-4 pb-5 pt-3 shadow-sm sm:px-6 xl:hidden ${
               isDark
-                ? 'border-white/[0.08] bg-[#0b0b0c]'
+                ? 'border-white/[0.08] bg-[#0a0a0c]/95 backdrop-blur-md'
                 : 'border-stone-200 bg-white'
             }`}
           >
@@ -333,7 +339,7 @@ export default function PublicShell({ children, theme = 'light' }) {
         )}
       </header>
 
-      <main id="main-content" className="w-full min-w-0 flex-1">
+      <main id="main-content" className="w-full min-w-0 flex-1 bg-transparent">
         {children}
       </main>
 
@@ -341,7 +347,7 @@ export default function PublicShell({ children, theme = 'light' }) {
       <footer
         className={`w-full border-t ${
           isDark
-            ? 'border-white/[0.08] bg-[#050506] text-stone-300'
+            ? 'border-white/[0.08] bg-[#050506]/85 text-stone-300 backdrop-blur-sm'
             : 'border-emerald-900 bg-emerald-950 text-stone-200'
         }`}
       >
@@ -355,7 +361,7 @@ export default function PublicShell({ children, theme = 'light' }) {
                 <span
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-sm font-bold ${
                     isDark
-                      ? 'bg-[#5ce6a5] text-[#050806]'
+                      ? 'border border-[#5ce6a5]/45 bg-[#0d1411] text-[#5ce6a5]'
                       : 'bg-white text-emerald-950'
                   }`}
                 >
@@ -366,7 +372,13 @@ export default function PublicShell({ children, theme = 'light' }) {
                     isDark ? 'text-stone-100' : 'text-white'
                   }`}
                 >
-                  NutriKitchen
+                  {isDark ? (
+                    <>
+                      <span className="text-[#5ce6a5]">N</span>utriKitchen
+                    </>
+                  ) : (
+                    'NutriKitchen'
+                  )}
                 </span>
               </Link>
 
