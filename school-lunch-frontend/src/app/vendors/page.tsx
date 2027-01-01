@@ -332,18 +332,22 @@ export default function VendorsPage() {
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6">
-      {/* Unified Dark Emerald-Slate Hero Banner */}
-      <div className="relative overflow-hidden rounded-xl border border-stone-200 bg-white p-6 text-stone-900 sm:p-7">
+      {/* Jet Matte Obsidian Hero Banner */}
+      <div className="relative overflow-hidden rounded-xl border border-white/[0.09] bg-[#0d0d0e]/82 p-6 text-stone-100 shadow-lg shadow-black/40 backdrop-blur-sm sm:p-7">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#5ce6a5]/55 to-transparent"
+        />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-900 ">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5ce6a5]/25 bg-[#5ce6a5]/10 px-3 py-1 text-[11px] font-semibold text-[#5ce6a5]">
               <Building2 className="h-3 w-3 shrink-0" aria-hidden="true" />
               Procurement &amp; Suppliers
             </span>
-            <h1 className="break-words text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight">
+            <h1 className="break-words font-[family-name:var(--font-fraunces)] text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight text-stone-100">
               Vendor Directory &amp; Price Comparisons
             </h1>
-            <p className="max-w-2xl break-words text-xs text-stone-600 sm:text-sm">
+            <p className="max-w-2xl break-words text-xs text-stone-400 sm:text-sm">
               Maintain suppliers, contracts, price-per-unit comparisons, and catalogs.
             </p>
           </div>
@@ -354,7 +358,7 @@ export default function VendorsPage() {
               onClick={() => refetch()}
               disabled={listLoading || listFetching}
               aria-label="Refresh vendor directory"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs font-medium text-stone-800  transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-stone-200 transition hover:border-[#5ce6a5]/45 hover:bg-[#5ce6a5]/10 hover:text-[#5ce6a5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce6a5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070707] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 shrink-0 ${listFetching && !listLoading ? 'animate-spin' : ''}`}
@@ -368,7 +372,7 @@ export default function VendorsPage() {
                 type="button"
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={openCreate}
-                className="bg-emerald-900 font-semibold text-white shadow-sm  hover:bg-emerald-950"
+                className="bg-[#5ce6a5] font-semibold text-[#050806] shadow-sm hover:bg-[#7ef0b9] focus-visible:ring-[#5ce6a5] focus-visible:ring-offset-[#070707]"
               >
                 Add Supplier
               </Button>
@@ -403,10 +407,10 @@ export default function VendorsPage() {
       {listErrorMessage && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200 backdrop-blur-sm"
         >
           <div className="flex min-w-0 items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
             <span className="break-words">{listErrorMessage}</span>
           </div>
           <Button
@@ -415,7 +419,7 @@ export default function VendorsPage() {
             size="sm"
             onClick={() => refetch()}
             disabled={listLoading || listFetching}
-            className="shrink-0 border-rose-300 text-rose-800 hover:bg-rose-100"
+            className="shrink-0 border-rose-400/35 bg-transparent text-rose-200 hover:bg-rose-500/20 hover:text-rose-100"
           >
             Retry
           </Button>
@@ -423,15 +427,15 @@ export default function VendorsPage() {
       )}
 
       {/* Vendors Directory Table */}
-      <Card className="overflow-hidden rounded-xl border-stone-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 px-5 py-4">
-          <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-stone-900">
-            <Building2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+      <Card className="overflow-hidden rounded-xl border-white/[0.09] bg-[#0d0d0e]/82 shadow-xl shadow-black/45 backdrop-blur-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] px-5 py-4">
+          <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-stone-100">
+            <Building2 className="h-4 w-4 shrink-0 text-[#5ce6a5]" aria-hidden="true" />
             <span className="break-words">Supplier Directory</span>
           </div>
           {!listLoading && !listErrorMessage && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-0.5 text-xs font-medium whitespace-nowrap text-emerald-900">
-              <strong className="tabular-nums text-emerald-950">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#5ce6a5]/25 bg-[#5ce6a5]/10 px-3 py-0.5 text-xs font-medium whitespace-nowrap text-stone-300">
+              <strong className="tabular-nums text-[#5ce6a5]">
                 {totalCount.toLocaleString('en-IN')}
               </strong>{' '}
               supplier{totalCount === 1 ? '' : 's'}
@@ -445,8 +449,8 @@ export default function VendorsPage() {
               <TableSkeleton rows={6} columns={canManage ? 7 : 6} />
             </div>
           ) : listErrorMessage && vendors.length === 0 ? (
-            <div className="p-12 text-center text-sm text-stone-500">
-              Could not load suppliers right now. Use <strong className="text-stone-800">Retry</strong> above to reconnect.
+            <div className="p-12 text-center text-sm text-stone-400">
+              Could not load suppliers right now. Use <strong className="text-stone-100">Retry</strong> above to reconnect.
             </div>
           ) : isEmpty ? (
             <EmptyState
@@ -477,9 +481,9 @@ export default function VendorsPage() {
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse divide-y divide-stone-100 text-left text-sm">
-                  <thead className="bg-stone-50">
-                    <tr className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+                <table className="w-full border-collapse divide-y divide-white/[0.07] text-left text-sm">
+                  <thead className="bg-white/[0.03]">
+                    <tr className="text-xs font-semibold uppercase tracking-wide text-stone-400">
                       <th className="whitespace-nowrap px-4 py-3">Vendor Name</th>
                       <th className="whitespace-nowrap px-4 py-3">Contact Person</th>
                       <th className="whitespace-nowrap px-4 py-3">Contact Info</th>
@@ -491,44 +495,44 @@ export default function VendorsPage() {
                       )}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100 text-stone-800">
+                  <tbody className="divide-y divide-white/[0.07] text-stone-300">
                     {vendors.map((vendor) => (
                       <tr
                         key={vendor._id}
-                        className="transition-colors hover:bg-emerald-50/40"
+                        className="transition-colors hover:bg-[#5ce6a5]/[0.06]"
                       >
-                        <td className="px-4 py-3 font-semibold text-stone-900">
+                        <td className="px-4 py-3 font-semibold text-stone-100">
                           <div className="break-words">{vendor.name}</div>
                         </td>
-                        <td className="px-4 py-3 text-stone-700">
+                        <td className="px-4 py-3 text-stone-300">
                           <div className="break-words">{vendor.contactPerson || '—'}</div>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="break-all text-stone-800">
+                          <div className="break-all text-stone-200">
                             {vendor.email || '—'}
                           </div>
                           {vendor.phone && (
-                            <div className="font-mono text-xs tabular-nums text-stone-500">
+                            <div className="font-mono text-xs tabular-nums text-stone-400">
                               {vendor.phone}
                             </div>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-stone-700">
+                        <td className="px-4 py-3 text-stone-300">
                           <div className="max-w-xs break-words text-xs sm:text-sm">
                             {vendor.address || '—'}
                           </div>
                         </td>
                         <td className="whitespace-nowrap px-4 py-3">
                           {vendor.rating != null && vendor.rating > 0 ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-amber-800">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-amber-300">
                               <Star
-                                className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500"
+                                className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400"
                                 aria-hidden="true"
                               />
                               {vendor.rating} / 5
                             </span>
                           ) : (
-                            <span className="text-stone-400">—</span>
+                            <span className="text-stone-500">—</span>
                           )}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3">
@@ -543,7 +547,7 @@ export default function VendorsPage() {
                                 size="sm"
                                 onClick={() => openEdit(vendor)}
                                 aria-label={`Edit ${vendor.name}`}
-                                className="focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                                className="border-white/15 bg-white/[0.04] text-stone-200 hover:border-[#5ce6a5]/45 hover:bg-[#5ce6a5]/10 hover:text-[#5ce6a5] focus-visible:ring-2 focus-visible:ring-[#5ce6a5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0d0e]"
                               >
                                 <Edit className="h-3.5 w-3.5" aria-hidden="true" />
                               </Button>
@@ -553,7 +557,7 @@ export default function VendorsPage() {
                                 size="sm"
                                 onClick={() => setDeleteTarget(vendor)}
                                 aria-label={`Delete ${vendor.name}`}
-                                className="focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
+                                className="focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0d0e]"
                               >
                                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                               </Button>
@@ -567,18 +571,18 @@ export default function VendorsPage() {
               </div>
 
               {meta && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 bg-stone-50 px-5 py-3.5 text-xs text-stone-600">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-white/[0.025] px-5 py-3.5 text-xs text-stone-400">
                   <div className="tabular-nums">
                     Showing{' '}
-                    <span className="font-semibold text-stone-900">
+                    <span className="font-semibold text-stone-100">
                       {(meta.total === 0 ? 0 : Math.min((page - 1) * limit + 1, meta.total)).toLocaleString('en-IN')}
                     </span>{' '}
                     to{' '}
-                    <span className="font-semibold text-stone-900">
+                    <span className="font-semibold text-stone-100">
                       {Math.min(page * limit, meta.total).toLocaleString('en-IN')}
                     </span>{' '}
                     of{' '}
-                    <span className="font-semibold text-stone-900">
+                    <span className="font-semibold text-stone-100">
                       {meta.total.toLocaleString('en-IN')}
                     </span>{' '}
                     vendor{meta.total === 1 ? '' : 's'}
@@ -591,10 +595,11 @@ export default function VendorsPage() {
                       onClick={() => setPage((p) => Math.max(p - 1, 1))}
                       disabled={page <= 1 || listFetching}
                       aria-label="Previous page"
+                      className="border-white/15 bg-white/[0.04] text-stone-200 hover:border-[#5ce6a5]/45 hover:bg-[#5ce6a5]/10 hover:text-[#5ce6a5]"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>
-                    <span className="whitespace-nowrap px-2 font-medium tabular-nums text-stone-700">
+                    <span className="whitespace-nowrap px-2 font-medium tabular-nums text-stone-300">
                       Page {page} of {totalPages}
                     </span>
                     <Button
@@ -604,6 +609,7 @@ export default function VendorsPage() {
                       onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
                       disabled={page >= totalPages || listFetching}
                       aria-label="Next page"
+                      className="border-white/15 bg-white/[0.04] text-stone-200 hover:border-[#5ce6a5]/45 hover:bg-[#5ce6a5]/10 hover:text-[#5ce6a5]"
                     >
                       <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>
@@ -629,8 +635,8 @@ export default function VendorsPage() {
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {mode === 'edit' && vendorQuery.isFetching && (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-900">
-              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-emerald-700" aria-hidden="true" />
+            <div className="flex items-center gap-2 rounded-xl border border-[#5ce6a5]/25 bg-[#5ce6a5]/10 px-3 py-2 text-xs text-[#d8ffec]">
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#5ce6a5]" aria-hidden="true" />
               <span>Syncing latest vendor details…</span>
             </div>
           )}
@@ -638,9 +644,9 @@ export default function VendorsPage() {
           {mode === 'edit' && vendorQuery.isError && (
             <div
               role="alert"
-              className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+              className="flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200"
             >
-              <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+              <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
               <span>Could not refresh latest record from server; showing current table values.</span>
             </div>
           )}
@@ -649,9 +655,9 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5 sm:col-span-2">
               <label
                 htmlFor="vendor-name"
-                className="block text-xs font-semibold text-stone-700"
+                className="block text-xs font-semibold text-stone-300"
               >
-                Vendor name <span className="ml-0.5 text-rose-500">*</span>
+                Vendor name <span className="ml-0.5 text-rose-400">*</span>
               </label>
               <Input
                 id="vendor-name"
@@ -660,7 +666,7 @@ export default function VendorsPage() {
                 error={errors.name?.message}
               />
               {errors.name && (
-                <p role="alert" className="text-xs font-medium text-rose-600">
+                <p role="alert" className="text-xs font-medium text-rose-400">
                   {errors.name.message}
                 </p>
               )}
@@ -669,7 +675,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5">
               <label
                 htmlFor="vendor-contact-person"
-                className="block text-xs font-semibold text-stone-700"
+                className="block text-xs font-semibold text-stone-300"
               >
                 Contact person
               </label>
@@ -680,7 +686,7 @@ export default function VendorsPage() {
                 error={errors.contactPerson?.message}
               />
               {errors.contactPerson && (
-                <p role="alert" className="text-xs font-medium text-rose-600">
+                <p role="alert" className="text-xs font-medium text-rose-400">
                   {errors.contactPerson.message}
                 </p>
               )}
@@ -689,7 +695,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5">
               <label
                 htmlFor="vendor-email"
-                className="block text-xs font-semibold text-stone-700"
+                className="block text-xs font-semibold text-stone-300"
               >
                 Email
               </label>
@@ -701,7 +707,7 @@ export default function VendorsPage() {
                 error={errors.email?.message}
               />
               {errors.email && (
-                <p role="alert" className="text-xs font-medium text-rose-600">
+                <p role="alert" className="text-xs font-medium text-rose-400">
                   {errors.email.message}
                 </p>
               )}
@@ -710,7 +716,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5">
               <label
                 htmlFor="vendor-phone"
-                className="block text-xs font-semibold text-stone-700"
+                className="block text-xs font-semibold text-stone-300"
               >
                 Phone
               </label>
@@ -721,7 +727,7 @@ export default function VendorsPage() {
                 error={errors.phone?.message}
               />
               {errors.phone && (
-                <p role="alert" className="text-xs font-medium text-rose-600">
+                <p role="alert" className="text-xs font-medium text-rose-400">
                   {errors.phone.message}
                 </p>
               )}
@@ -730,7 +736,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5">
               <label
                 htmlFor="vendor-rating"
-                className="block text-xs font-semibold text-stone-700"
+                className="block text-xs font-semibold text-stone-300"
               >
                 Rating
               </label>
@@ -740,13 +746,13 @@ export default function VendorsPage() {
                 error={errors.rating?.message}
               >
                 {RATING_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
+                  <option key={opt.value} value={opt.value} className="bg-[#0e0e10] text-stone-100">
                     {opt.label}
                   </option>
                 ))}
               </Select>
               {errors.rating && (
-                <p role="alert" className="text-xs font-medium text-rose-600">
+                <p role="alert" className="text-xs font-medium text-rose-400">
                   {errors.rating.message}
                 </p>
               )}
@@ -755,7 +761,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5 sm:col-span-2">
               <label
                 htmlFor="vendor-address"
-                className="block text-xs font-semibold text-stone-700"
+                className="block text-xs font-semibold text-stone-300"
               >
                 Address
               </label>
@@ -766,7 +772,7 @@ export default function VendorsPage() {
                 error={errors.address?.message}
               />
               {errors.address && (
-                <p role="alert" className="text-xs font-medium text-rose-600">
+                <p role="alert" className="text-xs font-medium text-rose-400">
                   {errors.address.message}
                 </p>
               )}
@@ -775,7 +781,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5 sm:col-span-2">
               <label
                 htmlFor="vendor-status"
-                className="block text-xs font-semibold text-stone-700"
+                className="block text-xs font-semibold text-stone-300"
               >
                 Status
               </label>
@@ -785,7 +791,7 @@ export default function VendorsPage() {
                 error={errors.status?.message}
               >
                 {STATUS_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
+                  <option key={opt.value} value={opt.value} className="bg-[#0e0e10] text-stone-100">
                     {opt.label}
                   </option>
                 ))}
@@ -795,7 +801,7 @@ export default function VendorsPage() {
             <div className="min-w-0 space-y-1.5 sm:col-span-2">
               <label
                 htmlFor="vendor-notes"
-                className="block text-xs font-semibold text-stone-700"
+                className="block text-xs font-semibold text-stone-300"
               >
                 Notes
               </label>
@@ -806,19 +812,20 @@ export default function VendorsPage() {
                 error={errors.notes?.message}
               />
               {errors.notes && (
-                <p role="alert" className="text-xs font-medium text-rose-600">
+                <p role="alert" className="text-xs font-medium text-rose-400">
                   {errors.notes.message}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-stone-100 pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-white/[0.08] pt-4">
             <Button
               type="button"
               variant="outline"
               onClick={closeModal}
               disabled={isMutating}
+              className="border-white/15 bg-white/[0.04] text-stone-200 hover:border-white/25 hover:bg-white/[0.08] hover:text-stone-100"
             >
               Cancel
             </Button>
@@ -827,6 +834,7 @@ export default function VendorsPage() {
               isLoading={isMutating}
               loadingText={mode === 'create' ? 'Adding…' : 'Saving…'}
               disabled={isMutating}
+              className="bg-[#5ce6a5] font-semibold text-[#050806] hover:bg-[#7ef0b9]"
             >
               {mode === 'create' ? 'Add Supplier' : 'Save Changes'}
             </Button>
