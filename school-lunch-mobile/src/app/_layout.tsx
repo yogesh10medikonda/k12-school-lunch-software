@@ -77,6 +77,19 @@ function RootLayoutNav() {
           contentStyle: { backgroundColor: Theme.background },
         }}
       />
+      <Stack.Screen
+        name="purchase-orders"
+        options={{
+          headerShown: true,
+          title: 'Purchase Orders',
+          headerStyle: { backgroundColor: Theme.surface },
+          headerTintColor: Theme.text,
+          headerTitleStyle: { color: Theme.text, fontWeight: '700', fontSize: 16 },
+          headerShadowVisible: false,
+          headerBackTitle: 'Back',
+          contentStyle: { backgroundColor: Theme.background },
+        }}
+      />
     </Stack>
   );
 }

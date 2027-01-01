@@ -29,50 +29,47 @@ interface UpcomingRow {
   key: string;
   title: string;
   subtitle: string;
-  icon: 'orders' | 'ai' | 'vendors' | 'reports' | 'settings';
+  stepTag: string;
+  icon: 'vendors' | 'ai' | 'reports' | 'settings';
 }
 
 const UPCOMING_MODULES: UpcomingRow[] = [
   {
-    key: 'orders',
-    title: 'Purchase Orders',
-    subtitle: 'Create, approve, and receive supplier POs',
-    icon: 'orders',
+    key: 'vendors',
+    title: 'Vendors & Pricing',
+    subtitle: 'Supplier directory and linked ingredient prices',
+    stepTag: 'Step 7B',
+    icon: 'vendors',
   },
   {
     key: 'ai',
     title: 'AI Assistant & Waste Prevention',
     subtitle: 'Meal rescue plans and kitchen chat assistant',
+    stepTag: 'Step 7C',
     icon: 'ai',
-  },
-  {
-    key: 'vendors',
-    title: 'Vendors & Pricing',
-    subtitle: 'Supplier directory and linked ingredients',
-    icon: 'vendors',
   },
   {
     key: 'reports',
     title: 'Reports & Analytics',
     subtitle: 'Spend, nutrition compliance, and waste trends',
+    stepTag: 'Step 7D',
     icon: 'reports',
   },
   {
     key: 'settings',
     title: 'Settings & Profile',
     subtitle: 'Account security & Super Admin school switcher',
+    stepTag: 'Step 7D',
     icon: 'settings',
   },
 ];
 
 function renderUpcomingIcon(kind: UpcomingRow['icon']) {
   switch (kind) {
-    case 'orders':
-      return <ClipboardList size={18} color={Theme.textMuted} />;
-    case 'ai':
-      return <Sparkles size={18} color={Theme.violet} />;
     case 'vendors':
       return <Store size={18} color={Theme.textMuted} />;
+    case 'ai':
+      return <Sparkles size={18} color={Theme.violet} />;
     case 'reports':
       return <BarChart3 size={18} color={Theme.sky} />;
     case 'settings':
@@ -87,6 +84,7 @@ export default function MoreScreen() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const canViewWaste = hasPermission('view_food_waste');
+  const canViewPO = hasPermission('view_purchase_orders');
 
   useEffect(() => {
     let active = true;
@@ -102,7 +100,7 @@ export default function MoreScreen() {
   const schoolLabel =
     storedSchoolName ||
     user?.schoolName ||
-    (user?.role === 'Super Admin' ? 'All Schools · Platform Scope' : 'Assigned School');
+    (user?.role === 'Super Admin' ? 'All Schools \u00B7 Platform Scope' : 'Assigned School');
 
   const handleSignOut = () => {
     Alert.alert('Sign Out', 'Sign out of NutriKitchen on this device?', [
@@ -150,7 +148,6 @@ export default function MoreScreen() {
           </View>
         </View>
 
-        {/* Inline Notice Banner for Step 7 Preview Items */}
         {notice ? (
           <View style={styles.noticeBanner}>
             <Text style={styles.noticeText}>{notice}</Text>
@@ -179,7 +176,12 @@ export default function MoreScreen() {
               pressed && canViewWaste && styles.rowPressed,
             ]}
           >
-            <View style={[styles.iconBox, canViewWaste ? styles.iconBoxMint : styles.iconBoxNeutral]}>
+            <View
+              style={[
+                styles.iconBox,
+                canViewWaste ? styles.iconBoxMint : styles.iconBoxNeutral,
+              ]}
+            >
               <Trash2
                 size={18}
                 color={canViewWaste ? Theme.mint : Theme.textMuted}
@@ -199,16 +201,61 @@ export default function MoreScreen() {
               </View>
             )}
           </Pressable>
+
+          <Pressable
+            onPress={() => {
+              if (canViewPO) {
+                setNotice(null);
+                router.push('/purchase-orders' as Href);
+              } else {
+                setNotice(
+                  'Your current role does not include access to Purchase Orders.'
+                );
+              }
+            }}
+            style={({ pressed }) => [
+              styles.row,
+              styles.rowBorder,
+              pressed && canViewPO && styles.rowPressed,
+            ]}
+          >
+            <View
+              style={[
+                styles.iconBox,
+                canViewPO ? styles.iconBoxSky : styles.iconBoxNeutral,
+              ]}
+            >
+              <ClipboardList
+                size={18}
+                color={canViewPO ? Theme.sky : Theme.textMuted}
+              />
+            </View>
+            <View style={styles.rowBody}>
+              <Text style={styles.rowTitle}>Purchase Orders</Text>
+              <Text style={styles.rowSubtitle}>
+                Create, track, and receive supplier stock orders
+              </Text>
+            </View>
+            {canViewPO ? (
+              <ChevronRight size={18} color={Theme.textMuted} />
+            ) : (
+              <View style={styles.restrictedPill}>
+                <Text style={styles.restrictedPillText}>Restricted</Text>
+              </View>
+            )}
+          </Pressable>
         </View>
 
-        {/* Step 7 Preview Modules */}
-        <Text style={styles.sectionLabel}>COMING IN STEP 7</Text>
+        {/* Remaining Modules */}
+        <Text style={styles.sectionLabel}>COMING NEXT</Text>
         <View style={styles.cardGroup}>
           {UPCOMING_MODULES.map((item, idx) => (
             <Pressable
               key={item.key}
               onPress={() =>
-                setNotice(item.title + ' is queued for Step 7 after Food Waste testing.')
+                setNotice(
+                  `${item.title} is queued for ${item.stepTag} after Purchase Orders testing.`
+                )
               }
               style={({ pressed }) => [
                 styles.row,
@@ -224,7 +271,7 @@ export default function MoreScreen() {
                 <Text style={styles.rowSubtitle}>{item.subtitle}</Text>
               </View>
               <View style={styles.stepPill}>
-                <Text style={styles.stepPillText}>Step 7</Text>
+                <Text style={styles.stepPillText}>{item.stepTag}</Text>
               </View>
             </Pressable>
           ))}
@@ -406,6 +453,10 @@ const styles = StyleSheet.create({
   iconBoxMint: {
     backgroundColor: Theme.mintMuted,
     borderColor: Theme.mintBorder,
+  },
+  iconBoxSky: {
+    backgroundColor: Theme.skyBg,
+    borderColor: Theme.skyBorder,
   },
   iconBoxNeutral: {
     backgroundColor: Theme.neutralBg,
