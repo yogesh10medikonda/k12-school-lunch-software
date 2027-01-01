@@ -212,13 +212,15 @@ export async function apiClient<T>(
       ...fetchOptions,
       headers,
     });
-  } catch {
-    throw new AppApiError(
-      'Unable to reach the NutriKitchen server. Check your internet connection and try again.',
-      0,
-      'NETWORK_ERROR'
-    );
-  }
+  } catch (error) {
+  console.error('API NETWORK ERROR:', error);
+
+  throw new AppApiError(
+    'Unable to reach the NutriKitchen server. Check your internet connection and try again.',
+    0,
+    'NETWORK_ERROR'
+  );
+}
 
   let payload: Record<string, unknown> | null = null;
   try {
