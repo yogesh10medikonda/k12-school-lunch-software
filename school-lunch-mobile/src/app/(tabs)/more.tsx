@@ -1,5 +1,6 @@
 import { type Href, useFocusEffect, useRouter } from 'expo-router';
 import {
+  Activity,
   BarChart3,
   ChevronRight,
   ClipboardList,
@@ -332,6 +333,35 @@ export default function MoreScreen() {
             )}
           </Pressable>
         </View>
+
+        {role === 'Super Admin' ? (
+          <>
+            <Text style={styles.sectionLabel}>PLATFORM</Text>
+            <View style={styles.cardGroup}>
+              <Pressable
+                onPress={() => {
+                  setNotice(null);
+                  router.push('/platform' as Href);
+                }}
+                style={({ pressed }) => [
+                  styles.row,
+                  pressed && styles.rowPressed,
+                ]}
+              >
+                <View style={[styles.iconBox, styles.iconBoxViolet]}>
+                  <Activity size={18} color={Theme.violet} />
+                </View>
+                <View style={styles.rowBody}>
+                  <Text style={styles.rowTitle}>Platform Hub</Text>
+                  <Text style={styles.rowSubtitle}>
+                    Acquisition analytics (IST) &amp; feedback triage
+                  </Text>
+                </View>
+                <ChevronRight size={18} color={Theme.textMuted} />
+              </Pressable>
+            </View>
+          </>
+        ) : null}
 
         <Text style={styles.sectionLabel}>ACCOUNT</Text>
         <View style={styles.cardGroup}>
