@@ -2,17 +2,21 @@ import { useRouter, type Href } from 'expo-router';
 import {
   AlertCircle,
   ArrowRight,
+  BarChart3,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   ExternalLink,
+  Mail,
   Package,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   Trash2,
   Users,
   Utensils,
 } from 'lucide-react-native';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Linking,
   Modal,
@@ -22,8 +26,14 @@ import {
   Text,
   View,
 } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import {
   AnimatedGridBackground,
@@ -31,6 +41,7 @@ import {
   FadeInSection,
   NutriKitchenMark,
   PulseDot,
+  ShimmerCta,
 } from '@/components/nutrikitchen-motion';
 import { Fonts, Radius, Spacing, Theme } from '@/constants/theme';
 
@@ -85,20 +96,201 @@ const SAMPLE_MENUS = [
   { slot: 'Lunch', title: 'Egg Fried Rice', servings: '700 planned', note: 'Veg paneer tray prepared separately' },
 ];
 
-function WasteTrendSparkline({ rate }: { rate: number }) {
+const MODULES = [
+  {
+    key: 'planning',
+    tag: 'PLANNING',
+    title: 'Menus & nutrition rules',
+    desc: 'Daily and weekly meal cycles linked to ingredients, checked against per-grade nutrition targets.',
+    tone: Theme.mint,
+    bg: Theme.mintMuted,
+    border: Theme.mintBorder,
+    icon: Utensils,
+  },
+  {
+    key: 'safety',
+    tag: 'SAFETY',
+    title: 'Allergen flags',
+    desc: 'Dietary notes tied to student groups behind role-checked staff access.',
+    tone: Theme.warning,
+    bg: Theme.warningBg,
+    border: Theme.warningBorder,
+    icon: ShieldCheck,
+  },
+  {
+    key: 'stock',
+    tag: 'STOCK',
+    title: 'Low-stock & expiry',
+    desc: 'Catch shortages and expiring batches before service.',
+    tone: Theme.sky,
+    bg: Theme.skyBg,
+    border: Theme.skyBorder,
+    icon: Package,
+  },
+  {
+    key: 'procurement',
+    tag: 'PROCUREMENT',
+    title: 'Vendors & POs',
+    desc: 'Supplier pricing and purchase orders in one list.',
+    tone: Theme.violet,
+    bg: Theme.violetBg,
+    border: Theme.violetBorder,
+    icon: ClipboardList,
+  },
+  {
+    key: 'waste',
+    tag: 'WASTE',
+    title: 'Food waste logs',
+    desc: 'Compare prepared, served, and leftover counts daily.',
+    tone: Theme.danger,
+    bg: Theme.dangerBg,
+    border: Theme.dangerBorder,
+    icon: Trash2,
+  },
+  {
+    key: 'reports',
+    tag: 'REPORTS',
+    title: 'Admin summary view',
+    desc: 'Menus, stock, and waste logs rolled into one report.',
+    tone: Theme.mint,
+    bg: Theme.mintMuted,
+    border: Theme.mintBorder,
+    icon: BarChart3,
+  },
+] as const;
+
+const WORKFLOW_STEPS = [
+  {
+    num: '01',
+    title: 'Set up school & roles',
+    desc: 'Create grade groups, allergy notes, and staff logins for admins, nutritionists, and kitchen teams.',
+  },
+  {
+    num: '02',
+    title: 'Plan weekly menus',
+    desc: 'Link meals to ingredient lists and check school nutrition targets before locking the week.',
+  },
+  {
+    num: '03',
+    title: 'Track stock & expiry',
+    desc: 'Spot short ingredients and near-expiry batches ahead of morning prep.',
+  },
+  {
+    num: '04',
+    title: 'Order & log waste',
+    desc: 'Raise vendor POs for shortages and record prepared, served, and wasted trays.',
+  },
+] as const;
+
+const RECENT_UPDATES = [
+  'Unified Jet Matte Obsidian background with stars and 2 animated horizontal lines across all pages.',
+  'Aligned routes across menus, inventory, vendors, POs, waste logs, and admin reports.',
+  'Added school-scoped auth headers to AI inventory and waste-prevention calls.',
+] as const;
+
+const FAQS = [
+  {
+    q: 'Who is NutriKitchen built for?',
+    a: 'K-12 schools, administrators, nutritionists, and kitchen teams managing daily menus, stock alerts, vendor POs, and waste logs in one place.',
+  },
+  {
+    q: 'Can each school set its own nutrition rules?',
+    a: 'Yes. Every school tenant has its own per-grade nutrition targets, meal plans, and school-scoped data.',
+  },
+  {
+    q: 'How is student allergy data handled?',
+    a: 'Dietary flags and allergen notes are linked to student groups behind authenticated, role-checked staff access.',
+  },
+  {
+    q: 'How can I test without an account?',
+    a: 'Use the interactive NutriKitchen OS sandbox right on this screen to switch between 4 role views, toggle POs, dismiss expiry alerts, and log sample waste.',
+  },
+] as const;
+
+function WasteTrendSparkline({ rate, animKey }: { rate: number; animKey: string }) {
+  const [plotW, setPlotW] = useState(0);
+  const reveal = useSharedValue(0);
+
+  useEffect(() => {
+    reveal.value = 0;
+    reveal.value = withTiming(1, { duration: 760, easing: Easing.out(Easing.cubic) });
+  }, [animKey, rate, reveal]);
+
+  const clipStyle = useAnimatedStyle(() => ({
+    width: plotW > 0 ? plotW * reveal.value : 0,
+  }));
+
   const high = rate >= 2.5;
   const linePath = high
-    ? 'M 0 50 L 38 46 L 76 48 L 114 40 L 152 38 L 190 28 L 228 24 L 260 16'
-    : 'M 0 54 L 38 51 L 76 46 L 114 41 L 152 35 L 190 29 L 228 22 L 260 15';
+    ? 'M 0 50 L 38 46 L 76 48 L 114 40 L 152 38 L 190 28 L 228 24 L 260 15'
+    : 'M 0 54 L 38 51 L 76 46 L 114 41 L 152 35 L 190 29 L 228 22 L 260 14';
   const areaPath = `${linePath} L 260 64 L 0 64 Z`;
-  const endY = high ? 16 : 15;
+  const endY = high ? 15 : 14;
 
   return (
-    <Svg width="100%" height={56} viewBox="0 0 260 64" preserveAspectRatio="none">
-      <Path d={areaPath} fill="rgba(92, 230, 165, 0.16)" />
-      <Path d={linePath} stroke={Theme.mint} strokeWidth={2.2} fill="none" />
-      <Circle cx={258} cy={endY} r={3.5} fill={Theme.mint} />
-    </Svg>
+    <View
+      style={styles.sparkContainer}
+      onLayout={(e) => {
+        const w = Math.round(e.nativeEvent.layout.width);
+        if (w !== plotW) setPlotW(w);
+      }}
+    >
+      {plotW > 0 ? (
+        <Animated.View style={[{ overflow: 'hidden' }, clipStyle]}>
+          <Svg width={plotW} height={60} viewBox="0 0 260 64" preserveAspectRatio="none">
+            <Line x1="0" y1="20" x2="260" y2="20" stroke="rgba(255,255,255,0.06)" strokeWidth={1} />
+            <Line x1="0" y1="42" x2="260" y2="42" stroke="rgba(255,255,255,0.06)" strokeWidth={1} />
+            <Path d={areaPath} fill="rgba(92, 230, 165, 0.2)" />
+            <Path d={linePath} stroke={Theme.mint} strokeWidth={2.4} fill="none" />
+            <Circle cx={256} cy={endY} r={7} fill="rgba(92, 230, 165, 0.25)" />
+            <Circle cx={256} cy={endY} r={3.5} fill="#e7fff3" />
+          </Svg>
+        </Animated.View>
+      ) : null}
+    </View>
+  );
+}
+
+function FaqAccordionItem({
+  question,
+  answer,
+  open,
+  onToggle,
+  borderTop,
+}: {
+  question: string;
+  answer: string;
+  open: boolean;
+  onToggle: () => void;
+  borderTop: boolean;
+}) {
+  const rot = useSharedValue(open ? 180 : 0);
+
+  useEffect(() => {
+    rot.value = withTiming(open ? 180 : 0, {
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [open, rot]);
+
+  const chevStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${rot.value}deg` }],
+  }));
+
+  return (
+    <View style={[styles.faqItem, borderTop && styles.faqBorder]}>
+      <Pressable onPress={onToggle} style={styles.faqHead}>
+        <Text style={styles.faqQ}>{question}</Text>
+        <Animated.View style={chevStyle}>
+          <ChevronDown size={17} color={open ? Theme.mint : Theme.textMuted} />
+        </Animated.View>
+      </Pressable>
+      {open ? (
+        <FadeInSection duration={220} offsetY={6}>
+          <Text style={styles.faqA}>{answer}</Text>
+        </FadeInSection>
+      ) : null}
+    </View>
   );
 }
 
@@ -106,6 +298,9 @@ export default function WelcomeScreen() {
   const router = useRouter();
   const scrollRef = useRef<ScrollView>(null);
   const demoYRef = useRef(0);
+  const modulesYRef = useRef(0);
+  const workflowYRef = useRef(0);
+  const faqYRef = useRef(0);
 
   const [demoTab, setDemoTab] = useState<DemoTab>('overview');
   const [role, setRole] = useState<DemoRole>('Administrator');
@@ -113,17 +308,11 @@ export default function WelcomeScreen() {
   const [pos, setPos] = useState<DemoPo[]>(INITIAL_POS);
   const [wasteLoggedCount, setWasteLoggedCount] = useState(0);
   const [expandedOpen, setExpandedOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [resetEpoch, setResetEpoch] = useState(0);
 
-  const wasteRate = useMemo(() => {
-    const base = 3.8 + wasteLoggedCount * 0.2;
-    return Number(base.toFixed(1));
-  }, [wasteLoggedCount]);
-
-  const weeklyTrend = useMemo(() => {
-    const base = 1.4 + wasteLoggedCount * 0.1;
-    return Number(base.toFixed(1));
-  }, [wasteLoggedCount]);
-
+  const wasteRate = useMemo(() => Number((3.8 + wasteLoggedCount * 0.2).toFixed(1)), [wasteLoggedCount]);
+  const weeklyTrend = useMemo(() => Number((1.4 + wasteLoggedCount * 0.1).toFixed(1)), [wasteLoggedCount]);
   const readiness = useMemo(() => {
     const receivedBonus = pos.filter((p) => p.status === 'Received').length - 1;
     return Math.min(99, 94 + receivedBonus * 2);
@@ -135,6 +324,7 @@ export default function WelcomeScreen() {
     setWarningDismissed(false);
     setPos(INITIAL_POS);
     setWasteLoggedCount(0);
+    setResetEpoch((n) => n + 1);
   };
 
   const togglePoReceived = (id: string) => {
@@ -148,20 +338,16 @@ export default function WelcomeScreen() {
     );
   };
 
-  const scrollToDemo = () => {
-    scrollRef.current?.scrollTo({
-      y: Math.max(0, demoYRef.current - 12),
-      animated: true,
-    });
+  const jumpTo = (y: number) => {
+    scrollRef.current?.scrollTo({ y: Math.max(0, y - 14), animated: true });
   };
 
-  const openOnboarding = () => {
-    void Linking.openURL('https://nutrikitchen.cv/onboarding');
+  const openUrl = (url: string) => {
+    void Linking.openURL(url);
   };
 
   const renderSandboxBody = (compact: boolean) => (
     <View style={styles.sandboxInner}>
-      {/* Browser chrome */}
       <View style={styles.chromeBar}>
         <View style={styles.dotsRow}>
           <View style={[styles.winDot, { backgroundColor: '#f87171' }]} />
@@ -175,10 +361,9 @@ export default function WelcomeScreen() {
         </View>
       </View>
 
-      {/* OS header */}
       <View style={styles.osHeader}>
         <View style={styles.osBrandLeft}>
-          <NutriKitchenMark size={30} variant="solid" />
+          <NutriKitchenMark size={32} variant="solid" glow />
           <View style={styles.osTitleCol}>
             <Text style={styles.osTitle}>NutriKitchen OS</Text>
             <Text style={styles.osSub} numberOfLines={1}>
@@ -197,7 +382,6 @@ export default function WelcomeScreen() {
         </AnimatedPressCard>
       </View>
 
-      {/* Role switcher (4 role views) */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -219,7 +403,6 @@ export default function WelcomeScreen() {
         })}
       </ScrollView>
 
-      {/* Interactive module tabs */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -243,7 +426,7 @@ export default function WelcomeScreen() {
 
       <View style={styles.sandboxContent}>
         {demoTab === 'overview' ? (
-          <>
+          <FadeInSection key={`ov-${resetEpoch}`} duration={280} offsetY={8} style={{ gap: 10 }}>
             {!warningDismissed ? (
               <Pressable
                 onPress={() => setWarningDismissed(true)}
@@ -259,23 +442,23 @@ export default function WelcomeScreen() {
 
             <View style={styles.kpiGrid}>
               <View style={styles.kpiTile}>
-                <Users size={13} color={Theme.textSecondary} />
+                <Users size={13} color={Theme.mint} />
                 <Text style={styles.kpiNum}>840</Text>
                 <Text style={styles.kpiLabel}>Students (14 Allergies)</Text>
               </View>
               <View style={styles.kpiTile}>
-                <ShieldCheck size={13} color={Theme.textSecondary} />
+                <ShieldCheck size={13} color={Theme.sky} />
                 <Text style={styles.kpiNum}>{readiness}%</Text>
                 <Text style={styles.kpiLabel}>Stock Readiness</Text>
               </View>
               <View style={styles.kpiTile}>
-                <Utensils size={13} color={Theme.textSecondary} />
+                <Utensils size={13} color={Theme.violet} />
                 <Text style={styles.kpiNum}>1,340</Text>
                 <Text style={styles.kpiLabel}>Planned Servings</Text>
               </View>
               <View style={styles.kpiTile}>
                 <View style={styles.kpiTopRow}>
-                  <Trash2 size={13} color={Theme.textSecondary} />
+                  <Trash2 size={13} color={Theme.warning} />
                   <Text style={styles.kpiGood}>
                     {wasteRate < 5 ? 'Under 5%' : 'Watch'}
                   </Text>
@@ -309,22 +492,17 @@ export default function WelcomeScreen() {
                   <Text style={styles.trendLabel}>Weekly Waste Trend</Text>
                   <Text style={styles.trendVal}>{weeklyTrend}%</Text>
                 </View>
-                <WasteTrendSparkline rate={weeklyTrend} />
+                <WasteTrendSparkline rate={weeklyTrend} animKey={`ov-${resetEpoch}`} />
               </View>
             </View>
-          </>
+          </FadeInSection>
         ) : null}
 
         {demoTab === 'students' ? (
-          <View style={styles.subListCard}>
-            <Text style={styles.subListHeader}>
-              Flagged Dietary Profiles (14 total)
-            </Text>
+          <FadeInSection key="st" duration={260} offsetY={8} style={styles.subListCard}>
+            <Text style={styles.subListHeader}>Flagged Dietary Profiles (14 total)</Text>
             {SAMPLE_STUDENTS.map((s, idx) => (
-              <View
-                key={s.name}
-                style={[styles.subListRow, idx > 0 && styles.subListBorder]}
-              >
+              <View key={s.name} style={[styles.subListRow, idx > 0 && styles.subListBorder]}>
                 <View style={styles.subListCol}>
                   <Text style={styles.subListTitle}>{s.name}</Text>
                   <Text style={styles.subListMeta}>{s.grade}</Text>
@@ -334,17 +512,14 @@ export default function WelcomeScreen() {
                 </View>
               </View>
             ))}
-          </View>
+          </FadeInSection>
         ) : null}
 
         {demoTab === 'inventory' ? (
-          <View style={styles.subListCard}>
+          <FadeInSection key="in" duration={260} offsetY={8} style={styles.subListCard}>
             <Text style={styles.subListHeader}>Live Pantry Watchlist</Text>
             {SAMPLE_INVENTORY.map((item, idx) => (
-              <View
-                key={item.name}
-                style={[styles.subListRow, idx > 0 && styles.subListBorder]}
-              >
+              <View key={item.name} style={[styles.subListRow, idx > 0 && styles.subListBorder]}>
                 <View style={styles.subListCol}>
                   <Text style={styles.subListTitle}>{item.name}</Text>
                   <Text style={styles.subListMeta}>{item.stock}</Text>
@@ -370,17 +545,14 @@ export default function WelcomeScreen() {
                 </View>
               </View>
             ))}
-          </View>
+          </FadeInSection>
         ) : null}
 
         {demoTab === 'menus' ? (
-          <View style={styles.subListCard}>
+          <FadeInSection key="mn" duration={260} offsetY={8} style={styles.subListCard}>
             <Text style={styles.subListHeader}>Today&apos;s Meal Plan</Text>
             {SAMPLE_MENUS.map((m, idx) => (
-              <View
-                key={m.slot}
-                style={[styles.subListRow, idx > 0 && styles.subListBorder]}
-              >
+              <View key={m.slot} style={[styles.subListRow, idx > 0 && styles.subListBorder]}>
                 <View style={styles.subListCol}>
                   <Text style={styles.menuSlot}>{m.slot.toUpperCase()}</Text>
                   <Text style={styles.subListTitle}>{m.title}</Text>
@@ -389,11 +561,11 @@ export default function WelcomeScreen() {
                 <Text style={styles.servingsBadge}>{m.servings}</Text>
               </View>
             ))}
-          </View>
+          </FadeInSection>
         ) : null}
 
         {demoTab === 'orders' ? (
-          <View style={styles.subListCard}>
+          <FadeInSection key="po" duration={260} offsetY={8} style={styles.subListCard}>
             <Text style={styles.subListHeader}>
               Purchase Orders ({role === 'Viewer' ? 'read-only view' : 'tap to toggle'})
             </Text>
@@ -409,34 +581,23 @@ export default function WelcomeScreen() {
                   </Text>
                   <Text style={styles.subListMeta}>{po.items}</Text>
                 </View>
-                <View
-                  style={[
-                    styles.poPill,
-                    po.status === 'Received' ? styles.tagOk : styles.tagWarn,
-                  ]}
-                >
+                <View style={[styles.poPill, po.status === 'Received' ? styles.tagOk : styles.tagWarn]}>
                   {po.status === 'Received' ? (
                     <CheckCircle2 size={11} color={Theme.mint} />
                   ) : (
                     <ClipboardList size={11} color={Theme.warning} />
                   )}
-                  <Text
-                    style={
-                      po.status === 'Received'
-                        ? styles.tagOkText
-                        : styles.tagWarnText
-                    }
-                  >
+                  <Text style={po.status === 'Received' ? styles.tagOkText : styles.tagWarnText}>
                     {po.status}
                   </Text>
                 </View>
               </Pressable>
             ))}
-          </View>
+          </FadeInSection>
         ) : null}
 
         {demoTab === 'waste' ? (
-          <View style={styles.subListCard}>
+          <FadeInSection key="ws" duration={260} offsetY={8} style={styles.subListCard}>
             <Text style={styles.subListHeader}>Daily Food Waste Sandbox</Text>
             <View style={styles.wasteBox}>
               <Text style={styles.kpiNum}>{wasteRate}%</Text>
@@ -446,10 +607,7 @@ export default function WelcomeScreen() {
               <AnimatedPressCard
                 disabled={role === 'Viewer'}
                 onPress={() => setWasteLoggedCount((c) => c + 1)}
-                style={[
-                  styles.logWasteBtn,
-                  role === 'Viewer' && styles.btnDisabled,
-                ]}
+                style={[styles.logWasteBtn, role === 'Viewer' && styles.btnDisabled]}
               >
                 <Trash2 size={13} color={Theme.onMint} />
                 <Text style={styles.logWasteText}>
@@ -457,12 +615,11 @@ export default function WelcomeScreen() {
                 </Text>
               </AnimatedPressCard>
             </View>
-            <WasteTrendSparkline rate={weeklyTrend} />
-          </View>
+            <WasteTrendSparkline rate={weeklyTrend} animKey={`ws-${wasteLoggedCount}`} />
+          </FadeInSection>
         ) : null}
       </View>
 
-      {/* Footer */}
       <View style={styles.osFooter}>
         <Text style={styles.osFooterLeft}>Sample school workspace</Text>
         <Pressable
@@ -483,16 +640,22 @@ export default function WelcomeScreen() {
     <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
       <AnimatedGridBackground />
 
-      {/* Top Navigation Bar */}
+      {/* Crisp Glass Top Navigation */}
       <View style={styles.topNav}>
         <View style={styles.navBrand}>
-          <NutriKitchenMark size={26} variant="subtle" />
+          <NutriKitchenMark size={26} variant="subtle" glow />
           <Text style={styles.navWordmark}>NutriKitchen</Text>
         </View>
 
-        <View style={styles.navActions}>
-          <Pressable onPress={scrollToDemo} hitSlop={8}>
-            <Text style={styles.navGhost}>Demo</Text>
+        <View style={styles.navLinks}>
+          <Pressable onPress={() => jumpTo(demoYRef.current)} hitSlop={6}>
+            <Text style={styles.navLinkText}>Demo</Text>
+          </Pressable>
+          <Pressable onPress={() => jumpTo(modulesYRef.current)} hitSlop={6}>
+            <Text style={styles.navLinkText}>Modules</Text>
+          </Pressable>
+          <Pressable onPress={() => jumpTo(faqYRef.current)} hitSlop={6}>
+            <Text style={styles.navLinkText}>FAQs</Text>
           </Pressable>
           <AnimatedPressCard
             onPress={() => router.push('/(auth)/login' as Href)}
@@ -509,7 +672,7 @@ export default function WelcomeScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Hero Block */}
+        {/* HERO */}
         <FadeInSection delay={40} style={styles.heroBlock}>
           <View style={styles.previewPill}>
             <PulseDot color={Theme.mint} size={6} />
@@ -525,16 +688,13 @@ export default function WelcomeScreen() {
           </Text>
 
           <View style={styles.ctaRow}>
-            <AnimatedPressCard
-              onPress={scrollToDemo}
-              style={styles.ctaPrimary}
-            >
+            <ShimmerCta onPress={() => jumpTo(demoYRef.current)}>
               <Text style={styles.ctaPrimaryText}>Try live demo</Text>
               <ArrowRight size={15} color={Theme.onMint} />
-            </AnimatedPressCard>
+            </ShimmerCta>
 
             <AnimatedPressCard
-              onPress={openOnboarding}
+              onPress={() => openUrl('https://nutrikitchen.cv/onboarding')}
               style={styles.ctaSecondary}
             >
               <Text style={styles.ctaSecondaryText}>Set up school</Text>
@@ -555,15 +715,278 @@ export default function WelcomeScreen() {
           </Text>
         </FadeInSection>
 
-        {/* Interactive NutriKitchen OS Frame */}
+        {/* INTERACTIVE DEMO */}
         <View
           onLayout={(e) => {
             demoYRef.current = e.nativeEvent.layout.y;
           }}
         >
-          <FadeInSection delay={160} style={styles.sandboxFrame}>
+          <FadeInSection delay={140} style={styles.sandboxFrame}>
             {renderSandboxBody(true)}
           </FadeInSection>
+        </View>
+
+        {/* MODULES */}
+        <View
+          style={styles.sectionBlock}
+          onLayout={(e) => {
+            modulesYRef.current = e.nativeEvent.layout.y;
+          }}
+        >
+          <FadeInSection delay={60} style={styles.sectionHead}>
+            <Text style={styles.eyebrow}>MODULES</Text>
+            <Text style={styles.sectionTitle}>Built for daily service</Text>
+            <Text style={styles.sectionSub}>
+              Six core workflows kitchen staff and admins check every morning.
+            </Text>
+          </FadeInSection>
+
+          <View style={styles.modulesGrid}>
+            {MODULES.map((mod, idx) => {
+              const Icon = mod.icon;
+              return (
+                <FadeInSection
+                  key={mod.key}
+                  delay={80 + idx * 45}
+                  style={styles.moduleCardOuter}
+                >
+                  <AnimatedPressCard
+                    onPress={() => jumpTo(demoYRef.current)}
+                    style={styles.moduleCard}
+                  >
+                    <View style={styles.moduleTop}>
+                      <View
+                        style={[
+                          styles.modIconBox,
+                          { backgroundColor: mod.bg, borderColor: mod.border },
+                        ]}
+                      >
+                        <Icon size={16} color={mod.tone} />
+                      </View>
+                      <Text style={[styles.modTag, { color: mod.tone }]}>{mod.tag}</Text>
+                    </View>
+                    <Text style={styles.modTitle}>{mod.title}</Text>
+                    <Text style={styles.modDesc}>{mod.desc}</Text>
+                  </AnimatedPressCard>
+                </FadeInSection>
+              );
+            })}
+          </View>
+
+          <AnimatedPressCard
+            onPress={() => jumpTo(demoYRef.current)}
+            style={styles.exploreBtn}
+          >
+            <Text style={styles.exploreBtnText}>Explore modules</Text>
+            <ArrowRight size={14} color={Theme.mint} />
+          </AnimatedPressCard>
+        </View>
+
+        {/* WORKFLOW */}
+        <View
+          style={styles.sectionBlock}
+          onLayout={(e) => {
+            workflowYRef.current = e.nativeEvent.layout.y;
+          }}
+        >
+          <FadeInSection delay={60} style={styles.sectionHead}>
+            <Text style={styles.eyebrow}>WORKFLOW</Text>
+            <Text style={styles.sectionTitle}>Four steps from setup to service</Text>
+          </FadeInSection>
+
+          <View style={styles.timelineCard}>
+            <View pointerEvents="none" style={styles.timelineRail} />
+            {WORKFLOW_STEPS.map((step, idx) => (
+              <FadeInSection
+                key={step.num}
+                delay={70 + idx * 55}
+                style={[styles.stepRow, idx > 0 && styles.stepGap]}
+              >
+                <View style={styles.stepBadge}>
+                  <Text style={styles.stepBadgeText}>{step.num}</Text>
+                </View>
+                <View style={styles.stepBody}>
+                  <Text style={styles.stepTitle}>{step.title}</Text>
+                  <Text style={styles.stepDesc}>{step.desc}</Text>
+                </View>
+              </FadeInSection>
+            ))}
+          </View>
+        </View>
+
+        {/* ABOUT + RECENT UPDATES */}
+        <View style={styles.sectionBlock}>
+          <FadeInSection delay={60} style={styles.aboutCard}>
+            <Text style={styles.eyebrow}>ABOUT</Text>
+            <Text style={styles.sectionTitle}>Why NutriKitchen</Text>
+            <Text style={styles.aboutBody}>
+              Allergies, weekly menus, vendor prices, and leftovers belong in one
+              workspace, not four disconnected sheets. Active early build{'\u2014'}
+              feedback is welcome.
+            </Text>
+
+            <View style={styles.aboutMetaRow}>
+              <Pressable
+                onPress={() => openUrl('mailto:care@nutrikitchen.cv')}
+                style={styles.mailChip}
+              >
+                <Mail size={12} color={Theme.mint} />
+                <Text style={styles.mailChipText}>care@nutrikitchen.cv</Text>
+              </Pressable>
+              <Text style={styles.versionText}>
+                Yogesh Medikonda {'\u00B7'} v0.2
+              </Text>
+            </View>
+          </FadeInSection>
+
+          <FadeInSection delay={110} style={styles.updatesCard}>
+            <View style={styles.updatesHead}>
+              <Sparkles size={14} color={Theme.mint} />
+              <Text style={styles.eyebrowMint}>RECENT UPDATES</Text>
+            </View>
+            {RECENT_UPDATES.map((u, idx) => (
+              <View key={u} style={[styles.updateRow, idx > 0 && styles.updateBorder]}>
+                <View style={styles.updateDot} />
+                <Text style={styles.updateText}>{u}</Text>
+              </View>
+            ))}
+          </FadeInSection>
+        </View>
+
+        {/* FAQ */}
+        <View
+          style={styles.sectionBlock}
+          onLayout={(e) => {
+            faqYRef.current = e.nativeEvent.layout.y;
+          }}
+        >
+          <FadeInSection delay={60} style={styles.sectionHead}>
+            <Text style={styles.eyebrow}>FAQ</Text>
+            <Text style={styles.sectionTitle}>Plain answers</Text>
+          </FadeInSection>
+
+          <View style={styles.faqCard}>
+            {FAQS.map((item, idx) => (
+              <FaqAccordionItem
+                key={item.q}
+                question={item.q}
+                answer={item.a}
+                open={openFaq === idx}
+                onToggle={() => setOpenFaq((cur) => (cur === idx ? null : idx))}
+                borderTop={idx > 0}
+              />
+            ))}
+          </View>
+        </View>
+
+        {/* BOTTOM CTA */}
+        <FadeInSection delay={60} style={styles.bottomCta}>
+          <Text style={styles.bottomCtaTitle}>
+            Try the live demo or request a sandbox.
+          </Text>
+          <Text style={styles.bottomCtaSub}>
+            Test every module in the browser, or share your school details to get started.
+          </Text>
+          <View style={styles.ctaRow}>
+            <ShimmerCta onPress={() => jumpTo(demoYRef.current)}>
+              <Text style={styles.ctaPrimaryText}>Try live demo</Text>
+              <ArrowRight size={15} color={Theme.onMint} />
+            </ShimmerCta>
+            <AnimatedPressCard
+              onPress={() => openUrl('https://nutrikitchen.cv/onboarding')}
+              style={styles.ctaSecondary}
+            >
+              <Text style={styles.ctaSecondaryText}>Set up school</Text>
+              <ExternalLink size={13} color={Theme.textSecondary} />
+            </AnimatedPressCard>
+          </View>
+        </FadeInSection>
+
+        {/* FOOTER */}
+        <View style={styles.footer}>
+          <View style={styles.footerBrandRow}>
+            <NutriKitchenMark size={30} variant="solid" />
+            <Text style={styles.footerWordmark}>NutriKitchen</Text>
+          </View>
+
+          <Text style={styles.footerBlurb}>
+            Early preview product by Ricoz Innovation (FIRSTRICOZ PRIVATE LIMITED)
+            for school meal planning, stock alerts, and waste logs. Not a full
+            production release yet.
+          </Text>
+
+          <View style={styles.footerLinksRow}>
+            <Pressable onPress={() => openUrl('mailto:care@nutrikitchen.cv')}>
+              <Text style={styles.footerLinkMint}>care@nutrikitchen.cv</Text>
+            </Pressable>
+            <Text style={styles.footerSep}>{'\u00B7'}</Text>
+            <Pressable onPress={() => openUrl('https://ricoz.in')}>
+              <Text style={styles.footerLink}>ricoz.in</Text>
+            </Pressable>
+            <Text style={styles.footerSep}>{'\u00B7'}</Text>
+            <Pressable onPress={() => openUrl('https://innovation.ricoz.in')}>
+              <Text style={styles.footerLink}>innovation.ricoz.in</Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.footerCols}>
+            <View style={styles.footerCol}>
+              <Text style={styles.footerColHead}>COMPANY</Text>
+              <Pressable onPress={() => openUrl('https://nutrikitchen.cv')}>
+                <Text style={styles.footerColLink}>About</Text>
+              </Pressable>
+              <Pressable onPress={() => openUrl('https://nutrikitchen.cv')}>
+                <Text style={styles.footerColLink}>Careers</Text>
+              </Pressable>
+              <Pressable onPress={() => openUrl('https://nutrikitchen.cv')}>
+                <Text style={styles.footerColLink}>Clients &amp; Partners</Text>
+              </Pressable>
+              <Pressable onPress={() => openUrl('https://nutrikitchen.cv')}>
+                <Text style={styles.footerColLink}>Reviews</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.footerCol}>
+              <Text style={styles.footerColHead}>PRODUCT</Text>
+              <Pressable onPress={() => jumpTo(modulesYRef.current)}>
+                <Text style={styles.footerColLink}>Modules</Text>
+              </Pressable>
+              <Pressable onPress={() => jumpTo(demoYRef.current)}>
+                <Text style={styles.footerColLink}>Interactive demo</Text>
+              </Pressable>
+              <Pressable onPress={() => jumpTo(workflowYRef.current)}>
+                <Text style={styles.footerColLink}>Workflow</Text>
+              </Pressable>
+              <Pressable onPress={() => jumpTo(faqYRef.current)}>
+                <Text style={styles.footerColLink}>FAQs</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.footerCol}>
+              <Text style={styles.footerColHead}>ACCESS</Text>
+              <Pressable onPress={() => router.push('/(auth)/login' as Href)}>
+                <Text style={styles.footerColLink}>Staff login</Text>
+              </Pressable>
+              <Pressable onPress={() => openUrl('https://nutrikitchen.cv/onboarding')}>
+                <Text style={styles.footerColLink}>Set up school</Text>
+              </Pressable>
+              <Pressable onPress={() => openUrl('mailto:care@nutrikitchen.cv')}>
+                <Text style={styles.footerColLink}>Contact</Text>
+              </Pressable>
+              <Pressable onPress={() => openUrl('https://nutrikitchen.cv')}>
+                <Text style={styles.footerColLink}>Privacy &amp; Terms</Text>
+              </Pressable>
+            </View>
+          </View>
+
+          <View style={styles.legalBlock}>
+            <Text style={styles.legalLine}>
+              {'\u00A9'} 2027 NutriKitchen {'\u00B7'} Ricoz Innovation (FIRSTRICOZ PRIVATE LIMITED).
+            </Text>
+            <Text style={styles.legalMuted}>
+              CIN: U72900DL2021PTC384199 {'\u00B7'} Lodha Signet 1, Unit 815, Premier Colony Ground, Manpada, Kalyan
+            </Text>
+          </View>
         </View>
       </ScrollView>
 
@@ -597,8 +1020,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: 11,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
-    backgroundColor: 'rgba(10, 10, 11, 0.85)',
+    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(10, 10, 11, 0.86)',
+    zIndex: 10,
   },
   navBrand: {
     flexDirection: 'row',
@@ -611,85 +1035,76 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '700',
   },
-  navActions: {
+  navLinks: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 11,
   },
-  navGhost: {
+  navLinkText: {
     color: Theme.textSecondary,
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '600',
   },
   navLoginBtn: {
     backgroundColor: Theme.mint,
     borderRadius: Radius.sm,
-    paddingHorizontal: 13,
+    paddingHorizontal: 12,
     paddingVertical: 7,
   },
   navLoginText: {
     color: Theme.onMint,
-    fontSize: 12.5,
+    fontSize: 12,
     fontWeight: '800',
   },
   scrollContent: {
     paddingHorizontal: Spacing.three,
     paddingTop: Spacing.four,
     paddingBottom: Spacing.five,
-    gap: 24,
+    gap: 28,
   },
   heroBlock: {
     gap: 14,
-    paddingTop: 6,
+    paddingTop: 10,
   },
   previewPill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(18, 18, 20, 0.9)',
+    backgroundColor: 'rgba(18, 18, 22, 0.92)',
     borderWidth: 1,
-    borderColor: Theme.border,
+    borderColor: 'rgba(92, 230, 165, 0.28)',
     borderRadius: Radius.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
+    paddingHorizontal: 13,
+    paddingVertical: 6,
   },
   previewPillText: {
     color: Theme.text,
     fontSize: 10.5,
     fontWeight: '700',
-    letterSpacing: 1.1,
+    letterSpacing: 1.2,
   },
   heroTitle: {
     color: Theme.text,
     fontFamily: Fonts?.serif,
-    fontSize: 48,
-    lineHeight: 52,
+    fontSize: 52,
+    lineHeight: 56,
     fontWeight: '700',
-    letterSpacing: -1,
+    letterSpacing: -1.1,
   },
   heroMint: {
     color: Theme.mint,
   },
   heroSubtitle: {
-    color: Theme.textSecondary,
-    fontSize: 16,
-    lineHeight: 23,
+    color: '#c4c4cc',
+    fontSize: 16.5,
+    lineHeight: 24,
   },
   ctaRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
     marginTop: 4,
-  },
-  ctaPrimary: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: Theme.mint,
-    borderRadius: Radius.sm,
-    paddingHorizontal: 18,
-    paddingVertical: 12,
   },
   ctaPrimaryText: {
     color: Theme.onMint,
@@ -700,9 +1115,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    backgroundColor: Theme.surface,
+    backgroundColor: 'rgba(20, 20, 24, 0.94)',
     borderWidth: 1,
-    borderColor: Theme.border,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
     borderRadius: Radius.sm,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -715,11 +1130,11 @@ const styles = StyleSheet.create({
   staffTextLink: {
     alignSelf: 'flex-start',
     borderBottomWidth: 1,
-    borderBottomColor: Theme.textMuted,
+    borderBottomColor: 'rgba(255, 255, 255, 0.35)',
     paddingBottom: 2,
   },
   staffTextLinkLabel: {
-    color: Theme.textSecondary,
+    color: '#d4d4d8',
     fontSize: 13.5,
     fontWeight: '600',
   },
@@ -731,9 +1146,15 @@ const styles = StyleSheet.create({
   sandboxFrame: {
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: '#2a2a2f',
-    backgroundColor: 'rgba(14, 14, 16, 0.96)',
+    borderColor: 'rgba(92, 230, 165, 0.24)',
+    borderTopColor: 'rgba(92, 230, 165, 0.42)',
+    backgroundColor: 'rgba(13, 13, 16, 0.96)',
     overflow: 'hidden',
+    shadowColor: Theme.mint,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.16,
+    shadowRadius: 24,
+    elevation: 10,
   },
   sandboxInner: {
     gap: 0,
@@ -746,7 +1167,7 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderBottomWidth: 1,
     borderBottomColor: Theme.border,
-    backgroundColor: '#111113',
+    backgroundColor: '#101013',
   },
   dotsRow: {
     flexDirection: 'row',
@@ -803,7 +1224,7 @@ const styles = StyleSheet.create({
     gap: 5,
     borderWidth: 1,
     borderColor: Theme.border,
-    backgroundColor: Theme.surface,
+    backgroundColor: Theme.surfaceElevated,
     borderRadius: Radius.sm,
     paddingHorizontal: 9,
     paddingVertical: 5,
@@ -898,7 +1319,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     backgroundColor: Theme.surface,
     borderWidth: 1,
-    borderColor: Theme.border,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: Radius.md,
     padding: 11,
     gap: 3,
@@ -915,7 +1336,7 @@ const styles = StyleSheet.create({
   },
   kpiNum: {
     color: Theme.text,
-    fontSize: 21,
+    fontSize: 22,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
     marginTop: 2,
@@ -930,7 +1351,7 @@ const styles = StyleSheet.create({
   infoPanel: {
     backgroundColor: Theme.surface,
     borderWidth: 1,
-    borderColor: Theme.border,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: Radius.md,
     padding: 12,
     gap: 5,
@@ -973,9 +1394,14 @@ const styles = StyleSheet.create({
   },
   trendVal: {
     color: Theme.mint,
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
+  },
+  sparkContainer: {
+    width: '100%',
+    height: 60,
+    marginTop: 2,
   },
   subListCard: {
     backgroundColor: Theme.surface,
@@ -1112,7 +1538,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderTopWidth: 1,
     borderTopColor: Theme.border,
-    backgroundColor: '#111113',
+    backgroundColor: '#101013',
   },
   osFooterLeft: {
     color: Theme.textMuted,
@@ -1127,6 +1553,369 @@ const styles = StyleSheet.create({
     color: Theme.mint,
     fontSize: 12,
     fontWeight: '700',
+  },
+  sectionBlock: {
+    gap: 12,
+  },
+  sectionHead: {
+    gap: 4,
+  },
+  eyebrow: {
+    color: Theme.textMuted,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+  },
+  eyebrowMint: {
+    color: Theme.mint,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+  },
+  sectionTitle: {
+    color: Theme.text,
+    fontFamily: Fonts?.serif,
+    fontSize: 27,
+    lineHeight: 32,
+    fontWeight: '700',
+    letterSpacing: -0.4,
+  },
+  sectionSub: {
+    color: Theme.textSecondary,
+    fontSize: 13.5,
+    lineHeight: 20,
+  },
+  modulesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  moduleCardOuter: {
+    width: '48.3%',
+    flexGrow: 1,
+  },
+  moduleCard: {
+    flex: 1,
+    backgroundColor: 'rgba(18, 18, 22, 0.92)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderTopColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: Radius.lg,
+    padding: 13,
+    gap: 7,
+    minHeight: 146,
+  },
+  moduleTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
+  modIconBox: {
+    width: 32,
+    height: 32,
+    borderRadius: Radius.sm,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modTag: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.7,
+  },
+  modTitle: {
+    color: Theme.text,
+    fontSize: 14,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  modDesc: {
+    color: Theme.textSecondary,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  exploreBtn: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    borderWidth: 1,
+    borderColor: Theme.mintBorder,
+    backgroundColor: Theme.mintMuted,
+    borderRadius: Radius.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  exploreBtnText: {
+    color: Theme.mint,
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  timelineCard: {
+    position: 'relative',
+    backgroundColor: 'rgba(18, 18, 22, 0.92)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.09)',
+    borderTopColor: 'rgba(92, 230, 165, 0.25)',
+    borderRadius: Radius.lg,
+    padding: 16,
+  },
+  timelineRail: {
+    position: 'absolute',
+    left: 33,
+    top: 32,
+    bottom: 32,
+    width: 1.5,
+    backgroundColor: 'rgba(92, 230, 165, 0.28)',
+  },
+  stepRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  stepGap: {
+    marginTop: 18,
+  },
+  stepBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    backgroundColor: '#0e1e16',
+    borderWidth: 1,
+    borderColor: Theme.mintBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepBadgeText: {
+    color: Theme.mint,
+    fontSize: 12,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
+  stepBody: {
+    flex: 1,
+    gap: 3,
+  },
+  stepTitle: {
+    color: Theme.text,
+    fontSize: 14.5,
+    fontWeight: '800',
+  },
+  stepDesc: {
+    color: Theme.textSecondary,
+    fontSize: 12.5,
+    lineHeight: 18,
+  },
+  aboutCard: {
+    backgroundColor: 'rgba(18, 18, 22, 0.92)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.09)',
+    borderTopColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: Radius.lg,
+    padding: 16,
+    gap: 8,
+  },
+  aboutBody: {
+    color: Theme.textSecondary,
+    fontSize: 13.5,
+    lineHeight: 20,
+  },
+  aboutMetaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 4,
+  },
+  mailChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: Theme.mintBorder,
+    backgroundColor: Theme.mintMuted,
+    borderRadius: Radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  mailChipText: {
+    color: Theme.mint,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  versionText: {
+    color: Theme.textMuted,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  updatesCard: {
+    backgroundColor: 'rgba(16, 22, 19, 0.94)',
+    borderWidth: 1,
+    borderColor: Theme.mintBorder,
+    borderRadius: Radius.lg,
+    padding: 15,
+    gap: 8,
+  },
+  updatesHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    marginBottom: 2,
+  },
+  updateRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 9,
+    paddingTop: 8,
+  },
+  updateBorder: {
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(92, 230, 165, 0.14)',
+  },
+  updateDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: Theme.mint,
+    marginTop: 6,
+  },
+  updateText: {
+    flex: 1,
+    color: '#d9f5e6',
+    fontSize: 12.5,
+    lineHeight: 18,
+  },
+  faqCard: {
+    backgroundColor: 'rgba(18, 18, 22, 0.92)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.09)',
+    borderRadius: Radius.lg,
+    overflow: 'hidden',
+  },
+  faqItem: {
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    gap: 8,
+  },
+  faqBorder: {
+    borderTopWidth: 1,
+    borderTopColor: Theme.border,
+  },
+  faqHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  faqQ: {
+    flex: 1,
+    color: Theme.text,
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
+  faqA: {
+    color: Theme.textSecondary,
+    fontSize: 12.5,
+    lineHeight: 18,
+  },
+  bottomCta: {
+    backgroundColor: 'rgba(14, 24, 19, 0.95)',
+    borderWidth: 1,
+    borderColor: Theme.mintBorder,
+    borderRadius: Radius.lg,
+    padding: 18,
+    gap: 10,
+  },
+  bottomCtaTitle: {
+    color: Theme.text,
+    fontFamily: Fonts?.serif,
+    fontSize: 24,
+    lineHeight: 29,
+    fontWeight: '700',
+  },
+  bottomCtaSub: {
+    color: Theme.textSecondary,
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  footer: {
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.1)',
+    paddingTop: 22,
+    gap: 14,
+  },
+  footerBrandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  footerWordmark: {
+    color: Theme.text,
+    fontFamily: Fonts?.serif,
+    fontSize: 20,
+    fontWeight: '700',
+  },
+  footerBlurb: {
+    color: Theme.textSecondary,
+    fontSize: 12.5,
+    lineHeight: 18,
+  },
+  footerLinksRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+  },
+  footerLinkMint: {
+    color: Theme.mint,
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  footerLink: {
+    color: Theme.textSecondary,
+    fontSize: 12.5,
+    fontWeight: '600',
+  },
+  footerSep: {
+    color: Theme.textMuted,
+  },
+  footerCols: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 20,
+    paddingTop: 4,
+  },
+  footerCol: {
+    minWidth: 96,
+    gap: 7,
+  },
+  footerColHead: {
+    color: Theme.textMuted,
+    fontSize: 10.5,
+    fontWeight: '800',
+    letterSpacing: 0.9,
+    marginBottom: 2,
+  },
+  footerColLink: {
+    color: '#d4d4d8',
+    fontSize: 12.5,
+  },
+  legalBlock: {
+    borderTopWidth: 1,
+    borderTopColor: Theme.border,
+    paddingTop: 12,
+    gap: 4,
+  },
+  legalLine: {
+    color: Theme.textSecondary,
+    fontSize: 11.5,
+    fontWeight: '600',
+  },
+  legalMuted: {
+    color: Theme.textMuted,
+    fontSize: 11,
+    lineHeight: 16,
   },
   modalSafe: {
     flex: 1,

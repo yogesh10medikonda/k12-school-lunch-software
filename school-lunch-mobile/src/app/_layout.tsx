@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   NutriKitchenMark,
   NutriSplashOverlay,
+  ObsidianAmbientOverlay,
   PulseDot,
 } from '@/components/nutrikitchen-motion';
 import { Theme } from '@/constants/theme';
@@ -32,6 +33,8 @@ function RootLayoutNav() {
   const { isAuthenticated, isLoading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+  const segList = segments as readonly string[];
+  const isWelcomeScreen = segList[0] === '(auth)' && segList[1] === 'welcome';
 
   useEffect(() => {
     if (!isLoading) {
@@ -165,6 +168,7 @@ function RootLayoutNav() {
         </Stack>
       )}
 
+      {!isWelcomeScreen ? <ObsidianAmbientOverlay /> : null}
       <NutriSplashOverlay ready={!isLoading} />
     </View>
   );
