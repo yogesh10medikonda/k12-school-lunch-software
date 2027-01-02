@@ -1,6 +1,4 @@
-import { HeroSideStars } from '../components/HeroSideStars';
 import { ThemeModeController } from '../components/ThemeModeController';
-import './obsidian-motion.css';
 import type { Metadata, Viewport } from 'next';
 import { Fraunces } from 'next/font/google';
 import { Providers } from './providers';
@@ -70,7 +68,7 @@ export default function RootLayout({
         <script
           id="nk-theme-init"
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var lp=(location.pathname||'/').toLowerCase();var pg='dashboard';if(lp==='/'||lp==='')pg='landing';else if(lp.indexOf('/login')!==-1||lp.indexOf('/signin')!==-1||lp.indexOf('/sign-in')!==-1||lp.indexOf('/register')!==-1||lp.indexOf('/onboarding')!==-1||lp.indexOf('/forgot')!==-1||lp.indexOf('/reset')!==-1||lp.indexOf('/auth')!==-1)pg='auth';else if(/^\\/(about|blog|careers|clients|contact|faqs|privacy-terms|services|testimonials)(\\/|$)/.test(lp))pg='marketing';var t=localStorage.getItem('nk-theme');if(t!=='light'&&t!=='dark')t='dark';var r=document.documentElement;r.setAttribute('data-theme',t);r.setAttribute('data-nk-theme',t);r.setAttribute('data-nk-route',pg==='landing'?'landing':'app');r.setAttribute('data-nk-page',pg);r.classList.toggle('dark',t==='dark');r.classList.toggle('light',t==='light');r.classList.toggle('nk-dark',t==='dark');r.classList.toggle('nk-light',t==='light');}catch(e){}})();`,
+            __html: `(function(){try{var lp=(location.pathname||'/').toLowerCase();var pg='dashboard';if(lp==='/'||lp==='')pg='landing';else if(lp.indexOf('/super-admin/login')===0||lp.indexOf('/login')===0||lp.indexOf('/signin')===0||lp.indexOf('/sign-in')===0||lp.indexOf('/register')===0||lp.indexOf('/onboarding')===0||lp.indexOf('/forgot')===0||lp.indexOf('/reset')===0||lp.indexOf('/auth')===0)pg='auth';else{var pub=['/about','/blog','/careers','/clients','/contact','/faqs','/privacy-terms','/services','/testimonials','/demo'];for(var i=0;i<pub.length;i++){if(lp===pub[i]||lp.indexOf(pub[i]+'/')===0){pg='public';break;}}}var t='dark';if(pg==='dashboard'){var s=localStorage.getItem('nk-theme');if(s==='light'||s==='dark')t=s;}var r=document.documentElement;r.setAttribute('data-theme',t);r.setAttribute('data-nk-theme',t);r.setAttribute('data-nk-page',pg);r.classList.toggle('dark',t==='dark');r.classList.toggle('light',t==='light');r.classList.toggle('nk-dark',t==='dark');r.classList.toggle('nk-light',t==='light');}catch(e){}})();`,
           }}
         />
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4812463068278575" crossOrigin="anonymous"></script>
@@ -78,7 +76,6 @@ export default function RootLayout({
       <body className="isolate flex min-h-[100dvh] w-full flex-col overflow-x-clip bg-[#070707] font-sans text-stone-100">
         <ObsidianBackdrop />
         <ThemeModeController />
-        <HeroSideStars />
         <Providers>
           {children}
           <CommandPalette />

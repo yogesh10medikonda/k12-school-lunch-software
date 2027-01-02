@@ -7,7 +7,7 @@ export type NkTheme = 'dark' | 'light';
 
 const STORAGE_KEY = 'nk-theme';
 
-const MARKETING_PREFIXES = [
+const PUBLIC_PREFIXES = [
   '/about',
   '/blog',
   '/careers',
@@ -17,26 +17,30 @@ const MARKETING_PREFIXES = [
   '/privacy-terms',
   '/services',
   '/testimonials',
+  '/demo',
 ];
 
-function classifyPage(pathname: string): 'landing' | 'marketing' | 'auth' | 'dashboard' {
+const AUTH_PREFIXES = [
+  '/super-admin/login',
+  '/login',
+  '/signin',
+  '/sign-in',
+  '/register',
+  '/onboarding',
+  '/forgot',
+  '/reset',
+  '/auth',
+];
+
+function classifyPage(pathname: string): 'landing' | 'public' | 'auth' | 'dashboard' {
   const lp = (pathname || '/').toLowerCase();
   if (lp === '/' || lp === '') return 'landing';
-  if (
-    lp.indexOf('/login') !== -1 ||
-    lp.indexOf('/signin') !== -1 ||
-    lp.indexOf('/sign-in') !== -1 ||
-    lp.indexOf('/register') !== -1 ||
-    lp.indexOf('/onboarding') !== -1 ||
-    lp.indexOf('/forgot') !== -1 ||
-    lp.indexOf('/reset') !== -1 ||
-    lp.indexOf('/auth') !== -1
-  ) {
-    return 'auth';
+  for (let i = 0; i < AUTH_PREFIXES.length; i++) {
+    if (lp.indexOf(AUTH_PREFIXES[i]) === 0) return 'auth';
   }
-  for (let i = 0; i < MARKETING_PREFIXES.length; i++) {
-    const p = MARKETING_PREFIXES[i];
-    if (lp === p || lp.indexOf(p + '/') === 0) return 'marketing';
+  for (let i = 0; i < PUBLIC_PREFIXES.length; i++) {
+    const p = PUBLIC_PREFIXES[i];
+    if (lp === p || lp.indexOf(p + '/') === 0) return 'public';
   }
   return 'dashboard';
 }
@@ -54,43 +58,57 @@ function readStoredTheme(): NkTheme {
 function applyTheme(pathname: string, theme: NkTheme) {
   const root = document.documentElement;
   const page = classifyPage(pathname);
-  root.setAttribute('data-theme', theme);
-  root.setAttribute('data-nk-theme', theme);
-  root.setAttribute('data-nk-route', page === 'landing' ? 'landing' : 'app');
+  const active: NkTheme = page === 'dashboard' ? theme : 'dark';
+
+  root.setAttribute('data-theme', active);
+  root.setAttribute('data-nk-theme', active);
   root.setAttribute('data-nk-page', page);
-  root.classList.toggle('dark', theme === 'dark');
-  root.classList.toggle('light', theme === 'light');
-  root.classList.toggle('nk-dark', theme === 'dark');
-  root.classList.toggle('nk-light', theme === 'light');
+  root.classList.toggle('dark', active === 'dark');
+  root.classList.toggle('light', active === 'light');
+  root.classList.toggle('nk-dark', active === 'dark');
+  root.classList.toggle('nk-light', active === 'light');
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', theme === 'dark' ? '#07090d' : '#f4f7f9');
+    meta.setAttribute('content', active === 'dark' ? '#070707' : '#f4f6f8');
   }
 }
 
 export function ThemeModeController() {
   const pathname = usePathname() || '/';
+  const [mounted, setMounted] = useState(false);
   const [theme, setTheme] = useState<NkTheme>('dark');
 
   useEffect(() => {
-    const initial = readStoredTheme();
-    setTheme(initial);
-    applyTheme(pathname, initial);
+    setMounted(true);
+  }, []);
 
+  useEffect(() => {
+    if (!mounted) return;
+    const page = classifyPage(pathname);
+    if (page === 'dashboard') {
+      const saved = readStoredTheme();
+      setTheme(saved);
+      applyTheme(pathname, saved);
+    } else {
+      setTheme('dark');
+      applyTheme(pathname, 'dark');
+    }
+  }, [mounted, pathname]);
+
+  useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === STORAGE_KEY && (e.newValue === 'light' || e.newValue === 'dark')) {
-        setTheme(e.newValue);
-        applyTheme(window.location.pathname || '/', e.newValue);
+        const curPath = window.location.pathname || '/';
+        if (classifyPage(curPath) === 'dashboard') {
+          setTheme(e.newValue);
+          applyTheme(curPath, e.newValue);
+        }
       }
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);
-
-  useEffect(() => {
-    applyTheme(pathname, theme);
-  }, [pathname, theme]);
 
   const choose = (next: NkTheme) => {
     setTheme(next);
@@ -102,6 +120,8 @@ export function ThemeModeController() {
     applyTheme(pathname, next);
     window.dispatchEvent(new CustomEvent('nk-theme-change', { detail: next }));
   };
+
+  if (!mounted || classifyPage(pathname) !== 'dashboard') return null;
 
   return (
     <div
